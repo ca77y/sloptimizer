@@ -10,7 +10,7 @@ study how the plugins behave.
    lines to `~/.claude/otel/logs.jsonl` and `~/.claude/otel/metrics.jsonl`. It rotates them at 50 MB and keeps 30
    days.
 3. [`telemetry/sync.sh`](../telemetry/sync.sh) runs at login and every 15 minutes. It copies `~/.claude/otel/` and
-   `~/.claude/projects/`, the session transcripts, to `gs://sloptimizer-472320-telemetry/<LocalHostName>/`. It never
+   `~/.claude/projects/`, the session transcripts, to `gs://sloptimizer-telemetry/<LocalHostName>/`. It never
    deletes from the bucket.
 4. The bucket deletes each object 30 days after upload. The laptop also keeps 30 days, so the sync never re-uploads
    what the bucket has deleted.
@@ -21,20 +21,20 @@ study how the plugins behave.
   `~/.local/share/sloptimizer-telemetry/`. It installs the collector config and the sync script there, and loads the
   two launchd agents `com.sloptimizer.otelcol` and `com.sloptimizer.sync` from the plist templates beside it. It is
   safe to rerun, which reinstalls and restarts both. `make telemetry` runs it.
-- `terraform/`: the GCP side in project `sloptimizer-472320`, region `europe-central2`. It links the project's billing,
-  enables Cloud Storage and IAM, and owns the bucket and the reader service account. The project itself was created with `gcloud projects create`. The state,
+- `terraform/`: the GCP side in project `sloptimizer`, region `europe-central2`. It links the project's billing,
+  enables Cloud Storage and IAM, and owns the bucket and the reader service account. The project itself was created by hand and also holds slopify's `sloptimizer-proof` bucket, which Terraform leaves alone. The state,
   the provider cache and `terraform.tfvars`, which holds `billing_account`, are local and ignored by git.
 
 ## Cloud access
 
 claude.ai cloud sessions read the bucket as the service account
-`telemetry-reader@sloptimizer-472320.iam.gserviceaccount.com`. It holds only `roles/storage.objectViewer`, granted on
+`telemetry-reader@sloptimizer.iam.gserviceaccount.com`. It holds only `roles/storage.objectViewer`, granted on
 the bucket, so it can list and read objects but cannot write or delete. Terraform owns the account and its grant. Its
 JSON key is made with `gcloud`, so the private key stays out of the Terraform state:
 
 ```sh
 gcloud iam service-accounts keys create ~/.config/sloptimizer/telemetry-reader-key.json \
-  --iam-account telemetry-reader@sloptimizer-472320.iam.gserviceaccount.com
+  --iam-account telemetry-reader@sloptimizer.iam.gserviceaccount.com
 ```
 
 The key goes into the cloud environment's `GCP_SA_KEY` variable: open the environment menu in the session title bar,
@@ -67,7 +67,7 @@ To rotate the key, create a new one, replace `GCP_SA_KEY`, then delete the old o
 - Agents loaded: `launchctl list | grep com.sloptimizer`.
 - Logs: `~/Library/Logs/com.sloptimizer.otelcol.log` and `~/Library/Logs/com.sloptimizer.sync.log`. Each sync ends
   with a `synced to` line.
-- Data landing: `gcloud storage ls gs://sloptimizer-472320-telemetry/$(scutil --get LocalHostName)/`.
+- Data landing: `gcloud storage ls gs://sloptimizer-telemetry/$(scutil --get LocalHostName)/`.
 
 ## Turning it off
 
@@ -82,4 +82,5 @@ Remove the `env` keys above too, or Claude Code will keep exporting to a port wh
 ## History
 
 The setup started in the `agentic-claude` repo, against project `agentic-claude-004680`. That project was deleted
-along with its bucket, so this setup moved here and runs on a new project, `sloptimizer-472320`. The old data is gone.
+along with its bucket, so this setup moved here. It ran briefly on a separate project, `sloptimizer-472320`, which was deleted
+when the telemetry moved into `sloptimizer`. The old data is gone.

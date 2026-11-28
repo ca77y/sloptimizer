@@ -3,7 +3,7 @@
 # It never deletes from the bucket, so the bucket keeps what Claude Code later cleans up locally.
 set -euo pipefail
 
-BUCKET=gs://sloptimizer-472320-telemetry
+BUCKET=gs://sloptimizer-telemetry
 DEST="$BUCKET/$(scutil --get LocalHostName)"
 
 gcloud storage rsync --recursive --exclude='\.DS_Store$' "$HOME/.claude/otel" "$DEST/otel"

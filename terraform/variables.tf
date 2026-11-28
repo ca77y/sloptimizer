@@ -1,7 +1,7 @@
 variable "project_id" {
   description = "The GCP project that holds the Claude Code telemetry."
   type        = string
-  default     = "sloptimizer-472320"
+  default     = "sloptimizer"
 }
 
 variable "billing_account" {
