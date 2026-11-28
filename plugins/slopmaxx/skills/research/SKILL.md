@@ -27,7 +27,7 @@ Brief the `scribe` agent with the question, the raw notes the scouts saved plus 
 
 ## Check
 
-Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings on pages back to the scribe to fix; a finding on a raw note goes under **Not done**, since a note is written once. One round; what's still open goes under **Not done**. Then run any review `docs/TESTING.md` puts before the PR.
+Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings on pages back to the scribe to fix; a finding on a raw note goes under **Not done**, since a note is written once. One round; what's still open goes under **Not done**. Then run any review `docs/VALIDATION.md` puts before the PR.
 
 ## Ship it
 

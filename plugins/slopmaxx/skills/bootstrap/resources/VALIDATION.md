@@ -1,4 +1,4 @@
-# Testing
+# Validation
 
 How a change in this project is checked, validated, proven and reviewed.
 

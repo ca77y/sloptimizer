@@ -1,4 +1,4 @@
-# Testing
+# Validation
 
 How a change in this repo is checked, validated, proven and reviewed.
 

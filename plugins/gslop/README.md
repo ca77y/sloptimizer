@@ -62,7 +62,7 @@ account on a plan that includes Gemini 4 Neon, and the agent-skills plugin insta
 Ask Claude for an agy, Antigravity or Gemini review, or a second-model review of the branch. A slopmaxx delivery runs it
 before opening its pull request.
 
-The skill reads the project's `docs/GIT.md` for its scratch folder and `docs/TESTING.md` for the checks to run after a
+The skill reads the project's `docs/GIT.md` for its scratch folder and `docs/VALIDATION.md` for the checks to run after a
 fix; slopmaxx's `bootstrap` writes both. `agy` also loads the project's own rules, `AGENTS.md` and `GEMINI.md`, like any
 session it starts there.
 

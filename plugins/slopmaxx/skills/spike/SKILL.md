@@ -33,7 +33,7 @@ Write `docs/spikes/<card id>-<slug>.md`, lowercased, with these sections:
 
 ## Review
 
-Always have the `reviewer` agent check the document, since it didn't write it. Brief it with the question, the document and the workspace, and ask whether each claim's source says what the claim says, wherever it can open that source (code, library pages, recorded measurements), whether every part of the question is answered or named as unknown, and whether anything recommends. Fix what holds up. One round. Then run any review `docs/TESTING.md` puts before the PR.
+Always have the `reviewer` agent check the document, since it didn't write it. Brief it with the question, the document and the workspace, and ask whether each claim's source says what the claim says, wherever it can open that source (code, library pages, recorded measurements), whether every part of the question is answered or named as unknown, and whether anything recommends. Fix what holds up. One round. Then run any review `docs/VALIDATION.md` puts before the PR.
 
 ## Ship it
 
