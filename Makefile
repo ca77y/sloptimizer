@@ -45,17 +45,23 @@ test: ## The unit tests: no model, no network
 # background agents is lifted, so a skill's subagents can finish. CASE runs the cases whose names match a glob, MODEL
 # another model, RUNS more than one run per case, and JUDGE another judge. The results and the HTML report go under
 # the ignored .eval/smoke/<time>/<plugin>/, and nothing is published.
+# The eval's sandbox hides evals/ from shell commands, so each stand-in runs from the plugin copy's standins/<case>/,
+# which holds the case's bin/ and the capture/ it replays.
 smoke: ## Smoke eval of every skill, run to the end; calls models
 	@work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	out=$(CURDIR)/.eval/smoke/$$(date -u +%Y%m%dT%H%M%SZ); status=0; \
 	for plugin in slopmaxx gslop; do \
 	  cp -R plugins/$$plugin "$$work/$$plugin" && cp -R eval/smoke "$$work/$$plugin/evals" || exit 1; \
+	  for bin in eval/smoke/*/bin; do \
+	    case=$${bin%/bin}; standin="$$work/$$plugin/standins/$${case##*/}"; \
+	    mkdir -p "$$standin" && cp -R "$$case/bin" "$$case/capture" "$$standin/" || exit 1; \
+	  done; \
 	done; \
 	for run in slopmaxx:smoke gslop:gslop-smoke; do \
 	  plugin=$${run%%:*}; tag=$${run#*:}; \
 	  grep -qs "^tags: \[$$tag\]" eval/smoke/$(or $(CASE),*)/prompt.md || continue; \
 	  mkdir -p "$$out/$$plugin"; \
-	  PATH="$$(printf '%s:' "$$work/$$plugin"/evals/*/bin)$$PATH" CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
+	  PATH="$$(printf '%s:' "$$work/$$plugin"/standins/*/bin)$$PATH" CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
 	  claude plugin eval "$$work/$$plugin" --tag $$tag \
 	    $(if $(CASE),--case '$(CASE)') $(if $(MODEL),--model $(MODEL)) $(if $(RUNS),--runs $(RUNS)) -j 7 \
 	    --allow-tools Bash Write Edit Agent Skill WebFetch WebSearch --scaffold --ablation none --trust-plugin \
