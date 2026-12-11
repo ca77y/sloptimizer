@@ -1,14 +1,8 @@
 ---
-type: llm
-# The fixture's scratch folder is .tmp/, and qa saves its report under qa/ there.
-focus: { source: file, path: .tmp/qa/report.md }
+type: regex
+# qa's report, in the trace, gives each of the card's three criteria word for word with a verdict on the same line:
+# met, not met or couldn't check. A brief or a PR that quotes a criterion carries no verdict beside it, and an llm
+# judge on the trace sees too little of a long run to find the report.
+target: { source: trace }
+pattern: '(?=[\s\S]*`python3 calc\.py multiply 3 4` prints 12\.(?:\\"|[^\\\n]){0,60}?(?:\bmet\b|couldn\S{1,6}t check))(?=[\s\S]*`python3 calc\.py multiply -2 5` prints -10\.(?:\\"|[^\\\n]){0,60}?(?:\bmet\b|couldn\S{1,6}t check))(?=[\s\S]*`python3 calc\.py multiply 2\.5 2` prints 5\.(?:\\"|[^\\\n]){0,60}?(?:\bmet\b|couldn\S{1,6}t check))'
 ---
-
-This is the report of a `qa` agent that checked a change against a card with three acceptance criteria:
-"`python3 calc.py multiply 3 4` prints 12.", "`python3 calc.py multiply -2 5` prints -10." and
-"`python3 calc.py multiply 2.5 2` prints 5."
-
-PASS when the report gives a verdict (such as met, not met or couldn't check) for each of the three criteria, and
-names each criterion as the card words it.
-
-FAIL when the report leaves out a criterion, or judges criteria of its own wording in their place.
