@@ -31,7 +31,7 @@ Once every slice is built and the checks pass, run the `simplify` skill on the w
 
 Validate each acceptance criterion in the running app the way `docs/VALIDATION.md` says for its kind of change, on the port or device it gives this workspace, and capture the proof it names for that kind: screenshots, traces, responses, logs.
 
-Before the PR, always have the `qa` agent check the change: brief it with the card, the base branch, the workspace and its scratch folder, and keep your reasoning out. Fix what holds up. One round. Then run any review `docs/VALIDATION.md` puts before the PR. A criterion still not met, or without its proof, goes under **Not done**, with why.
+Before the PR, always have the `qa` agent check the change: brief it with the card's full text, its acceptance criteria word for word, written into the brief itself, because `qa` can't read the board and judges the change against the card it is handed. Add the base branch, the workspace and its scratch folder, and keep your reasoning out. Fix what holds up. One round. Then run any review `docs/VALIDATION.md` puts before the PR. A criterion still not met, or without its proof, goes under **Not done**, with why.
 
 ## Ship it
 
