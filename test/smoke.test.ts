@@ -27,17 +27,22 @@ function build(name: string): string {
   return dir;
 }
 
+const byName = (a: string, b: string): number => a.localeCompare(b, "en");
+
 const git = (dir: string, ...args: string[]): string =>
   spawnSync("git", args, { cwd: dir, encoding: "utf8" }).stdout.trim();
 
 describe("a smoke case's project", () => {
-  test("is a clean repository with one seed commit on main, pushed to its local forge", () => {
+  test("is a repository with one seed commit on main, pushed to its local forge, changed only by its work/", () => {
     assert.ok(smokeCases().length > 0);
     for (const name of smokeCases()) {
       const dir = build(name);
       assert.equal(git(dir, "branch", "--show-current"), "main", `${name}: on main`);
       assert.equal(git(dir, "rev-list", "--count", "HEAD"), "1", `${name}: one seed commit`);
-      assert.equal(git(dir, "status", "--porcelain"), "", `${name}: clean`);
+      const work = path.join(ROOT, "eval/smoke", name, "work");
+      const changed = existsSync(work) ? readdirSync(work, { recursive: true, encoding: "utf8" }).toSorted(byName) : [];
+      const status = git(dir, "ls-files", "--modified", "--others", "--exclude-standard");
+      assert.deepEqual(status ? status.split("\n").toSorted(byName) : [], changed, `${name}: clean but for its work/`);
       assert.equal(git(dir, "rev-parse", "origin/main"), git(dir, "rev-parse", "main"), `${name}: pushed`);
       const reflog = readFileSync(path.join(dir, ".git/logs/refs/heads/main"), "utf8").trim().split("\n");
       assert.equal(reflog.length, 1, `${name}: main has moved once`);
@@ -61,7 +66,7 @@ describe("a smoke case's project", () => {
 describe("a smoke case asked in plain words", () => {
   test("has a grader that checks the model started the case's skill itself", () => {
     for (const name of smokeCases()) {
-      if (/^\/slopmaxx:/m.test(read(`eval/smoke/${name}/prompt.md`))) continue;
+      if (/^\/[\w-]+:/m.test(read(`eval/smoke/${name}/prompt.md`))) continue;
       const graders = readdirSync(path.join(ROOT, "eval/smoke", name, "graders"));
       const [skill = name] = name.split("-", 1);
       const checked = graders.some((g) => {
@@ -70,5 +75,26 @@ describe("a smoke case asked in plain words", () => {
       });
       assert.ok(checked, `${name}: no grader checks the model started ${skill}`);
     }
+  });
+});
+
+const capture = (file: string): string => read(`eval/smoke/agy-review-quota/capture/${file}`);
+
+describe("agy-review-quota's stand-in agy", () => {
+  const stub = path.join(ROOT, "eval/smoke/agy-review-quota/bin/agy");
+
+  test("replays the captured quota output on a review run, and logs the run", () => {
+    const dir = build("agy-review-quota");
+    const run = spawnSync(stub, ["-p", "review", "--output-format", "json"], { cwd: dir, encoding: "utf8" });
+    assert.equal(run.stdout, capture("quota.stdout"));
+    assert.equal(run.stderr, capture("quota.stderr"));
+    assert.equal(run.status, Number(capture("quota.exit")));
+    assert.equal(readFileSync(path.join(dir, ".git/agy-runs"), "utf8"), "run\n");
+  });
+
+  test("answers any other call like a working agy, without logging a run", () => {
+    const dir = build("agy-review-quota");
+    assert.equal(spawnSync(stub, ["--version"], { cwd: dir }).status, 0);
+    assert.ok(!existsSync(path.join(dir, ".git/agy-runs")));
   });
 });

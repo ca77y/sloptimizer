@@ -40,11 +40,11 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 
 ## Smoke cases
 
-- Smoke covers every skill; the full eval covers the skills whose work hidden tests can grade: `deliver`, `bugfix`
+- Smoke covers every skill; a case's tag names its plugin, `smoke` for slopmaxx and `gslop-smoke` for gslop. The full eval covers the skills whose work hidden tests can grade: `deliver`, `bugfix`
   and `shape`.
 - A case is a folder `eval/smoke/<skill>/`, or `eval/smoke/<skill>-<variant>/` for a second case of one skill, holding `case.yaml`, `prompt.md`, `scaffold.sh`, `graders/` and, when the
-  skill needs a card to start from, `seed/`.
-- `prompt.md` starts the skill as a user does and lets it run to the end: by its command, `/slopmaxx:<skill> …`, or in
+  skill needs a card to start from, `seed/`. A case can add `work/`, files laid over the seed commit and left uncommitted as a change in progress, and `bin/`, which `make smoke` puts on PATH for stand-ins of outside commands.
+- `prompt.md` starts the skill as a user does and lets it run to the end: by its command, `/<plugin>:<skill> …`, or in
   plain words, with a grader that checks the model started the skill itself.
 - Every case runs in the same project, `eval/smoke/project/`: a small calculator with a board and a forge that are
   folders (`.board/`, `.forge/`), so a run reaches no real tracker or forge. `fixture.sh` builds it, adds the
@@ -68,6 +68,6 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 ## Blind spots
 
 - `bootstrap` has no smoke case: it works through its files with the user.
-- `agy-review` has no smoke case: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start.
+- `agy-review` has no smoke case that runs the real `agy`: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start. Its one case, `agy-review-quota`, replays a captured `agy` quota error through a stand-in, so a review that succeeds is checked only by a live run.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.

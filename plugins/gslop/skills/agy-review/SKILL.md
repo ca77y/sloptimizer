@@ -22,12 +22,19 @@ agy -p "Base: <base>. Request: <scratch>/agy-review/request.md. $(cat <skill>/re
   --model gemini-4-neon-high \
   --output-format json \
   --json-schema <skill>/references/findings.schema.json \
-  --print-timeout 20m > <scratch>/agy-review/review.json
+  --print-timeout 20m > <scratch>/agy-review/review.json 2> <scratch>/agy-review/review.err
 ```
 
 - Gemini 4 Neon is the reviewer. Use another model only when the user names one; `agy models` lists the slugs.
 - A review takes minutes; run it in the background and wait for it to finish.
-- The result is one JSON object: `status` is `SUCCESS` and the review is in `structured_output`. Any other status, a missing `agy`, or empty output means no review happened: report the error `agy` gave and how to fix it, such as running `agy` once in a terminal to sign in, and stop there.
+- The result is one JSON object in `review.json`: `status` is `SUCCESS` and the review is in `structured_output`. Anything else means no review happened. Tell which stop it was from the object's `error` and from `review.err`, then answer as below and end the skill there. One `agy` run is the whole review: a rerun is the caller's, once its cause is fixed.
+- `agy` stopped on its usage quota when its `error` says the quota is reached, or `review.err` shows `RESOURCE_EXHAUSTED` or code 429. Answer with exactly this, with RESET the reset time as `agy` wrote it, such as `2h2m36s`:
+
+  > No agy review ran: agy's usage quota is reached. It resets in RESET. Rerun the review after that.
+
+  When `agy` gave no reset time, the second sentence is "agy gave no reset time." The caller then knows the change went unreviewed: inside a delivery, the review goes under Not done.
+
+- Any other stop, a missing `agy` or empty output among them: report the error `agy` gave and the fix it points to.
 
 When the status or diff hash changed, the reviewer touched the checkout: show the user what changed, and leave it for them to keep or discard.
 

@@ -38,20 +38,31 @@ test: ## The unit tests: no model, no network
 	npm run --silent test:unit
 
 # Calls models: run only on request. Each case under eval/smoke/ starts one skill the way a user does, in a small
-# project of its own, and runs it to the end; its graders judge what the skill produced. The cases are copied into a
-# temporary copy of the plugin, because `claude plugin eval` reads them from inside the plugin and the plugin ships
-# none. A headless session's wait for background agents is lifted, so a skill's subagents can finish. CASE runs the
-# cases whose names match a glob, MODEL another model, RUNS more than one run per case, and JUDGE another judge. The results and the HTML
-# report go under the ignored .eval/smoke/, and nothing is published.
+# project of its own, and runs it to the end; its graders judge what the skill produced. A case's tag names its plugin:
+# `smoke` for slopmaxx, `gslop-smoke` for gslop. The cases are copied into a temporary copy of each plugin, because
+# `claude plugin eval` reads them from inside the plugin and the plugin ships none, and every case's bin/ folder goes
+# on PATH, so a stand-in such as agy-review-quota's `agy` replaces the real command. A headless session's wait for
+# background agents is lifted, so a skill's subagents can finish. CASE runs the cases whose names match a glob, MODEL
+# another model, RUNS more than one run per case, and JUDGE another judge. The results and the HTML report go under
+# the ignored .eval/smoke/<time>/<plugin>/, and nothing is published.
 smoke: ## Smoke eval of every skill, run to the end; calls models
 	@work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
-	out=$(CURDIR)/.eval/smoke/$$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$$out"; \
-	cp -R plugins/slopmaxx "$$work/slopmaxx" && cp -R eval/smoke "$$work/slopmaxx/evals" || exit 1; \
-	CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude plugin eval "$$work/slopmaxx" --tag smoke \
-	  $(if $(CASE),--case '$(CASE)') $(if $(MODEL),--model $(MODEL)) $(if $(RUNS),--runs $(RUNS)) -j 7 \
-	  --allow-tools Bash Write Edit Agent Skill WebFetch WebSearch --scaffold --ablation none --trust-plugin \
-	  --judge-model $(JUDGE) --no-publish --output-dir "$$out" --report "$$out/report.html"; \
-	status=$$?; echo "Results: $$out"; exit $$status
+	out=$(CURDIR)/.eval/smoke/$$(date -u +%Y%m%dT%H%M%SZ); status=0; \
+	for plugin in slopmaxx gslop; do \
+	  cp -R plugins/$$plugin "$$work/$$plugin" && cp -R eval/smoke "$$work/$$plugin/evals" || exit 1; \
+	done; \
+	for run in slopmaxx:smoke gslop:gslop-smoke; do \
+	  plugin=$${run%%:*}; tag=$${run#*:}; \
+	  grep -qs "^tags: \[$$tag\]" eval/smoke/$(or $(CASE),*)/prompt.md || continue; \
+	  mkdir -p "$$out/$$plugin"; \
+	  PATH="$$(printf '%s:' "$$work/$$plugin"/evals/*/bin)$$PATH" CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
+	  claude plugin eval "$$work/$$plugin" --tag $$tag \
+	    $(if $(CASE),--case '$(CASE)') $(if $(MODEL),--model $(MODEL)) $(if $(RUNS),--runs $(RUNS)) -j 7 \
+	    --allow-tools Bash Write Edit Agent Skill WebFetch WebSearch --scaffold --ablation none --trust-plugin \
+	    --judge-model $(JUDGE) --no-publish --output-dir "$$out/$$plugin" --report "$$out/$$plugin/report.html" \
+	    || status=1; \
+	done; \
+	echo "Results: $$out"; exit $$status
 
 # The SWE-bench Pro comparison of the slopmaxx skills with plain Claude Code (eval/swepro/README.md). It calls
 # models and runs Docker: run only on request. install-eval fetches the pinned task folders, dataset rows and task

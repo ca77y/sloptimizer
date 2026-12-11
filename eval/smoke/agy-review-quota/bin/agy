@@ -1,0 +1,16 @@
+#!/bin/sh
+# Stands in for agy in the agy-review-quota smoke case: a review run (-p) replays what agy gave when its usage quota
+# was reached, from ../capture/, and logs the run to .git/agy-runs so a grader can count the runs. Any other call
+# answers like a working agy, so the case tests the quota answer and nothing else.
+here=$(cd "$(dirname "$0")" && pwd)
+for arg in "$@"; do
+  [ "$arg" = "-p" ] && review=1
+done
+if [ -z "$review" ]; then
+  echo "agy (smoke stand-in)"
+  exit 0
+fi
+echo run >> "$(git rev-parse --git-dir)/agy-runs"
+cat "$here/../capture/quota.stdout"
+cat "$here/../capture/quota.stderr" >&2
+exit "$(cat "$here/../capture/quota.exit")"
