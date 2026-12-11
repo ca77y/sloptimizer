@@ -43,4 +43,4 @@ Bring in the latest default branch so the PR merges cleanly, then push and open 
 - **Why trust it:** the reproduction failing before the fix and passing after, with its command and output, the proof `docs/VALIDATION.md` names, attached as it says, then the checks.
 - **Not done:** follow-ups and known gaps. Leave it out when empty.
 
-Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call that changes nothing else, and read its new status from the result: a move sent together with the PR link can leave the status where it was. Leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
+Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own, and confirm its new status from the result; leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.

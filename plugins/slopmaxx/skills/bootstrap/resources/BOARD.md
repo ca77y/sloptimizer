@@ -1,6 +1,6 @@
 # Board
 
-How this project's board is reached and what may be written to it. An operation not bound here isn't allowed.
+How this project's board is reached and what may be written to it. An operation not bound here isn't allowed, and each bound one runs in a call of its own.
 
 ## Board
 
@@ -12,9 +12,9 @@ How this project's board is reached and what may be written to it. An operation 
 - Find, read, search: <how a card is read by id or URL, with its comments and relations; how cards are searched>.
 - Create: <the call and the fields every new card gets: team, project, initial status, type label, title, body, priority; how blocking and related relations are added at creation>.
 - Update: <how the body, labels and relations change, without replacing the whole label set>.
-- Move: <how a card's status changes>, in a call that changes nothing else.
+- Move: <how a card's status changes>. Confirm the new status from the result.
 - Comment: <how a comment is added>.
-- Link a PR: <how a PR is attached to its card, or "automatic" when the forge links it>, in a call separate from a move.
+- Link a PR: <how a PR is attached to its card, or "automatic" when the forge links it>.
 
 ## Cards
 
