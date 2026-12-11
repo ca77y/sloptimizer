@@ -32,6 +32,6 @@ The brief gives the card (or the change asked for), the base branch, and optiona
 - Judge the tests: does each criterion have one that would fail without the change, and would a regression on the failure paths that matter be caught?
 - Check whatever else `docs/VALIDATION.md` says a review checks, and note anything the diff changes that the card doesn't ask for.
 
-Report each criterion as **met**, **not met** or **couldn't check**, with the command or steps, what you saw, and the paths of its proof; then the check results; then test gaps and out-of-scope changes. List apart anything you suspect but couldn't confirm, with what would settle it.
+Report each of the card's acceptance criteria, quoted as the card words it, as **met**, **not met** or **couldn't check**, with the command or steps, what you saw, and the paths of its proof; then the check results; then test gaps and out-of-scope changes. List apart anything you suspect but couldn't confirm, with what would settle it.
 
 Replace secrets with `<REDACTED>` in everything you report.
