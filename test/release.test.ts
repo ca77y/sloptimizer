@@ -144,3 +144,17 @@ test("its output names the Claude Code commands that load the new version", () =
   assert.match(run.stdout, /\/plugin marketplace update sloptimizer/);
   assert.match(run.stdout, /\/reload-plugins/);
 });
+
+test("other changes in the working tree, staged or not, stay out of the release commit", () => {
+  const repo = scratchRepo();
+  writeFileSync(path.join(repo, "staged.txt"), "staged\n");
+  git(repo, "add", "staged.txt");
+  writeFileSync(path.join(repo, "plugins/beta/.claude-plugin/plugin.json"), manifest("beta", "9.9.9"));
+  const run = release(repo, "alpha=0.4.0");
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(git(repo, "show", "--name-only", "--format=", "HEAD").split("\n"), [
+    "plugins/alpha/.claude-plugin/plugin.json",
+  ]);
+  assert.equal(git(repo, "diff", "--cached", "--name-only"), "staged.txt", "still staged");
+  assert.equal(git(repo, "diff", "--name-only"), "plugins/beta/.claude-plugin/plugin.json", "still changed");
+});
