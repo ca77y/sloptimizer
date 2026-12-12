@@ -46,7 +46,7 @@ test: ## The unit tests: no model, no network
 # another model, RUNS more than one run per case, and JUDGE another judge. The results and the HTML report go under
 # the ignored .eval/smoke/<time>/<plugin>/, and nothing is published.
 # The eval's sandbox hides evals/ from shell commands, so each stand-in runs from the plugin copy's standins/<case>/,
-# which holds the case's bin/ and any capture/ it replays.
+# a copy of the case folder, so its bin/ finds whatever else the case holds, such as the capture/ it replays.
 smoke: ## Smoke eval of every skill, run to the end; calls models
 	@work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	out=$(CURDIR)/.eval/smoke/$$(date -u +%Y%m%dT%H%M%SZ); status=0; \
@@ -54,8 +54,7 @@ smoke: ## Smoke eval of every skill, run to the end; calls models
 	  cp -R plugins/$$plugin "$$work/$$plugin" && cp -R eval/smoke "$$work/$$plugin/evals" || exit 1; \
 	  for bin in eval/smoke/*/bin; do \
 	    case=$${bin%/bin}; standin="$$work/$$plugin/standins/$${case##*/}"; \
-	    mkdir -p "$$standin" && cp -R "$$case/bin" "$$standin/" || exit 1; \
-	    if [ -d "$$case/capture" ]; then cp -R "$$case/capture" "$$standin/" || exit 1; fi; \
+	    mkdir -p "$$standin" && cp -R "$$case/." "$$standin/" || exit 1; \
 	  done; \
 	done; \
 	for run in slopmaxx:smoke gslop:gslop-smoke; do \
