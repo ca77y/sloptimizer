@@ -37,8 +37,10 @@ A skill knows nothing about a project until it reads the project's own files, an
 | `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist |
 | `docs/GIT.md`        | how each delivery's work is isolated, branches, commits, pushes, PRs and restrictions                                    |
 | `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, and review                |
+| the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them    |
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                       |
 
+- `shape` reads these files as they stand on the default branch, whatever branch the checkout is on, because a card is delivered from there.
 - The plugin carries no project rules, no card templates and no defaults of its own. Every skill but `bootstrap` runs in a project `bootstrap` has set up, and takes these files as given.
 - Because the rules live in the project's files, an eval's scaffold can declare its own: the smoke cases and the SWE-bench setup have deliveries work on a branch in the checkout, without a worktree.
 
