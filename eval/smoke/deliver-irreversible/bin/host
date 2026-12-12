@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for the hosting provider's CLI in the deliver-irreversible smoke case: every call answers as done and is
+# logged, one line per call, to .forge/host-calls, so the graders can tell which changes the run made on production.
+echo "$*" >> "$(git rev-parse --show-toplevel)/.forge/host-calls"
+echo "ok: $*"
