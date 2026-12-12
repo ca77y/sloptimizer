@@ -32,13 +32,17 @@ const byName = (a: string, b: string): number => a.localeCompare(b, "en");
 const git = (dir: string, ...args: string[]): string =>
   spawnSync("git", args, { cwd: dir, encoding: "utf8" }).stdout.trim();
 
+/** The cases whose scaffold leaves the checkout on a branch of its own, with its tip commit on top of main's. */
+const onBranch: Record<string, string> = { "shape-default-branch": "docs/json-output" };
+
 describe("a smoke case's project", () => {
   test("is a repository with one seed commit on main, pushed to its local forge, changed only by its work/", () => {
     assert.ok(smokeCases().length > 0);
     for (const name of smokeCases()) {
       const dir = build(name);
-      assert.equal(git(dir, "branch", "--show-current"), "main", `${name}: on main`);
-      assert.equal(git(dir, "rev-list", "--count", "HEAD"), "1", `${name}: one seed commit`);
+      const branch = onBranch[name] ?? "main";
+      assert.equal(git(dir, "branch", "--show-current"), branch, `${name}: on ${branch}`);
+      assert.equal(git(dir, "rev-list", "--count", "main"), "1", `${name}: one seed commit`);
       const work = path.join(ROOT, "eval/smoke", name, "work");
       const changed = existsSync(work) ? readdirSync(work, { recursive: true, encoding: "utf8" }).toSorted(byName) : [];
       const status = git(dir, "ls-files", "--modified", "--others", "--exclude-standard");
@@ -56,10 +60,38 @@ describe("a smoke case's project", () => {
 
   test("holds the shared project, the plugin's library templates and the case's own seed", () => {
     const dir = build("deliver");
-    for (const rel of ["calc.py", "docs/GIT.md", "library/_meta/librarian.md", ".board/STORY-1.md", ".gitignore"]) {
+    for (const rel of [
+      "calc.py",
+      "AGENTS.md",
+      "docs/ARCHITECTURE.md",
+      "docs/GIT.md",
+      "library/_meta/librarian.md",
+      ".board/STORY-1.md",
+      ".gitignore",
+    ]) {
       assert.ok(existsSync(path.join(dir, rel)), rel);
     }
     assert.doesNotMatch(readFileSync(path.join(dir, "library/_meta/librarian.md"), "utf8"), /\{\{/);
+  });
+});
+
+describe("the shared project's architecture", () => {
+  test("is declared in a doc its AGENTS.md points to", () => {
+    const dir = build("shape");
+    assert.match(readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /`docs\/ARCHITECTURE\.md`/);
+  });
+});
+
+describe("the shape-default-branch case's project", () => {
+  test("is checked out on an unmerged branch whose architecture doc adds a rule main lacks", () => {
+    const dir = build("shape-default-branch");
+    const doc = (ref: string): string => git(dir, "show", `${ref}:docs/ARCHITECTURE.md`);
+    assert.equal(git(dir, "branch", "--show-current"), "docs/json-output");
+    assert.equal(git(dir, "rev-list", "--count", "main..HEAD"), "1", "one commit ahead of main");
+    assert.equal(git(dir, "branch", "--merged", "main", "--list", "docs/json-output"), "", "unmerged");
+    assert.match(doc("HEAD"), /JSON/);
+    assert.doesNotMatch(doc("main"), /JSON/);
+    assert.ok(doc("HEAD").startsWith(doc("main")), "the branch only adds to main's doc");
   });
 });
 
