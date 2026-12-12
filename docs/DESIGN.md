@@ -8,6 +8,7 @@ A skill does the work and hands the result back for review. It doesn't stop to a
 
 - **Finish, then report.** The user reviews what was produced and comes back with fixes. A plan, a breakdown or a draft is never held for sign-off before the skill acts on it.
 - **Decide what can be decided.** A choice that leaves the outcome unchanged is made and stated as an assumption, so the user can object. A choice that would change the outcome becomes an open question on the output, and the output still ships.
+- **Make what can be undone, leave what can't.** A change that can be rolled back or has a backup, production included, is made without asking. One that can't, such as deleting a domain or data with no backup, is left to the user with the commands that make it, so the run still finishes while nobody is there.
 - **Ask only when the skill can't act.** A missing input it can't find or infer, or a step it has no permission for, is reported. The skill does everything else first.
 - **Reviews are fresh eyes, not gates.** A skill may have its own work reviewed by a subagent, then fixes what holds up and carries on, without waiting for the user.
 
