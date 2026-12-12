@@ -42,4 +42,4 @@ Bring in the latest default branch so the PR merges cleanly, then push and open 
 - **Why trust it:** each criterion with its proof, attached as `docs/VALIDATION.md` says, then the tests and checks.
 - **Not done:** criteria you couldn't check, follow-ups, known gaps. Leave it out when empty.
 
-Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, leaving the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
+Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own, and confirm its new status from the result, sending the move once more if it didn't take and reporting it if it still hasn't; leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
