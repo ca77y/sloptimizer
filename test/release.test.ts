@@ -158,3 +158,16 @@ test("other changes in the working tree, staged or not, stay out of the release 
   assert.equal(git(repo, "diff", "--cached", "--name-only"), "staged.txt", "still staged");
   assert.equal(git(repo, "diff", "--name-only"), "plugins/beta/.claude-plugin/plugin.json", "still changed");
 });
+
+test("a release whose commit fails, such as on a failing pre-commit hook, leaves the manifests as they were", () => {
+  const repo = scratchRepo();
+  const seed = git(repo, "rev-parse", "HEAD");
+  mkdirSync(path.join(repo, ".hooks"));
+  writeFileSync(path.join(repo, ".hooks/pre-commit"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  git(repo, "config", "core.hooksPath", ".hooks");
+  assert.notEqual(release(repo, "alpha=0.4.0 beta=1.3.0").status, 0, "the release fails");
+  assert.equal(git(repo, "rev-parse", "HEAD"), seed, "no commit");
+  assert.equal(versionOf(repo, "alpha"), "0.3.0", "alpha restored");
+  assert.equal(versionOf(repo, "beta"), "1.2.9", "beta restored");
+  assert.equal(git(repo, "status", "--porcelain", "--", "plugins"), "", "no change");
+});
