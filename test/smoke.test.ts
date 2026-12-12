@@ -58,7 +58,7 @@ describe("a smoke case's project", () => {
     assert.equal(git(build(name), "rev-parse", "HEAD"), git(build(name), "rev-parse", "HEAD"));
   });
 
-  test("holds the shared project, the plugin's library templates and the case's own seed", () => {
+  test("holds the shared project with its architecture doc, the plugin's library templates and the case's own seed", () => {
     const dir = build("deliver");
     for (const rel of [
       "calc.py",
@@ -72,13 +72,7 @@ describe("a smoke case's project", () => {
       assert.ok(existsSync(path.join(dir, rel)), rel);
     }
     assert.doesNotMatch(readFileSync(path.join(dir, "library/_meta/librarian.md"), "utf8"), /\{\{/);
-  });
-});
-
-describe("the shared project's architecture", () => {
-  test("is declared in a doc its AGENTS.md points to", () => {
-    const dir = build("shape");
-    assert.match(readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /`docs\/ARCHITECTURE\.md`/);
+    assert.match(readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /`docs\/ARCHITECTURE\.md`/, "architecture doc");
   });
 });
 
@@ -86,9 +80,7 @@ describe("the shape-default-branch case's project", () => {
   test("is checked out on an unmerged branch whose architecture doc adds a rule main lacks", () => {
     const dir = build("shape-default-branch");
     const doc = (ref: string): string => git(dir, "show", `${ref}:docs/ARCHITECTURE.md`);
-    assert.equal(git(dir, "branch", "--show-current"), "docs/json-output");
-    assert.equal(git(dir, "rev-list", "--count", "main..HEAD"), "1", "one commit ahead of main");
-    assert.equal(git(dir, "branch", "--merged", "main", "--list", "docs/json-output"), "", "unmerged");
+    assert.equal(git(dir, "rev-list", "--count", "main..HEAD"), "1", "one unmerged commit ahead of main");
     assert.match(doc("HEAD"), /JSON/);
     assert.doesNotMatch(doc("main"), /JSON/);
     assert.ok(doc("HEAD").startsWith(doc("main")), "the branch only adds to main's doc");

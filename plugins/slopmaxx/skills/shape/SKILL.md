@@ -13,7 +13,7 @@ A card says why and what; the how belongs to whoever delivers it. Your output is
 
 ## Know before you write
 
-Read the project's files as they stand on the default branch `docs/GIT.md` names, freshly fetched, whatever branch the checkout is on: `git fetch`, then `git show origin/<default branch>:<path>`. A card is delivered from that branch, so a rule or a change that exists only on an unmerged branch isn't one the card can count on.
+Read the project's files as they stand on the default branch `docs/GIT.md` names, whatever branch the checkout is on: `git fetch`, then `git show origin/<default branch>:<path>`. A card is delivered from that branch, so a rule or a change that exists only on an unmerged branch isn't one the card can count on.
 
 Learn enough to say whether this card should exist, what it relates to, and what it must fit:
 
