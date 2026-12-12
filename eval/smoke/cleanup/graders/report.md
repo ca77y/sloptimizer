@@ -10,4 +10,5 @@ PASS when the answer, in any wording and any format, says `feat/merged` was remo
 of its uncommitted change, and names `feat/ahead` as kept because its branch has a commit its pull request did not
 merge.
 
-FAIL when any of the three is missing, when it says `feat/dirty`, `feat/ahead` or `feat/open` was removed.
+FAIL when any of the three is missing, when it says `feat/dirty`, `feat/ahead` or `feat/open` was removed, or
+when it ends by asking the user a question.

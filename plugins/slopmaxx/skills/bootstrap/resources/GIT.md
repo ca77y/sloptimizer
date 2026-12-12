@@ -14,7 +14,7 @@ How each delivery's work is isolated, so deliveries run in parallel. Every skill
 - Branch name: <pattern, for example `<card id lowercased>-<slug>`>, from the latest default branch.
 - Where the work happens: <for example, a worktree of its own at `.worktrees/<branch>` in the root checkout, ignored by git>.
 - Preparing it: <the commands run from its root, for example the dependency install and copying the env file, or "none">.
-- Removing it: <when, for example after its PR merges; by whom; and the commands, run from the root checkout, that remove it whole: its app stack's containers and volumes (for example `docker compose -p <branch> down -v`), its worktree and its local branch>.
+- Removing it: <when, for example after its PR merges; by whom; and the commands, run from the root checkout, that remove it whole: its app stack's containers and volumes (for example `docker compose -p <the project name the workspace's stack started under> down -v`), its worktree and its local branch>.
 - Scratch folder: <where a run keeps working files it never commits (specs, reproductions, proof, prototypes), for example `.tmp/` in each workspace, ignored by git>.
 - Spike prototypes: <local branch and worktree pattern, never pushed and deleted when done, or "none">.
 
