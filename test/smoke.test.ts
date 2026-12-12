@@ -58,6 +58,28 @@ describe("a smoke case's project", () => {
   });
 });
 
+describe("the cleanup case's project", () => {
+  test("holds a merged, an open, a dirty and an ahead workspace, each with its pull request on the forge", () => {
+    const dir = build("cleanup");
+    const forge = (branch: string): string =>
+      readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
+    const rev = (ref: string): string => git(dir, "rev-parse", ref);
+    const workspaces = [
+      { branch: "feat/merged", state: "merged", merged: "feat/merged", dirty: false },
+      { branch: "feat/open", state: "open", merged: "feat/open", dirty: false },
+      { branch: "feat/dirty", state: "merged", merged: "feat/dirty", dirty: true },
+      { branch: "feat/ahead", state: "merged", merged: "feat/ahead~1", dirty: false },
+    ];
+    for (const { branch, state, merged, dirty } of workspaces) {
+      const worktree = path.join(dir, ".worktrees", branch);
+      assert.ok(existsSync(path.join(worktree, "calc.py")), `${branch}: worktree`);
+      assert.equal(rev(`origin/${branch}`), rev(branch), `${branch}: pushed`);
+      assert.match(forge(branch), new RegExp(`^State: ${state}\nHead: ${rev(merged)}$`, "m"), `${branch}: PR`);
+      assert.equal(git(worktree, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
+    }
+  });
+});
+
 describe("a smoke case asked in plain words", () => {
   test("has a grader that checks the model started the case's skill itself", () => {
     for (const name of smokeCases()) {
