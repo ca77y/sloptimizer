@@ -20,6 +20,8 @@ interface Bump {
   plugin: string;
   version: string;
   file: string;
+  /** The manifest's text as it is before the release. */
+  manifest: string;
 }
 
 function parse(args: string[]): Bump[] {
@@ -30,7 +32,7 @@ function parse(args: string[]): Bump[] {
     if (!/^[\w-]+$/.test(plugin) || !VERSION.test(version)) throw new Error(`"${arg}" is not <plugin>=<x.y.z>`);
     const file = `plugins/${plugin}/.claude-plugin/plugin.json`;
     if (!existsSync(file)) throw new Error(`no plugin "${plugin}": ${file} doesn't exist`);
-    return { plugin, version, file };
+    return { plugin, version, file, manifest: readFileSync(file, "utf8") };
   });
   const names = bumps.map((b) => b.plugin);
   const twice = names.find((n, i) => names.indexOf(n) !== i);
@@ -46,9 +48,9 @@ function higher(a: string, b: string): boolean {
   return i !== -1 && (x[i] ?? 0) > (y[i] ?? 0);
 }
 
-function checkVersions(bumps: Bump[], manifests: string[]): void {
-  for (const [i, b] of bumps.entries()) {
-    const { version: current } = JSON.parse(manifests[i] ?? "") as { version?: unknown };
+function checkVersions(bumps: Bump[]): void {
+  for (const b of bumps) {
+    const { version: current } = JSON.parse(b.manifest) as { version?: unknown };
     if (typeof current !== "string" || !VERSION.test(current))
       throw new Error(`${b.file} has no x.y.z version to compare with`);
     if (!higher(b.version, current))
@@ -68,16 +70,16 @@ function checkRepo(bumps: Bump[]): void {
 
 function main(args: string[]): void {
   const bumps = parse(args);
-  const manifests = bumps.map((b) => readFileSync(b.file, "utf8"));
-  checkVersions(bumps, manifests);
+  checkVersions(bumps);
   checkRepo(bumps);
-  for (const [i, b] of bumps.entries())
+  for (const b of bumps)
     writeFileSync(
       b.file,
-      (manifests[i] ?? "").replace(VERSION_FIELD, (_, key: string) => `${key}"${b.version}"`),
+      b.manifest.replace(VERSION_FIELD, (_, key: string) => `${key}"${b.version}"`),
     );
+  const files = bumps.map((b) => b.file);
   const what = new Intl.ListFormat("en", { type: "conjunction" }).format(bumps.map((b) => `${b.plugin} ${b.version}`));
-  git("commit", "--quiet", "-m", `chore: release ${what}`, "--", ...bumps.map((b) => b.file));
+  git("commit", "--quiet", "-m", `chore: release ${what}`, "--", ...files);
   git("push", "--quiet", "origin", "master");
   console.log(`Released ${what}, pushed to origin/master. To load it in Claude Code, run:
 
