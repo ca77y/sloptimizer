@@ -1,6 +1,6 @@
 // Releases plugins: sets each one's version in plugins/<plugin>/.claude-plugin/plugin.json, commits only those
 // manifests on master, and pushes that commit to origin. A release has no git tag (AGENTS.md). It checks everything
-// before it writes, so a refused release changes nothing.
+// before it writes, and puts the manifests back if the commit fails, so a refused release changes nothing.
 //
 // Usage: node scripts/release.ts <plugin>=<x.y.z> [<plugin>=<x.y.z> ...], through `make release`.
 //
@@ -79,7 +79,13 @@ function main(args: string[]): void {
     );
   const files = bumps.map((b) => b.file);
   const what = new Intl.ListFormat("en", { type: "conjunction" }).format(bumps.map((b) => `${b.plugin} ${b.version}`));
-  git("commit", "--quiet", "-m", `chore: release ${what}`, "--", ...files);
+  try {
+    git("commit", "--quiet", "-m", `chore: release ${what}`, "--", ...files);
+  } catch (error) {
+    // A failed commit, such as on the pre-commit hook, leaves the manifests as they were, so the release can rerun.
+    for (const b of bumps) writeFileSync(b.file, b.manifest);
+    throw error;
+  }
   git("push", "--quiet", "origin", "master");
   console.log(`Released ${what}, pushed to origin/master. To load it in Claude Code, run:
 
