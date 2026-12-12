@@ -36,7 +36,7 @@ Before the PR, always have the `qa` agent check the change: brief it with the ca
 
 ## Ship it
 
-File each follow-up as a card of its own, as `docs/BOARD.md` says a card is created, written from its type's template, unless an open card on the board already covers it; either way, its **Not done** entry links that card.
+File each follow-up on the board as `docs/BOARD.md` says, as a card of its own written from its type's template, unless an open card already covers it; either way, its **Not done** entry links that card.
 
 Bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description for the reviewer, in four parts in this order:
 
