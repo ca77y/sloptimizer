@@ -25,8 +25,9 @@ interface Bump {
 function parse(args: string[]): Bump[] {
   if (args.length === 0) throw new Error('name each plugin and its new version: VERSIONS="<plugin>=<x.y.z> ..."');
   const bumps = args.map((arg): Bump => {
-    const [plugin = "", version = ""] = arg.split("=");
-    if (!plugin || !VERSION.test(version)) throw new Error(`"${arg}" is not <plugin>=<x.y.z>`);
+    const at = arg.indexOf("=");
+    const [plugin, version] = [arg.slice(0, Math.max(at, 0)), arg.slice(at + 1)];
+    if (!/^[\w-]+$/.test(plugin) || !VERSION.test(version)) throw new Error(`"${arg}" is not <plugin>=<x.y.z>`);
     const file = `plugins/${plugin}/.claude-plugin/plugin.json`;
     if (!existsSync(file)) throw new Error(`no plugin "${plugin}": ${file} doesn't exist`);
     return { plugin, version, file };
@@ -35,6 +36,24 @@ function parse(args: string[]): Bump[] {
   const twice = names.find((n, i) => names.indexOf(n) !== i);
   if (twice) throw new Error(`"${twice}" is named twice`);
   return bumps;
+}
+
+/** Whether version a is higher than b, comparing major, minor and patch as numbers. */
+function higher(a: string, b: string): boolean {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  const i = x.findIndex((part, j) => part !== y[j]);
+  return i !== -1 && (x[i] ?? 0) > (y[i] ?? 0);
+}
+
+function checkVersions(bumps: Bump[], manifests: string[]): void {
+  for (const [i, b] of bumps.entries()) {
+    const { version: current } = JSON.parse(manifests[i] ?? "") as { version?: unknown };
+    if (typeof current !== "string" || !VERSION.test(current))
+      throw new Error(`${b.file} has no x.y.z version to compare with`);
+    if (!higher(b.version, current))
+      throw new Error(`${b.plugin} ${b.version} is not higher than its current version, ${current}`);
+  }
 }
 
 function checkRepo(bumps: Bump[]): void {
@@ -49,14 +68,21 @@ function checkRepo(bumps: Bump[]): void {
 
 function main(args: string[]): void {
   const bumps = parse(args);
-  checkRepo(bumps);
   const manifests = bumps.map((b) => readFileSync(b.file, "utf8"));
+  checkVersions(bumps, manifests);
+  checkRepo(bumps);
   for (const [i, b] of bumps.entries())
-    writeFileSync(b.file, (manifests[i] ?? "").replace(VERSION_FIELD, `$1"${b.version}"`));
+    writeFileSync(
+      b.file,
+      (manifests[i] ?? "").replace(VERSION_FIELD, (_, key: string) => `${key}"${b.version}"`),
+    );
   const what = new Intl.ListFormat("en", { type: "conjunction" }).format(bumps.map((b) => `${b.plugin} ${b.version}`));
   git("commit", "--quiet", "-m", `chore: release ${what}`, "--", ...bumps.map((b) => b.file));
   git("push", "--quiet", "origin", "master");
-  console.log(`Released ${what}, pushed to origin/master.`);
+  console.log(`Released ${what}, pushed to origin/master. To load it in Claude Code, run:
+
+  /plugin marketplace update sloptimizer
+  /reload-plugins`);
 }
 
 try {
