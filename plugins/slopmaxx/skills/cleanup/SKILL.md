@@ -19,10 +19,8 @@ Remove a workspace when all of these hold:
 - its local branch is at the commit its pull request merged, so the pull request took every commit on it;
 - its worktree, when it has one, has nothing uncommitted, untracked files included.
 
-Remove it the way the "Removing it" entry of `docs/GIT.md` says, whole: its app stack's containers and volumes, then its worktree, then its local branch. Remote branches and the forge stay as they are. When a command fails, that workspace stays; note why and go on to the next.
-
-Every other workspace stays exactly as it is.
+Remove it whole, app stack included, by the commands in the "Removing it" entry of `docs/GIT.md`. Remote branches and the forge stay as they are. When that entry gives no commands, or one fails, the workspace stays; note why and go on to the next.
 
 ## Report
 
-End with a report: each workspace removed, then each kept, with why: its pull request is still open, it has no pull request, it has uncommitted changes, its branch has commits its pull request didn't merge, or a removal command failed.
+End with a report: each workspace removed, then each kept, with why: its pull request is still open, it has no pull request, it has uncommitted changes, its branch has commits its pull request didn't merge, or its removal had no commands or one failed.

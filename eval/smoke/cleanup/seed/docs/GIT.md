@@ -14,7 +14,7 @@ Every delivery works in a worktree of its own, so deliveries run in parallel.
 - Branch name: `feat/<slug>`, from `main`.
 - Where the work happens: a worktree at `.worktrees/<branch>`, ignored by git, created with `git worktree add .worktrees/<branch> -b <branch> main`.
 - Preparing it: none.
-- Removing it: after its PR merges, by anyone, from the root checkout: `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>`. The project has no app stack, so there are no containers or volumes to remove.
+- Removing it: after its PR merges, by anyone, from the root checkout: `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>`. The project has no app stack.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: none.
 
