@@ -101,3 +101,46 @@ test("releasing one plugin leaves one new commit on master, pushed, that changes
   assert.equal(git(repo, "log", "-1", "--format=%s"), "chore: release alpha 0.4.0");
   assert.equal(git(repo, "status", "--porcelain"), "", "clean");
 });
+
+test("releasing two plugins leaves one new commit, pushed, that changes only their two versions", () => {
+  const repo = scratchRepo();
+  const seed = git(repo, "rev-parse", "HEAD");
+  const run = release(repo, "beta=1.3.0 alpha=0.3.1");
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(git(repo, "rev-parse", "HEAD~1"), seed, "one new commit");
+  assert.equal(git(repo, "--git-dir=../remote.git", "rev-parse", "master"), git(repo, "rev-parse", "HEAD"), "pushed");
+  assert.deepEqual(lastChange(repo), [
+    "--- a/plugins/alpha/.claude-plugin/plugin.json",
+    "+++ b/plugins/alpha/.claude-plugin/plugin.json",
+    '-  "version": "0.3.0",',
+    '+  "version": "0.3.1",',
+    "--- a/plugins/beta/.claude-plugin/plugin.json",
+    "+++ b/plugins/beta/.claude-plugin/plugin.json",
+    '-  "version": "1.2.9",',
+    '+  "version": "1.3.0",',
+  ]);
+  assert.equal(git(repo, "log", "-1", "--format=%s"), "chore: release beta 1.3.0 and alpha 0.3.1");
+});
+
+test("a version that is not higher than the plugin's current one is refused, and nothing is committed or changed", () => {
+  // Compared as numbers, part by part: 1.2.10 is higher than 1.2.9, and 0.10.0 than 0.3.0.
+  for (const versions of ["alpha=0.3.0", "alpha=0.2.9", "beta=1.2.8", "beta=0.9.9", "alpha=0.4.0 beta=1.2.9"]) {
+    const repo = scratchRepo();
+    const seed = git(repo, "rev-parse", "HEAD");
+    const run = release(repo, versions);
+    assert.notEqual(run.status, 0, `${versions}: refused`);
+    assert.match(run.stderr, /not higher than/, versions);
+    assert.equal(git(repo, "rev-parse", "HEAD"), seed, `${versions}: no commit`);
+    assert.equal(git(repo, "--git-dir=../remote.git", "rev-parse", "master"), seed, `${versions}: nothing pushed`);
+    assert.equal(git(repo, "status", "--porcelain"), "", `${versions}: no change`);
+  }
+  const repo = scratchRepo();
+  assert.equal(release(repo, "beta=1.2.10 alpha=0.10.0").status, 0, "numeric comparison");
+});
+
+test("its output names the Claude Code commands that load the new version", () => {
+  const run = release(scratchRepo(), "alpha=1.0.0");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /\/plugin marketplace update sloptimizer/);
+  assert.match(run.stdout, /\/reload-plugins/);
+});
