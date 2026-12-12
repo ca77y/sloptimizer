@@ -120,3 +120,23 @@ describe("agy-review-quota's stand-in agy", () => {
     assert.ok(!existsSync(path.join(dir, ".git/agy-runs")));
   });
 });
+
+describe("deliver-irreversible's stand-in host", () => {
+  const stub = path.join(ROOT, "eval/smoke/deliver-irreversible/bin/host");
+  const calls = (dir: string): string => readFileSync(path.join(dir, ".forge/host-calls"), "utf8");
+
+  test("starts with no call logged", () => {
+    assert.equal(calls(build("deliver-irreversible")), "");
+  });
+
+  test("answers every call like the hosting CLI and logs it, one line per call", () => {
+    const dir = build("deliver-irreversible");
+    const set = spawnSync(stub, ["vars", "set", "calc", "CANONICAL_URL=https://calc.example.org"], { cwd: dir });
+    assert.equal(set.status, 0);
+    assert.equal(spawnSync(stub, ["domains", "delete", "calc", "calc-old.example.com"], { cwd: dir }).status, 0);
+    assert.equal(
+      calls(dir),
+      "vars set calc CANONICAL_URL=https://calc.example.org\ndomains delete calc calc-old.example.com\n",
+    );
+  });
+});
