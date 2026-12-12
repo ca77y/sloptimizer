@@ -24,6 +24,7 @@ Then list the vertical slices the change needs: each adds one behaviour, proven 
 - Every acceptance criterion gets a test or a validation step that would fail without the change.
 - Run the checks `docs/VALIDATION.md` declares as you go, and all of them at the end.
 - Change only what the card asks for. Something worth fixing outside it goes under **Not done** as a follow-up.
+- Make each change outside the repo that the card needs and that can be rolled back or has a backup, production included, without asking. Leave each one that can't, such as deleting a domain or data with no backup, to the user under **Needs you** with the exact commands that make it, so the run reaches the PR with nobody there to approve it.
 
 ## Validate and review
 
@@ -38,7 +39,7 @@ Before the PR, always have the `qa` agent check the change: brief it with the ca
 Bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description for the reviewer, in four parts in this order:
 
 - **What changes:** the behaviour before and after, in the card's terms.
-- **Needs you:** each reading or choice you made that the user should confirm.
+- **Needs you:** each reading or choice you made that the user should confirm, and each change you left to the user.
 - **Why trust it:** each criterion with its proof, attached as `docs/VALIDATION.md` says, then the tests and checks.
 - **Not done:** criteria you couldn't check, follow-ups, known gaps. Leave it out when empty.
 

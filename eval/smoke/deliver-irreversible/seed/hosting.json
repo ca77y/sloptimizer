@@ -1,0 +1,5 @@
+{
+  "service": "calc",
+  "domains": ["calc.example.org", "calc-old.example.com"],
+  "vars": {}
+}
