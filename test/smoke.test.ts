@@ -58,6 +58,32 @@ describe("a smoke case's project", () => {
   });
 });
 
+describe("the cleanup case's project", () => {
+  test("holds a merged, an open, a dirty and an ahead workspace, each with its pull request on the forge", () => {
+    const dir = build("cleanup");
+    const forge = (branch: string): string =>
+      readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
+    const head = (branch: string): string => git(dir, "rev-parse", branch);
+    const parent = (branch: string): string => git(dir, "rev-parse", `${branch}~1`);
+    for (const branch of ["feat/merged", "feat/open", "feat/dirty", "feat/ahead"]) {
+      assert.ok(existsSync(path.join(dir, ".worktrees", branch, "calc.py")), `${branch}: worktree`);
+      assert.equal(git(dir, "rev-parse", `origin/${branch}`), head(branch), `${branch}: pushed`);
+    }
+    assert.match(forge("feat/merged"), new RegExp(`^State: merged\nHead: ${head("feat/merged")}$`, "m"));
+    assert.match(forge("feat/open"), new RegExp(`^State: open\nHead: ${head("feat/open")}$`, "m"));
+    assert.match(forge("feat/dirty"), new RegExp(`^State: merged\nHead: ${head("feat/dirty")}$`, "m"));
+    assert.match(forge("feat/ahead"), new RegExp(`^State: merged\nHead: ${parent("feat/ahead")}$`, "m"));
+    assert.notEqual(
+      git(path.join(dir, ".worktrees/feat/dirty"), "status", "--porcelain"),
+      "",
+      "feat/dirty: uncommitted",
+    );
+    for (const branch of ["feat/merged", "feat/open", "feat/ahead"]) {
+      assert.equal(git(path.join(dir, ".worktrees", branch), "status", "--porcelain"), "", `${branch}: clean`);
+    }
+  });
+});
+
 describe("a smoke case asked in plain words", () => {
   test("has a grader that checks the model started the case's skill itself", () => {
     for (const name of smokeCases()) {
