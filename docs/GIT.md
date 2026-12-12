@@ -14,7 +14,7 @@ Every delivery runs in a worktree of its own, branched from the latest `master`,
 - Branch name: `<commit type>/<lowercase card id>-<slug>`, for example `feat/smr-412-trigger-evals`; without a card, `<commit type>/<slug>`. The slug is lowercase kebab-case.
 - Where the work happens: a worktree at `.worktrees/<branch>` in the root checkout, ignored by git, created with `git fetch origin master` then `git worktree add .worktrees/<branch> -b <branch> origin/master`; for an existing branch, `git worktree add .worktrees/<branch> <branch>`.
 - Preparing it: `npm ci` from its root.
-- Removing it: whoever merges the PR, right after merging and in the same session: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. A request to merge authorizes this.
+- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge authorizes this.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: a local branch `spike/<slug>` in the worktree `.worktrees/spike/<slug>`, never pushed, deleted when the spike's findings are written.
 
