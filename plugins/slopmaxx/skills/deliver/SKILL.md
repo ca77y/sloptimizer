@@ -36,11 +36,13 @@ Before the PR, always have the `qa` agent check the change: brief it with the ca
 
 ## Ship it
 
+File each follow-up as a card of its own, as `docs/BOARD.md` says a card is created, written from its type's template, unless an open card on the board already covers it; either way, its **Not done** entry links that card.
+
 Bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description for the reviewer, in four parts in this order:
 
 - **What changes:** the behaviour before and after, in the card's terms.
 - **Needs you:** each reading or choice you made that the user should confirm, and each change you left to the user.
 - **Why trust it:** each criterion with its proof, attached as `docs/VALIDATION.md` says, then the tests and checks.
-- **Not done:** criteria you couldn't check, follow-ups, known gaps. Leave it out when empty.
+- **Not done:** criteria you couldn't check, follow-ups with their cards, known gaps. Leave it out when empty.
 
 Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own, and confirm its new status from the result, sending the move once more if it didn't take and reporting it if it still hasn't; leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
