@@ -13,11 +13,14 @@ A card says why and what; the how belongs to whoever delivers it. Your output is
 
 ## Know before you write
 
-Learn enough to say whether this card should exist and what it relates to:
+Read the project's docs, library and code as they stand on the default branch `docs/GIT.md` names, whatever branch the checkout is on: `git fetch`, then `git show origin/<default branch>:<path>`. A card is delivered from that branch, so a rule or a change that exists only on an unmerged branch isn't one the card can count on.
+
+Learn enough to say whether this card should exist, what it relates to, and what it must fit:
 
 - the board, for cards that duplicate, overlap or must come before or after it;
 - the project library (`library/_meta/index.md`), for research on the topic;
-- docs and code, to learn whether the product already does this.
+- docs and code, to learn whether the product already does this;
+- the architecture rules the project declares, usually in a doc its `AGENTS.md` or `CLAUDE.md` points to, to check the draft against each.
 
 For a named card, read it with its comments and apply the answers they give to its open questions.
 
@@ -28,6 +31,7 @@ When the request holds more than one outcome that could ship on its own, one car
 ## Write it
 
 - Settle anything that leaves what the card delivers, and for whom, unchanged, and state it so a reader can object: under Assumptions when the template has that section, in your report otherwise. Anything that would change the outcome is an open question, and the card is filed with them: under Open questions when the template has that section, as a comment on the card otherwise.
+- When the request conflicts with an architecture rule, the card names the rule: as the reason its scope follows the rule rather than the request, or as an open question when following it would change the outcome. A card that fits every rule says nothing about them.
 - Describe behaviour as users see it; the code moves while the card waits.
 - Keep only sentences that earn their place.
 
