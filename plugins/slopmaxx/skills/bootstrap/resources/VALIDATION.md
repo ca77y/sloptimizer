@@ -15,6 +15,7 @@ Each must exit 0 before a PR is ready.
 
 - Setup: <env file and test account, by where they come from; seed data>.
 - Start: <command>, ready when <URL and port, simulator, or output line>.
+- Stop: <command that stops everything Start started: processes and containers>; confirm with <command that shows nothing is left running, for example `docker compose ps -q` printing nothing>.
 - Running in parallel: <how each workspace gets its own port, database and simulator, so several can run the app at once>.
 
 ## Validating a change
