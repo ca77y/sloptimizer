@@ -16,7 +16,7 @@ Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it
 ## Find out
 
 - Start from what's known: have the `librarian` agent report what the project library holds, and read the code, upstream docs and known issues.
-- When the answer needs sources the library lacks, dispatch the `scout` agent, one per sub-question, in parallel; it saves raw notes you can cite. Then have a `clerk` check the notes they saved, and fix what holds up before you cite them.
+- When the answer needs sources the library lacks, dispatch the `scout` agent, one per sub-question, in parallel; it saves raw notes you can cite. Merge any two notes they saved for one source and register the new tags they used, as `library/_meta/librarian.md` says. Then have a `clerk` check the notes they saved, and fix what holds up before you cite them.
 - List the claims the answer rests on. A claim that only a measurement can settle gets a throwaway prototype: on a local branch and worktree of its own that `docs/GIT.md` names for prototypes, or under `spike/` in the scratch folder `docs/GIT.md` names otherwise. Record every command and its output, then delete the prototype; the document keeps the evidence.
 
 ## Write the findings

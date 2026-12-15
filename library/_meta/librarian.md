@@ -4,7 +4,7 @@ Conventions for the sloptimizer library. It is the project's persistent store of
 
 ## Files
 
-- **Raw notes**, `raw/YYYY-MM-DD-<slug>.md`, dated by access: one per source, what it says that matters, from `_meta/templates/raw-note.md`. Before adding one, search the `source:` fields for the same URL; if a note has it, append a `## Update YYYY-MM-DD` section to it; when parallel writers saved two notes for one source, keep one and merge the other into it that way. A raw note's captured body is never rewritten; its frontmatter is corrected whenever it doesn't match the body.
+- **Raw notes**, `raw/YYYY-MM-DD-<slug>.md`, dated by access: one per source, what it says that matters, from `_meta/templates/raw-note.md`. Before adding one, search the `source:` fields for the same URL; if a note has it, append a `## Update YYYY-MM-DD` section to it; when parallel writers saved two notes for one source, keep one and merge the other into it that way, with block IDs that continue the kept note's. A raw note's captured body is never rewritten; its frontmatter is corrected whenever it doesn't match the body.
 - A raw note's frontmatter: tags that fit its source, at least one; a summary no broader than its body; `published` as the source states it, or `unknown`.
 - **Wiki pages**, `wiki/<slug>.md`: one concept each, the synthesis, from `_meta/templates/wiki-page.md`. Every key claim cites a raw note's block.
 - Slugs are lowercase kebab-case.

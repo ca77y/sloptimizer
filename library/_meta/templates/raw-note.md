@@ -10,7 +10,7 @@ published: unknown
 
 # <title>
 
-Source: <URL>, accessed YYYY-MM-DD. Version or date it applies to: <…>.
+Source: <URL>, accessed YYYY-MM-DD. Published: <date the source states, or unknown>. Version or date it applies to: <…>.
 
 ## Summary
 
