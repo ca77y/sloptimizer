@@ -18,8 +18,7 @@ You check library work you didn't write. The brief gives what to check (changed 
 ## Integrity
 
 - Every wikilink resolves, and every cited block ID exists.
-- Frontmatter, on pages and raw notes alike, has the fields the conventions require, with a non-empty list of registered tags that fit, and a `published` date the note's body records or `unknown`.
-- Each source has one raw note.
+- Frontmatter, on pages and raw notes alike, is as the conventions require, with registered tags; each source has one raw note.
 - Every changed page is in the index, in its sorted place, with a summary that matches it.
 
 ## Report

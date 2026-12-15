@@ -4,7 +4,8 @@ Conventions for the sloptimizer library. It is the project's persistent store of
 
 ## Files
 
-- **Raw notes**, `raw/YYYY-MM-DD-<slug>.md`, dated by access: one per source, what it says that matters, from `_meta/templates/raw-note.md`. Before adding one, search the `source:` fields for the same URL; if a note has it, append a `## Update YYYY-MM-DD` section to it. A raw note's captured body is never rewritten; its frontmatter (title, summary, tags, source, published) is corrected whenever it doesn't match the body.
+- **Raw notes**, `raw/YYYY-MM-DD-<slug>.md`, dated by access: one per source, what it says that matters, from `_meta/templates/raw-note.md`. Before adding one, search the `source:` fields for the same URL; if a note has it, append a `## Update YYYY-MM-DD` section to it; when parallel writers saved two notes for one source, keep one and merge the other into it that way. A raw note's captured body is never rewritten; its frontmatter is corrected whenever it doesn't match the body.
+- A raw note's frontmatter: tags that fit its source, at least one; a summary no broader than its body; `published` as the source states it, or `unknown`.
 - **Wiki pages**, `wiki/<slug>.md`: one concept each, the synthesis, from `_meta/templates/wiki-page.md`. Every key claim cites a raw note's block.
 - Slugs are lowercase kebab-case.
 
@@ -21,5 +22,5 @@ Several research runs work in parallel and merge separately, so both files are o
 
 - `_meta/index.md` lists every page as `- [[path|title]] — summary`, sorted by path.
 - `_meta/taxonomy.md` registers every tag once, as `- tag — what it covers`, sorted by tag; tags are lowercase kebab-case.
-- Raw-note writers tag each note with the tags its source needs and propose the ones the taxonomy lacks; whoever writes wiki pages registers them and updates the index.
+- Raw-note writers tag each note with the tags its source needs, new ones included; the run that adds the notes registers every new tag before it ships.
 - Git history is the log of what changed and why.

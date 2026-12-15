@@ -19,11 +19,11 @@ Have the `librarian` agent report what the library already holds on the question
 
 ## Gather
 
-Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports the new tags it used and what it couldn't find. Scouts run in parallel, so two can save notes for one source: keep the older note, append the other's evidence to it as a `## Update YYYY-MM-DD` section, remove the other, and use the kept note from here on.
+Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports what it couldn't find. Merge any two notes they saved for one source, as the conventions say.
 
 ## Write
 
-Brief the `scribe` agent with the question, the raw notes the scouts saved plus any the librarian cited, the new tags the scouts used, and the pages to write or extend. It writes the wiki pages that answer the question, makes the new raw notes' frontmatter match their bodies, and updates the index and taxonomy.
+Brief the `scribe` agent with the question, the raw notes the scouts saved plus any the librarian cited, and the pages to write or extend. It writes the wiki pages that answer the question and updates the index and taxonomy.
 
 ## Check
 
