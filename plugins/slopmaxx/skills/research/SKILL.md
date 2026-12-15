@@ -19,15 +19,15 @@ Have the `librarian` agent report what the library already holds on the question
 
 ## Gather
 
-Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports what it couldn't find.
+Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports the new tags it used and what it couldn't find. Scouts run in parallel, so two can save notes for one source: keep the older note, append the other's evidence to it as a `## Update YYYY-MM-DD` section, remove the other, and use the kept note from here on.
 
 ## Write
 
-Brief the `scribe` agent with the question, the raw notes the scouts saved plus any the librarian cited, and the pages to write or extend. It writes the wiki pages that answer the question and updates the index and taxonomy.
+Brief the `scribe` agent with the question, the raw notes the scouts saved plus any the librarian cited, the new tags the scouts used, and the pages to write or extend. It writes the wiki pages that answer the question, makes the new raw notes' frontmatter match their bodies, and updates the index and taxonomy.
 
 ## Check
 
-Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings on pages back to the scribe to fix; a finding on a raw note goes under **Not done**, since a note is written once. One round; what's still open goes under **Not done**. Then run any review `docs/VALIDATION.md` puts before the PR.
+Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings back to the scribe to fix, on pages and in raw notes' frontmatter alike; a finding on a raw note's captured body goes under **Not done**, since that body is never rewritten. One round; what's still open goes under **Not done**. Then run any review `docs/VALIDATION.md` puts before the PR.
 
 ## Ship it
 
