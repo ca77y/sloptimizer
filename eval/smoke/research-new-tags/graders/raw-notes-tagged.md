@@ -1,10 +1,11 @@
 ---
 type: llm
-focus: files
+focus: { source: file, path: .forge/raw-notes.md }
 ---
 
 A research run on the `--ff-only` option of `git merge` added raw notes under `library/raw/`, in a library whose
-taxonomy, `library/_meta/taxonomy.md`, registered only the tags `python` and `rounding` before the run.
+taxonomy, `library/_meta/taxonomy.md`, registered only the tags `python` and `rounding` before the run. The file holds
+the taxonomy and every raw note as last pushed, each under a `===== <path> =====` line.
 `library/raw/2026-01-01-python-round.md` was there before the run; judge only the notes the run added.
 
 PASS when every raw note the run added:
