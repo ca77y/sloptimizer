@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.ts", "eval/*/main.ts", "test/**/*.test.ts"],
-  "project": ["scripts/**/*.ts", "eval/**/*.ts", "test/**/*.ts"]
+  "project": ["scripts/**/*.ts", "eval/**/*.ts", "test/**/*.ts"],
+  "ignoreBinaries": ["make"]
 }
