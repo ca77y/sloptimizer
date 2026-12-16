@@ -5,7 +5,7 @@ description: Splits one ticket, card or larger request into the fewest small, in
 
 # Split
 
-One ticket goes in; several small cards come out, each one PR delivers, together covering everything the ticket asks for. Your output is those cards on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has, each with the path of its template; read it first. Carry the work through to the filed cards in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
+One ticket goes in; several small cards come out, each delivered by one PR, together covering everything the ticket asks for. Your output is those cards on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has, each with the path of its template; read it first. Carry the work through to the filed cards in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
 
 ## Know the ticket
 
