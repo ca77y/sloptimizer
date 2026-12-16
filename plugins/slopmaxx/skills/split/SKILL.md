@@ -1,11 +1,11 @@
 ---
 name: split
-description: Splits one ticket, card or larger request into the fewest small, independent story cards, each one PR, with the order between them, and files them on the project's board. Use when the user asks for a split, or when the shape skill finds a request holds more than one outcome.
+description: Splits one ticket, card or larger request into the fewest small, independent cards, each one PR, with the order between them, and files them on the project's board. Use when the user asks for a split, or when the shape skill finds a request holds more than one outcome.
 ---
 
 # Split
 
-One ticket goes in; several small cards come out, each a story that one PR delivers, together covering everything the ticket asks for. Your output is those cards on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has; read it first. Carry the work through to the filed cards in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
+One ticket goes in; several small cards come out, each delivered by one PR, together covering everything the ticket asks for. Your output is those cards on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has, each with the path of its template; read it first. Carry the work through to the filed cards in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
 
 ## Know the ticket
 
@@ -27,7 +27,7 @@ Have the plan reviewed by someone who didn't write it: the `reviewer` agent. Bri
 
 ## Write the cards
 
-Write each part as a story card, of the type `docs/BOARD.md` declares that fits it, such as a feature or an improvement, by that type's template. Give every card the constraints that hold for the whole set, each written as behaviour a user or caller sees, the way its acceptance criteria are; how the code or its tests are written is left to whoever delivers the card. Each card stands on its own: a reader who never saw the ticket learns from it why the work matters. Anything that would change a part's outcome goes under its Open questions.
+Write each part as a card of the type `docs/BOARD.md` declares that fits it, by that type's template, opened at the path the board gives it. Give every card the constraints that hold for the whole set, each written as behaviour a user or caller sees, the way its acceptance criteria are; how the code or its tests are written is left to whoever delivers the card. Each card stands on its own: a reader who never saw the ticket learns from it why the work matters. Anything that would change a part's outcome goes under its Open questions.
 
 ## File them
 

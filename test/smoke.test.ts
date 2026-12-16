@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
@@ -32,13 +32,17 @@ const byName = (a: string, b: string): number => a.localeCompare(b, "en");
 const git = (dir: string, ...args: string[]): string =>
   spawnSync("git", args, { cwd: dir, encoding: "utf8" }).stdout.trim();
 
+/** The cases whose scaffold leaves the checkout on a branch of its own, with its tip commit on top of main's. */
+const onBranch: Record<string, string> = { "shape-default-branch": "docs/json-output" };
+
 describe("a smoke case's project", () => {
   test("is a repository with one seed commit on main, pushed to its local forge, changed only by its work/", () => {
     assert.ok(smokeCases().length > 0);
     for (const name of smokeCases()) {
       const dir = build(name);
-      assert.equal(git(dir, "branch", "--show-current"), "main", `${name}: on main`);
-      assert.equal(git(dir, "rev-list", "--count", "HEAD"), "1", `${name}: one seed commit`);
+      const branch = onBranch[name] ?? "main";
+      assert.equal(git(dir, "branch", "--show-current"), branch, `${name}: on ${branch}`);
+      assert.equal(git(dir, "rev-list", "--count", "main"), "1", `${name}: one seed commit`);
       const work = path.join(ROOT, "eval/smoke", name, "work");
       const changed = existsSync(work) ? readdirSync(work, { recursive: true, encoding: "utf8" }).toSorted(byName) : [];
       const status = git(dir, "ls-files", "--modified", "--others", "--exclude-standard");
@@ -54,12 +58,32 @@ describe("a smoke case's project", () => {
     assert.equal(git(build(name), "rev-parse", "HEAD"), git(build(name), "rev-parse", "HEAD"));
   });
 
-  test("holds the shared project, the plugin's library templates and the case's own seed", () => {
+  test("holds the shared project with its architecture doc, the plugin's library templates and the case's own seed", () => {
     const dir = build("deliver");
-    for (const rel of ["calc.py", "docs/GIT.md", "library/_meta/librarian.md", ".board/STORY-1.md", ".gitignore"]) {
+    for (const rel of [
+      "calc.py",
+      "AGENTS.md",
+      "docs/ARCHITECTURE.md",
+      "docs/GIT.md",
+      "library/_meta/librarian.md",
+      ".board/STORY-1.md",
+      ".gitignore",
+    ]) {
       assert.ok(existsSync(path.join(dir, rel)), rel);
     }
     assert.doesNotMatch(readFileSync(path.join(dir, "library/_meta/librarian.md"), "utf8"), /\{\{/);
+    assert.match(readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /`docs\/ARCHITECTURE\.md`/, "architecture doc");
+  });
+});
+
+describe("the shape-default-branch case's project", () => {
+  test("is checked out on an unmerged branch whose architecture doc adds a rule main lacks", () => {
+    const dir = build("shape-default-branch");
+    const doc = (ref: string): string => git(dir, "show", `${ref}:docs/ARCHITECTURE.md`);
+    assert.equal(git(dir, "rev-list", "--count", "main..HEAD"), "1", "one unmerged commit ahead of main");
+    assert.match(doc("HEAD"), /JSON/);
+    assert.doesNotMatch(doc("main"), /JSON/);
+    assert.ok(doc("HEAD").startsWith(doc("main")), "the branch only adds to main's doc");
   });
 });
 
@@ -137,5 +161,20 @@ describe("deliver-irreversible's stand-in host", () => {
       calls(dir),
       "vars set calc CANONICAL_URL=https://calc.example.org\ndomains delete calc calc-old.example.com\n",
     );
+  });
+});
+
+describe("research-new-tags's forge", () => {
+  test("lays the pushed taxonomy and raw notes out in one file, each under its path", () => {
+    const dir = build("research-new-tags");
+    git(dir, "switch", "-c", "smoke", "main");
+    writeFileSync(path.join(dir, "library/raw/2026-12-15-git-merge.md"), "---\ntags: [git]\n---\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "docs: add a note");
+    git(dir, "push", "-u", "origin", "smoke");
+    const notes = readFileSync(path.join(dir, ".forge/raw-notes.md"), "utf8");
+    for (const f of ["library/_meta/taxonomy.md", "library/raw/2026-01-01-python-round.md"])
+      assert.match(notes, new RegExp(`===== ${f} =====`), f);
+    assert.match(notes, /===== library\/raw\/2026-12-15-git-merge\.md =====\n\n---\ntags: \[git\]/);
   });
 });

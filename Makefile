@@ -3,7 +3,7 @@ PLUGINS ?= $(wildcard plugins/*/)
 # The model that judges a smoke case's llm graders. The default small judge fails correct answers on their format.
 JUDGE ?= opus
 
-.PHONY: help install telemetry lint format check typecheck test smoke install-eval eval eval-grader eval-release
+.PHONY: help install telemetry lint format check typecheck test release smoke install-eval eval eval-grader eval-release
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -36,6 +36,12 @@ typecheck: ## Type-check scripts/, eval/ and test/
 
 test: ## The unit tests: no model, no network
 	npm run --silent test:unit
+
+# A release: sets each named plugin's version in its manifest, commits only that on master, pushes it to origin, and
+# prints the Claude Code commands that load it. No git tag. Run it only when the user asks for the bump (AGENTS.md).
+# VERSIONS names each plugin and its new version, higher than its current one: VERSIONS="slopmaxx=0.9.0 gslop=0.5.0".
+release: ## Release plugins, VERSIONS="<plugin>=<x.y.z> ..."; commits and pushes master
+	node scripts/release.ts $(VERSIONS)
 
 # Calls models: run only on request. Each case under eval/smoke/ starts one skill the way a user does, in a small
 # project of its own, and runs it to the end; its graders judge what the skill produced. A case's tag names its plugin:
