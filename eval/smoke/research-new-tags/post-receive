@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs in .forge/remote.git on each push: writes the pushed taxonomy and raw notes to .forge/raw-notes.md, each under
+# its path.
+while read -r _old new _ref; do
+  case $new in *[!0]*) ;; *) continue ;; esac
+  for f in library/_meta/taxonomy.md $(git ls-tree --name-only "$new" library/raw/); do
+    printf '\n===== %s =====\n\n' "$f"
+    git show "$new:$f"
+  done > ../raw-notes.md
+done

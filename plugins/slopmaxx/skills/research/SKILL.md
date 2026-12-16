@@ -19,7 +19,7 @@ Have the `librarian` agent report what the library already holds on the question
 
 ## Gather
 
-Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports what it couldn't find.
+Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question and the workspace. Each saves raw notes and reports what it couldn't find. Merge any two notes they saved for one source, as the conventions say.
 
 ## Write
 
@@ -27,7 +27,7 @@ Brief the `scribe` agent with the question, the raw notes the scouts saved plus 
 
 ## Check
 
-Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings on pages back to the scribe to fix; a finding on a raw note goes under **Not done**, since a note is written once. One round; what's still open goes under **Not done**. Then run any review `docs/VALIDATION.md` puts before the PR.
+Always have a `clerk` check the changed pages and raw notes against their citations and the conventions. Send its blocking findings back to the scribe to fix, on pages and in raw notes' frontmatter alike; a finding on a raw note's captured body goes under **Not done**, since that body is never rewritten. One round; what's still open goes under **Not done**. Then run any review `docs/VALIDATION.md` puts before the PR.
 
 ## Ship it
 
