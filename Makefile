@@ -53,8 +53,13 @@ release: ## Release plugins, VERSIONS="<plugin>=<x.y.z> ..."; commits and pushes
 # the ignored .eval/smoke/<time>/<plugin>/, and nothing is published.
 # The eval's sandbox hides evals/ from shell commands, so each stand-in runs from the plugin copy's standins/<case>/,
 # a copy of the case folder, so its bin/ finds whatever else the case holds, such as the capture/ it replays.
+# Each run's sandbox denies writes under /tmp, /var/tmp and /dev/shm, which covers the run's own workspace when its
+# run folder sits there, so .git and every other path in it are read-only (anthropics/claude-code#104631). TMPDIR
+# moves the run folders to a short directory in HOME, short because the sandbox's sockets live under it. The sandbox
+# policy itself is unchanged.
 smoke: ## Smoke eval of every skill, run to the end; calls models
-	@work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
+	@export TMPDIR="$$HOME/.ev"; mkdir -p "$$TMPDIR"; \
+	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	out=$(CURDIR)/.eval/smoke/$$(date -u +%Y%m%dT%H%M%SZ); status=0; \
 	for plugin in slopmaxx gslop; do \
 	  cp -R plugins/$$plugin "$$work/$$plugin" && cp -R eval/smoke "$$work/$$plugin/evals" || exit 1; \
