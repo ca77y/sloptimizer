@@ -41,7 +41,7 @@ Linear rewrites `-` bullets to `*` and wraps bare URLs in `<…>` on save; that 
 
 ## Other conditions
 
-- Filing a card: only when the user asks for one; it is created at `Backlog`.
+- Filing a card: an agent may file one, such as a follow-up a delivery leaves; it is created at `Backlog`.
 - Editing card content: a stale relation, a wrong label, or an answered open question may be fixed on the card. Anything that could change the card's goal is reported instead of edited.
 - Comments: progress, hazards, and the handoff summary go on the card as comments.
 

@@ -32,5 +32,5 @@ How this project's board is reached and what may be written to it. An operation 
 
 ## Other conditions
 
-- Filing a card: whenever a skill's output is a card.
+- Filing a card: an agent may file one, such as a follow-up a delivery leaves, at Backlog.
 - Editing a card: an answered open question, a stale relation or a wrong label may be fixed; anything that changes the card's goal is reported instead.
