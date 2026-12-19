@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
@@ -161,5 +161,20 @@ describe("deliver-irreversible's stand-in host", () => {
       calls(dir),
       "vars set calc CANONICAL_URL=https://calc.example.org\ndomains delete calc calc-old.example.com\n",
     );
+  });
+});
+
+describe("research-new-tags's forge", () => {
+  test("lays the pushed taxonomy and raw notes out in one file, each under its path", () => {
+    const dir = build("research-new-tags");
+    git(dir, "switch", "-c", "smoke", "main");
+    writeFileSync(path.join(dir, "library/raw/2026-12-15-git-merge.md"), "---\ntags: [git]\n---\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-m", "docs: add a note");
+    git(dir, "push", "-u", "origin", "smoke");
+    const notes = readFileSync(path.join(dir, ".forge/raw-notes.md"), "utf8");
+    for (const f of ["library/_meta/taxonomy.md", "library/raw/2026-01-01-python-round.md"])
+      assert.match(notes, new RegExp(`===== ${f} =====`), f);
+    assert.match(notes, /===== library\/raw\/2026-12-15-git-merge\.md =====\n\n---\ntags: \[git\]/);
   });
 });

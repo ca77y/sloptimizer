@@ -31,7 +31,7 @@ Go one file at a time. For each:
 3. Show the user the draft and the choices, a few at a time, and ask them to confirm or correct each:
    - **Board:** which types of card it has (propose story, bug and spike, and ask whether stories split into features and improvements and whether research gets its own type), each template's sections and checklist, who may move a card to which status, and where cards are filed.
    - **Git:** how each delivery's work is isolated (propose a worktree per delivery at `.worktrees/<branch>` in the root checkout, with `.tmp/` in it as the scratch folder, and the commands that remove one whole: its app stack's containers and volumes, its worktree and its branch), the exact steps that open a PR and request its review, and what agents may never do.
-   - **Testing:** which kinds of change exist, how each is validated, what proof it leaves (screenshots, traces, logs) and how that proof reaches the PR, who reviews and what a review checks, and where the test account and env file come from.
+   - **Testing:** how each workspace gets its own port, database, simulator and browser, so several deliveries run and validate the app at once (for a browser, propose an isolated profile per run, such as the browser tool's isolated mode), which kinds of change exist, how each is validated, what proof it leaves (screenshots, traces, logs) and how that proof reaches the PR, who reviews and what a review checks, and where the test account and env file come from.
    - Anything else only they can decide.
 4. Write the file once the user has settled its choices.
 

@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Turns an idea, request, bug report or open question into a well-formed card on the project's board, of a type its board declares (a story, bug or spike by default), and files it. Use when asked to create, file or reshape a card, ticket or issue, or when a card's open questions have been answered.
+description: Turns an idea, request, bug report or open question into a well-formed card on the project's board, of a type its board declares, and files it. Use when asked to create, file or reshape a card, ticket or issue, or when a card's open questions have been answered.
 ---
 
 # Shape
@@ -9,7 +9,7 @@ A card says why and what; the how belongs to whoever delivers it. Your output is
 
 ## Pick the type
 
-`docs/BOARD.md` declares the types of card, each with its template, usually in `docs/templates/`. The user names the type; otherwise take the one whose template fits the request, or the default the board names. A named card keeps its type. Read the type's template for the card's layout, the bar before writing it, and its checklist.
+`docs/BOARD.md` declares the types of card, each with the path of its template; that list is the whole set of types this project has. The user names the type; otherwise take the declared type whose template fits the request, or the default the board names. A named card keeps its type. Open the type's template at the path the board gives it, for the card's layout, the bar before writing it, and its checklist.
 
 ## Know before you write
 

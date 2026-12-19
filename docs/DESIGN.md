@@ -35,7 +35,7 @@ Any number of runs can work at once, on different cards, without stepping on eac
 
 - **Every run that changes the repo works in a workspace of its own**, isolated as the project's `docs/GIT.md` says: normally a worktree branched from the latest default branch. Every command, file and subagent stays inside it. The root checkout is for work outside a delivery.
 - **The isolation rules live in `docs/GIT.md`, not in the skills.** A skill follows them as declared, so a project, or an eval's scaffold, can declare its own.
-- **Each workspace runs the app on its own port, database and device**, as `docs/VALIDATION.md` says.
+- **Each workspace runs the app on its own port, database, device and browser**, as `docs/VALIDATION.md` says.
 - **Scratch work goes under the workspace's `.tmp/`**, never a shared path.
 - **Shared files are append-friendly**: one line per entry, sorted, each run adding only its own lines, so parallel PRs merge cleanly. Git history is the log.
 - **Each PR brings in the latest default branch before it's pushed.**
