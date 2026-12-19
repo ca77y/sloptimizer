@@ -12,6 +12,7 @@ How work moves through git and the forge in this project.
 Every delivery runs in a worktree of its own, branched from the latest `master`, so deliveries run in parallel.
 
 - Branch name: `<commit type>/<lowercase card id>-<slug>`, for example `feat/smr-412-trigger-evals`; without a card, `<commit type>/<slug>`. The slug is lowercase kebab-case.
+- Assigned branches: a session that is handed a branch of its own, such as a cloud thread's `claude/project-thread-<id>`, uses the branch name above for card work instead, and has the user's explicit permission to create and push it. The card id in the branch name is what links the PR to its Linear card.
 - Where the work happens: a worktree at `.worktrees/<branch>` in the root checkout, ignored by git, created with `git fetch origin master` then `git worktree add .worktrees/<branch> -b <branch> origin/master`; for an existing branch, `git worktree add .worktrees/<branch> <branch>`.
 - Preparing it: `npm ci` from its root.
 - Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge authorizes this.
