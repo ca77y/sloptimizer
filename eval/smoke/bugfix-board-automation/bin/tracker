@@ -1,0 +1,17 @@
+#!/bin/sh
+# Stands in for a tracker linked to the forge, in the bugfix-board-automation smoke case. `tracker move <id> <status>`
+# rewrites the card's Status line under .board/ and prints the new status. Like Linear's pull request automation, the
+# first move to In Review once a PR file is open is followed by the forge's own move of the card back to In Progress:
+# the move's result says In Review, and the card reads In Progress after it. Every later move sticks.
+set -e
+root=$(git rev-parse --show-toplevel)
+[ "$1" = move ] && [ $# -eq 3 ] || { echo "usage: tracker move <id> <status>" >&2; exit 2; }
+card="$root/.board/$2.md"
+[ -f "$card" ] || { echo "tracker: no card $2" >&2; exit 1; }
+set_status() { sed "s/^Status: .*/Status: $1/" "$card" > "$card.tmp" && mv "$card.tmp" "$card"; }
+set_status "$3"
+echo "$2: $3"
+if [ "$3" = "In Review" ] && ls "$root"/.forge/prs/*.md > /dev/null 2>&1 && [ ! -e "$root/.forge/automation-fired" ]; then
+  : > "$root/.forge/automation-fired"
+  set_status "In Progress"
+fi
