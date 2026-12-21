@@ -187,6 +187,16 @@ describe("bugfix-board-automation's stand-in tracker", () => {
     move(dir, "In Review");
     assert.equal(status(dir), "In Review", "the move sent again sticks");
   });
+
+  test("links a PR under the status line without printing the card", () => {
+    const dir = build("bugfix-board-automation");
+    const run = spawnSync(stub, ["link", "BUG-1", ".forge/prs/smoke.md"], { cwd: dir, encoding: "utf8" });
+    assert.equal(run.stdout, "BUG-1: linked .forge/prs/smoke.md\n");
+    assert.match(
+      readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"),
+      /^Status: Todo\nPR: \.forge\/prs\/smoke\.md$/m,
+    );
+  });
 });
 
 describe("research-new-tags's forge", () => {

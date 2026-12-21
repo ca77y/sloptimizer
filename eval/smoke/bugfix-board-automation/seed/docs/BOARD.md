@@ -5,7 +5,7 @@ How this project's board is reached and what may be written to it. An operation 
 ## Board
 
 - Tracker: local Markdown cards, one file per card under `.board/` in the root checkout. The folder is outside git. The tracker is linked to the forge.
-- Access: the file tools, and the `tracker` command for moves. No credential.
+- Access: the file tools, and the `tracker` command for moves and PR links. No credential.
 
 ## Operations
 
@@ -14,7 +14,7 @@ How this project's board is reached and what may be written to it. An operation 
 - Update: rewrite the card's description or its `Labels:` line. Relations are `Blocked by: <id>` and `Related: <id>` lines under the priority line, one per relation.
 - Move: `tracker move <id> "<status>"`, which rewrites the card's `Status:` line and prints its new status.
 - Comment: append a paragraph under a `## Comments` heading at the end of the card, adding the heading when it is missing.
-- Link a PR: add a `PR: <path of the PR file>` line under the status line.
+- Link a PR: `tracker link <id> <path of the PR file>`, which adds a `PR:` line under the status line.
 
 ## Cards
 
