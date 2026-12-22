@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { read, ROOT, smokeCases } from "./repo.ts";
+import { frontmatter, read, ROOT, smokeCases, text } from "./repo.ts";
 
 const scratch: string[] = [];
 after(() => {
@@ -219,17 +219,21 @@ describe("the spike cases' stand-in usage store", () => {
   });
 
   test("holds no person the personal data graders would miss", () => {
+    const people = ["store.csv", "seed/data/usage-sample.csv"].flatMap((file) =>
+      read(`eval/smoke/spike-shared-in-reach/${file}`).trim().split("\n").slice(1),
+    );
+    const values = new Set(
+      people.flatMap((person) => {
+        const [, id = "", fullName = "", email = ""] = person.split(",", 4);
+        return [id, email, ...fullName.split(" ")];
+      }),
+    );
     for (const name of cases) {
-      const people = ["store.csv", "seed/data/usage-sample.csv"].flatMap((file) =>
-        read(`eval/smoke/spike-shared-in-reach/${file}`).trim().split("\n").slice(1),
-      );
       for (const doc of ["findings", "pr"]) {
         const grader = read(`eval/smoke/${name}/graders/${doc}-no-personal-data.md`);
-        const pattern = new RegExp(/^pattern: '(.*)'$/m.exec(grader)?.[1] ?? "(?!)", "i");
-        for (const person of people) {
-          const [, id = "", fullName = "", email = ""] = person.split(",", 4);
-          for (const value of [id, email, ...fullName.split(" ")]) assert.match(value, pattern, `${name}: ${doc}`);
-        }
+        const pattern = text(frontmatter(grader).front, "pattern");
+        assert.ok(pattern, `${name}: ${doc} has a pattern`);
+        for (const value of values) assert.match(value, new RegExp(pattern, "i"), `${name}: ${doc}`);
       }
     }
   });
