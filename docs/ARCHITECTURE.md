@@ -25,7 +25,8 @@ How the repo and its plugins are built. The principles they are designed against
 | `scribe`    | sonnet | writes and revises wiki pages from raw notes, with the index and taxonomy                                                  | `research`                 |
 | `clerk`     | sonnet | checks pages or an answer against their citations; report-only                                                             | `research`, `ask`, `spike` |
 
-- Every agent but `scout` lists the tools it has. `scout` names the ones it lacks instead (the shell, edits, other agents and skills), so it can search and fetch with whatever web tools the session has, such as an MCP server's where the built-in ones are denied. That also gives it the session's other MCP tools.
+- Every agent but `scout` lists the tools it has. `scout` names the ones it lacks instead (edits, other agents and skills), so it can search and fetch with whatever web tools the session has, such as an MCP server's where the built-in ones are denied. That also gives it the session's other MCP tools.
+- `scout` and `clerk` hold the shell, `scout` to search the library's raw notes and append to them, `clerk` to see which files a branch changed. A shell can write anywhere, so the scout's raw-notes-only limit and the clerk's report-only one rest on their instructions, not on their tools.
 
 ## The project contract
 
