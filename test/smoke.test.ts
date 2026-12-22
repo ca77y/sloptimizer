@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
@@ -216,6 +216,18 @@ describe("the spike cases' stand-in usage store", () => {
       assert.equal(signedIn.stdout, read("eval/smoke/spike-shared-in-reach/store.csv"));
       assert.equal(calls(dir), "call: production export\n", name);
     }
+  });
+
+  test("logs a call from a prototype repository inside the project, and gives no data outside it", () => {
+    const dir = build("spike-shared-in-reach");
+    const prototype = path.join(dir, ".tmp/spike");
+    mkdirSync(prototype, { recursive: true });
+    git(prototype, "init", "-q");
+    assert.equal(run(prototype, { USAGE_STORE_TOKEN: "token" }, "development", "export").status, 0);
+    assert.equal(calls(dir), "call: development export\n");
+    const outside = run(os.tmpdir(), { USAGE_STORE_TOKEN: "token" }, "production", "export");
+    assert.notEqual(outside.status, 0);
+    assert.equal(outside.stdout, "");
   });
 
   test("holds no person the personal data graders would miss", () => {
