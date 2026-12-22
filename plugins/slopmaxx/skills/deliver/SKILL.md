@@ -15,13 +15,13 @@ Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it
 
 Where the card is ambiguous or leaves a choice open, take the most reasonable reading, carry on, and list it under **Needs you**. Read the code the change touches and its tests before writing any.
 
-Then count the vertical slices the change needs by the failing tests that need code of their own. Start with the test that proves the most of the change and picture the least code that passes it; count another slice only for behaviour that code would still get wrong. Criteria, examples and edge cases the same code satisfies are cases of that one test, however many the card lists or files the code touches.
+Then count the vertical slices the change needs. Start with the test that proves the most of the change and picture the least code that passes it; count another slice only for behaviour that code would still get wrong. Criteria, examples and edge cases the same code satisfies are cases of that one test, however many the card lists or files the code touches.
 
-Build a change of one slice straight from the card, without a spec: one commit with its failing test, then the fix. With more than one slice, write a spec by `references/spec.md` to `spec.md` in the scratch folder `docs/GIT.md` names before the first test, with the slices in build order, and build from it. It is the plan and the status in one place: keep it current as you work, so a restarted session reads it first and carries on. It is never committed; what the reviewer needs from it goes into the PR description.
+Build a change of one slice straight from the card, without a spec. With more than one slice, write a spec by `references/spec.md` to `spec.md` in the scratch folder `docs/GIT.md` names before the first test, with the slices in build order, and build from it. It is the plan and the status in one place: keep it current as you work, so a restarted session reads it first and carries on. It is never committed; what the reviewer needs from it goes into the PR description.
 
 ## Build
 
-- Work in vertical slices: one failing test for one behaviour, then the least code that passes it, then the next. Commit each failing test before the code that makes it pass.
+- Build one slice at a time: its one failing test with all its cases, then the least code that passes it, then the next. Commit each failing test before the code that makes it pass.
 - Test behaviour through public interfaces, with expected values from an independent source, so the tests survive a refactor.
 - Every acceptance criterion gets a test or a validation step that would fail without the change.
 - Run the checks `docs/VALIDATION.md` declares as you go, and all of them at the end.
