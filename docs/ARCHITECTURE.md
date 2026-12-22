@@ -26,7 +26,7 @@ How the repo and its plugins are built. The principles they are designed against
 | `clerk`     | sonnet | checks pages or an answer against their citations; report-only                                                             | `research`, `ask`, `spike` |
 
 - Every agent but `scout` lists the tools it has. `scout` names the ones it lacks instead (edits, other agents and skills), so it can search and fetch with whatever web tools the session has, such as an MCP server's where the built-in ones are denied. That also gives it the session's other MCP tools.
-- `scout` and `clerk` hold the shell, `scout` to search the library's raw notes and append to them, `clerk` to see which files a branch changed. A shell can write anywhere, so what an agent that holds one may write, `qa` included, is limited by its instructions alone.
+- `scout` and `clerk` hold the shell, `scout` to search the library's raw notes and append to them, `clerk` to see which files a branch changed. A shell can write anywhere, so what an agent that holds one may write, `qa` included, is limited by its instructions alone. For `scout`, which reads the open web, that is a deliberate exception to rule X2 in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
 
 ## The project contract
 
