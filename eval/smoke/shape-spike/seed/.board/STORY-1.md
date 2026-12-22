@@ -18,6 +18,6 @@ Users keep their numbers in spreadsheets and copy them into the command line by 
 
 - For a sheet whose first column holds 2, 4 and 6, `python3 calc.py average --file numbers.xlsx` prints 4.
 
-## Open questions
+## Assumptions
 
-- Can the numbers in an .xlsx file be read using only Python's standard library?
+- The numbers in an .xlsx file can be read using only Python's standard library.
