@@ -3,7 +3,7 @@
 Status: Todo
 Labels: Spike
 Priority: Medium
-Related: STORY-2
+Related: STORY-3
 
 ## Question
 
