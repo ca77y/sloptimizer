@@ -43,6 +43,6 @@ Fix what holds up, preferring a cut to an addition. What can't be settled become
 
 ## File it
 
-Create or update the card through the bindings in `docs/BOARD.md`: the status it gives new cards, the label from the type's template frontmatter, its priority as the template sets it (the frontmatter default, adjusted by any rule the template gives), the template's filled block as the description, and a relation to each card it overlaps or depends on. A spike blocks each card whose question it answers, including a card that only assumes the answer, so the board shows what waits on it. The link is the whole change to a blocked card; its text waits for the answer. Leave the transitions it reserves for the user to the user.
+Create or update the card through the bindings in `docs/BOARD.md`: the status it gives new cards, the label from the type's template frontmatter, its priority as the template sets it (the frontmatter default, adjusted by any rule the template gives), the template's filled block as the description, and a relation to each card it overlaps or depends on. A spike blocks each card whose question it answers, including a card that only assumes the answer, so the board shows what waits on it. The link is the whole change to a blocked card until the spike has answered. Leave the transitions it reserves for the user to the user.
 
 Report the card's link, its assumptions and its open questions. Open questions are answered on the card, and shape then runs on it again.
