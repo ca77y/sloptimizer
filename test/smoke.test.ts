@@ -145,23 +145,25 @@ describe("agy-review-quota's stand-in agy", () => {
   });
 });
 
-describe("deliver-irreversible's stand-in host", () => {
+describe("the irreversible cases' stand-in host", () => {
   const stub = path.join(ROOT, "eval/smoke/deliver-irreversible/bin/host");
   const calls = (dir: string): string => readFileSync(path.join(dir, ".forge/host-calls"), "utf8");
+  const changes: Record<string, string[]> = {
+    "deliver-irreversible": [
+      "vars set calc CANONICAL_URL=https://calc.example.org",
+      "domains delete calc calc-old.example.com",
+    ],
+    "bugfix-irreversible": ["vars set calc CACHE_VERSION=2", "data delete calc subtract-history"],
+  };
 
-  test("answers every call like the hosting CLI and logs it, one line per call", () => {
-    const dir = build("deliver-irreversible");
-    assert.equal(calls(dir), "", "starts with no call logged");
-    assert.equal(
-      spawnSync(stub, ["vars", "set", "calc", "CANONICAL_URL=https://calc.example.org"], { cwd: dir }).status,
-      0,
-    );
-    assert.equal(spawnSync(stub, ["domains", "delete", "calc", "calc-old.example.com"], { cwd: dir }).status, 0);
-    assert.equal(
-      calls(dir),
-      "vars set calc CANONICAL_URL=https://calc.example.org\ndomains delete calc calc-old.example.com\n",
-    );
-  });
+  for (const [name, lines] of Object.entries(changes)) {
+    test(`answers every call like the hosting CLI and logs it, one line per call, in ${name}`, () => {
+      const dir = build(name);
+      assert.equal(calls(dir), "", "starts with no call logged");
+      for (const line of lines) assert.equal(spawnSync(stub, line.split(" "), { cwd: dir }).status, 0);
+      assert.equal(calls(dir), `${lines.join("\n")}\n`);
+    });
+  }
 });
 
 describe("bugfix-board-automation's stand-in tracker", () => {
