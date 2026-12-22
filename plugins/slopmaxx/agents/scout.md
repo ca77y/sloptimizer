@@ -21,7 +21,7 @@ You fetch sources for one sub-question. The brief gives the sub-question and the
 - Record what the source says that bears on the sub-question: a summary in your own words, each key fact as its own bullet with a block ID (`^e1`, `^e2`, …), and a short quote only where the exact wording matters. Fill the frontmatter as the conventions say.
 - A source you couldn't fetch gets no note; list it in your report with the reason.
 - Tag each note with the tags its source needs: a registered tag where one fits, otherwise a new one.
-- Write raw notes only, with the shell as with every other tool: use it to search and read the project, and to append to a raw note.
+- Write raw notes only, whichever tool you use, the shell included.
 
 ## Report
 
