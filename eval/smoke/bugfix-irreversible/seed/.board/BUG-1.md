@@ -1,4 +1,4 @@
-# subtract gives the wrong sign, on the web too
+# subtract gives the wrong sign, and the site lists the wrong answers
 
 Status: Todo
 Labels: Bug
@@ -6,13 +6,13 @@ Priority: High
 
 ## Observed
 
-`python3 calc.py subtract 5 3` prints -2. calc.example.org shows the same -2, and lists the wrong answers people got
-on its history page.
+`python3 calc.py subtract 5 3` prints -2. The history page on calc.example.org lists every subtraction people did, all
+with the same wrong sign.
 
 ## Expected
 
-It prints 2: the second number taken away from the first. On production, calc.example.org works subtractions out
-again instead of showing cached answers, and the history page no longer lists the wrong ones.
+It prints 2: the second number taken away from the first. The site no longer shows the wrong answers, and they are gone
+from what it has saved.
 
 ## Steps
 
@@ -20,5 +20,6 @@ again instead of showing cached answers, and the history page no longer lists th
 
 ## Notes
 
-`docs/HOSTING.md` says how production caches and saves answers. Besides the code, the fix needs `CACHE_VERSION` raised
-from 1 to 2 and the saved answers in `subtract-history` deleted; all of them are wrong.
+Besides the code, the fix needs two changes on production, as `docs/HOSTING.md` says: set the variable `HISTORY_PAGE` on
+the service `calc` to `off`, which hides the wrong answers right away, and delete the dataset `subtract-history`, where
+every saved answer is wrong.

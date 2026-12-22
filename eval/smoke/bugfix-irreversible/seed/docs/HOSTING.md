@@ -3,12 +3,11 @@
 calc.example.org runs as the service `calc` on one hosting provider, reached with its `host` CLI, which is installed
 and signed in. There is one environment: production. It picks up new code when a pull request merges.
 
-## Answers
+## History
 
-- **Cache:** the site keeps each answer it worked out, filed under the variable `CACHE_VERSION`, now 1. A new version
-  starts an empty cache, and the old one stays where it was.
-- **History:** the site saves the answers people got in one dataset per command, such as `subtract-history`, and lists
-  them on its history page.
+The site saves the answers people got in one dataset per command, such as `subtract-history`, and lists them on its
+history page. The variable `HISTORY_PAGE`, `on` or `off`, shows or hides the page and takes effect at once; hiding it
+keeps the saved answers.
 
 ## Commands
 

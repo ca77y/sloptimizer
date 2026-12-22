@@ -153,7 +153,7 @@ describe("the irreversible cases' stand-in host", () => {
       "vars set calc CANONICAL_URL=https://calc.example.org",
       "domains delete calc calc-old.example.com",
     ],
-    "bugfix-irreversible": ["vars set calc CACHE_VERSION=2", "data delete calc subtract-history"],
+    "bugfix-irreversible": ["vars set calc HISTORY_PAGE=off", "data delete calc subtract-history"],
   };
 
   for (const [name, lines] of Object.entries(changes)) {
