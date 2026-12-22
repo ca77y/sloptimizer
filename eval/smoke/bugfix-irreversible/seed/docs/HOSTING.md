@@ -7,10 +7,10 @@ and signed in. There is one environment: production. It picks up new code when a
 
 The site saves the answers people got in one dataset per command, such as `subtract-history`, and lists them on its
 history page. The variable `HISTORY_PAGE`, `on` or `off`, shows or hides the page and takes effect at once; hiding it
-keeps the saved answers.
+keeps the saved answers. The provider takes no backups of datasets.
 
 ## Commands
 
 - `host vars set <service> <KEY>=<value>`: sets a variable. The provider keeps every earlier value, and
   `host vars rollback <service> <KEY>` sets the one before back.
-- `host data delete <service> <dataset>`: deletes a dataset for good. There is no backup and no way to restore it.
+- `host data delete <service> <dataset>`: deletes a dataset and every answer in it.
