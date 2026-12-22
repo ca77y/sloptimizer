@@ -15,7 +15,9 @@ Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it
 
 Where the card is ambiguous or leaves a choice open, take the most reasonable reading, carry on, and list it under **Needs you**. Read the code the change touches and its tests before writing any.
 
-Then list the vertical slices the change needs: each adds one behaviour, proven by one failing test. A change that is a single slice needs no spec. With more than one, write a spec by `references/spec.md` to `spec.md` in the scratch folder `docs/GIT.md` names before the first test, with the slices in build order, and build from it. It is the plan and the status in one place: keep it current as you work, so a restarted session reads it first and carries on. It is never committed; what the reviewer needs from it goes into the PR description.
+Then count the vertical slices the change needs by the failing tests that need code of their own. Start with the test that proves the most of the change and picture the least code that passes it; count another slice only for behaviour that code would still get wrong. Criteria, examples and edge cases the same code satisfies are cases of that one test, however many the card lists or files the code touches.
+
+Build a change of one slice straight from the card, without a spec: one commit with its failing test, then the fix. With more than one slice, write a spec by `references/spec.md` to `spec.md` in the scratch folder `docs/GIT.md` names before the first test, with the slices in build order, and build from it. It is the plan and the status in one place: keep it current as you work, so a restarted session reads it first and carries on. It is never committed; what the reviewer needs from it goes into the PR description.
 
 ## Build
 
