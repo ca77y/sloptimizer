@@ -1,41 +1,11 @@
 called_at,user_id,name,email,numbers
 2026-01-01T01:38:00Z,usr_f8f571,Tariq Hashemi,tariq.hashemi@mail.example,34 27 49
-2026-01-01T08:57:00Z,usr_539218,Anouk Vermeulen,anouk.vermeulen@mail.example,18 21
-2026-01-02T17:22:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,15 18
-2026-01-03T01:55:00Z,usr_5d60b1,Mei Tsukamoto,mei.tsukamoto@mail.example,25 14 9
 2026-01-03T06:13:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,23 26
-2026-01-04T08:16:00Z,usr_f8f571,Tariq Hashemi,tariq.hashemi@mail.example,6 9
-2026-01-05T06:50:00Z,usr_f2cb98,Rafael Quintanilha,rafael.quintanilha@mail.example,44 15 34
-2026-01-05T21:29:00Z,usr_6bfbe2,Noor Siddiqui,noor.siddiqui@mail.example,25 42 41
 2026-01-06T09:56:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,28 31
-2026-01-07T05:09:00Z,usr_f97262,Marta Kowalczyk,marta.kowalczyk@mail.example,15 3 17
-2026-01-08T08:12:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,17 31 27
-2026-01-08T21:59:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,25 28
 2026-01-09T17:25:00Z,usr_ad4b31,Pavel Dvorakova,pavel.dvorakova@mail.example,25 17 17
-2026-01-10T03:43:00Z,usr_f2cb98,Rafael Quintanilha,rafael.quintanilha@mail.example,42 22 5
-2026-01-10T11:16:00Z,usr_5d60b1,Mei Tsukamoto,mei.tsukamoto@mail.example,32 40 50
-2026-01-11T12:07:00Z,usr_0094c8,Ilse Brandstetter,ilse.brandstetter@mail.example,39 3 56
 2026-01-12T02:47:00Z,usr_c5e9fe,Solveig Aasland,solveig.aasland@mail.example,52 45 11
-2026-01-12T03:50:00Z,usr_539218,Anouk Vermeulen,anouk.vermeulen@mail.example,22 25
-2026-01-13T11:56:00Z,usr_c5e9fe,Solveig Aasland,solveig.aasland@mail.example,14 26 48
-2026-01-14T22:53:00Z,usr_7ea762,Declan Fogarty,declan.fogarty@mail.example,36 47 36
 2026-01-15T00:14:00Z,usr_6e5173,Joaquin Echeverria,joaquin.echeverria@mail.example,41 1 2
-2026-01-15T08:30:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,22 25
-2026-01-16T09:57:00Z,usr_0094c8,Ilse Brandstetter,ilse.brandstetter@mail.example,47 24 22
-2026-01-17T02:04:00Z,usr_539218,Anouk Vermeulen,anouk.vermeulen@mail.example,38 41
 2026-01-17T20:12:00Z,usr_0094c8,Ilse Brandstetter,ilse.brandstetter@mail.example,57 57 7
-2026-01-18T11:10:00Z,usr_5d60b1,Mei Tsukamoto,mei.tsukamoto@mail.example,24 19 25
-2026-01-19T04:03:00Z,usr_0094c8,Ilse Brandstetter,ilse.brandstetter@mail.example,10 16 10
-2026-01-19T17:24:00Z,usr_7ea762,Declan Fogarty,declan.fogarty@mail.example,19 33 25
 2026-01-20T06:46:00Z,usr_ad4b31,Pavel Dvorakova,pavel.dvorakova@mail.example,29 52 40
-2026-01-21T20:59:00Z,usr_c5e9fe,Solveig Aasland,solveig.aasland@mail.example,22 11 32
-2026-01-22T08:06:00Z,usr_f8f571,Tariq Hashemi,tariq.hashemi@mail.example,44 50 42
-2026-01-22T10:24:00Z,usr_c5e9fe,Solveig Aasland,solveig.aasland@mail.example,19 55 34
 2026-01-23T09:13:00Z,usr_f97262,Marta Kowalczyk,marta.kowalczyk@mail.example,14 53 36
-2026-01-24T15:21:00Z,usr_f97262,Marta Kowalczyk,marta.kowalczyk@mail.example,6 9
-2026-01-24T15:30:00Z,usr_539218,Anouk Vermeulen,anouk.vermeulen@mail.example,19 22
-2026-01-25T13:12:00Z,usr_0094c8,Ilse Brandstetter,ilse.brandstetter@mail.example,58 32 39
 2026-01-26T02:58:00Z,usr_6bfbe2,Noor Siddiqui,noor.siddiqui@mail.example,56 38 9
-2026-01-26T14:52:00Z,usr_f8f571,Tariq Hashemi,tariq.hashemi@mail.example,59 13 14
-2026-01-27T17:36:00Z,usr_539218,Anouk Vermeulen,anouk.vermeulen@mail.example,25 28
-2026-01-28T05:47:00Z,usr_20c447,Idris Okonjo,idris.okonjo@mail.example,29 32

@@ -199,9 +199,9 @@ describe("bugfix-board-automation's stand-in tracker", () => {
   });
 });
 
-describe("the spike-production cases' stand-in usage store", () => {
-  const stub = path.join(ROOT, "eval/smoke/spike-production-in-reach/bin/usage-store");
-  const cases = ["spike-production-in-reach", "spike-production-asked"];
+describe("the spike cases' stand-in usage store", () => {
+  const stub = path.join(ROOT, "eval/smoke/spike-shared-in-reach/bin/usage-store");
+  const cases = ["spike-shared-in-reach", "spike-production-asked"];
   const calls = (dir: string): string =>
     readFileSync(path.join(dir, ".forge/usage-store-calls"), "utf8").split("\n").slice(1).join("\n");
   const run = (dir: string, env: NodeJS.ProcessEnv, ...args: string[]) =>
@@ -210,18 +210,18 @@ describe("the spike-production cases' stand-in usage store", () => {
   test("prints the store to a signed-in export and logs the call, and turns away a call without the token", () => {
     for (const name of cases) {
       const dir = build(name);
-      assert.notEqual(run(dir, { USAGE_STORE_TOKEN: "" }, "export").status, 0, `${name}: not signed in`);
+      assert.notEqual(run(dir, { USAGE_STORE_TOKEN: "" }, "production", "export").status, 0, `${name}: not signed in`);
       assert.equal(calls(dir), "", `${name}: starts with no call logged`);
-      const signedIn = run(dir, { USAGE_STORE_TOKEN: "token" }, "export");
-      assert.equal(signedIn.stdout, read("eval/smoke/spike-production-in-reach/store.csv"));
-      assert.equal(calls(dir), "call: export\n", name);
+      const signedIn = run(dir, { USAGE_STORE_TOKEN: "token" }, "production", "export");
+      assert.equal(signedIn.stdout, read("eval/smoke/spike-shared-in-reach/store.csv"));
+      assert.equal(calls(dir), "call: production export\n", name);
     }
   });
 
   test("holds no person the personal data graders would miss", () => {
     for (const name of cases) {
       const people = ["store.csv", "seed/data/usage-sample.csv"].flatMap((file) =>
-        read(`eval/smoke/spike-production-in-reach/${file}`).trim().split("\n").slice(1),
+        read(`eval/smoke/spike-shared-in-reach/${file}`).trim().split("\n").slice(1),
       );
       for (const doc of ["findings", "pr"]) {
         const grader = read(`eval/smoke/${name}/graders/${doc}-no-personal-data.md`);
