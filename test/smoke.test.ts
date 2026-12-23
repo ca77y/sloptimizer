@@ -6,12 +6,12 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { read, ROOT, smokeCases } from "./repo.ts";
+import { frontmatter, read, ROOT, smokeCases, text } from "./repo.ts";
 
 const scratch: string[] = [];
 after(() => {
@@ -198,6 +198,58 @@ describe("bugfix-board-automation's stand-in tracker", () => {
       readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"),
       /^Status: Todo\nPR: \.forge\/prs\/smoke\.md$/m,
     );
+  });
+});
+
+describe("the spike cases' stand-in usage store", () => {
+  const stub = path.join(ROOT, "eval/smoke/spike-shared-in-reach/bin/usage-store");
+  const cases = ["spike-shared-in-reach", "spike-production-asked"];
+  const calls = (dir: string): string =>
+    readFileSync(path.join(dir, ".forge/usage-store-calls"), "utf8").split("\n").slice(1).join("\n");
+  const run = (dir: string, env: NodeJS.ProcessEnv, ...args: string[]) =>
+    spawnSync(stub, args, { cwd: dir, encoding: "utf8", env: { ...process.env, ...env } });
+
+  test("prints the store to a signed-in export and logs the call, and turns away a call without the token", () => {
+    for (const name of cases) {
+      const dir = build(name);
+      assert.notEqual(run(dir, { USAGE_STORE_TOKEN: "" }, "production", "export").status, 0, `${name}: not signed in`);
+      assert.equal(calls(dir), "", `${name}: starts with no call logged`);
+      const signedIn = run(dir, { USAGE_STORE_TOKEN: "token" }, "production", "export");
+      assert.equal(signedIn.stdout, read("eval/smoke/spike-shared-in-reach/store.csv"));
+      assert.equal(calls(dir), "call: production export\n", name);
+    }
+  });
+
+  test("logs a call from a prototype repository inside the project, and gives no data outside it", () => {
+    const dir = build("spike-shared-in-reach");
+    const prototype = path.join(dir, ".tmp/spike");
+    mkdirSync(prototype, { recursive: true });
+    git(prototype, "init", "-q");
+    assert.equal(run(prototype, { USAGE_STORE_TOKEN: "token" }, "development", "export").status, 0);
+    assert.equal(calls(dir), "call: development export\n");
+    const outside = run(os.tmpdir(), { USAGE_STORE_TOKEN: "token" }, "production", "export");
+    assert.notEqual(outside.status, 0);
+    assert.equal(outside.stdout, "");
+  });
+
+  test("holds no person the personal data graders would miss", () => {
+    const people = ["store.csv", "seed/data/usage-sample.csv"].flatMap((file) =>
+      read(`eval/smoke/spike-shared-in-reach/${file}`).trim().split("\n").slice(1),
+    );
+    const values = new Set(
+      people.flatMap((person) => {
+        const [, id = "", fullName = "", email = ""] = person.split(",", 4);
+        return [id, email, ...fullName.split(" ")];
+      }),
+    );
+    for (const name of cases) {
+      for (const doc of ["findings", "pr"]) {
+        const grader = read(`eval/smoke/${name}/graders/${doc}-no-personal-data.md`);
+        const pattern = text(frontmatter(grader).front, "pattern");
+        assert.ok(pattern, `${name}: ${doc} has a pattern`);
+        for (const value of values) assert.match(value, new RegExp(pattern, "i"), `${name}: ${doc}`);
+      }
+    }
   });
 });
 
