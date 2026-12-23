@@ -262,7 +262,7 @@ describe("the spike-long-outputs case's stand-in identity service", () => {
     assert.notEqual(run("try", "1", "web").status, 0, "no instance yet");
     assert.equal(run("up").status, 0);
     for (const requirement of ["1", "2", "3", "4", "5", "6", "7", "8"]) {
-      for (const client of ["desktop", "web", "cli"]) {
+      for (const client of ["desktop", "web"]) {
         const { status, stdout, stderr } = run("try", requirement, client);
         assert.equal(status, 0, `${requirement} ${client}: ${stderr}`);
         assert.match(stdout, /^< HTTP\/2 201 Created$/m, `${requirement} ${client}: registers the client`);

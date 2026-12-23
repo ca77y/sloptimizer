@@ -6,7 +6,7 @@ Priority: Medium
 
 ## Question
 
-Which of the sign-in requirements in `docs/SIGN-IN.md` does Gatehouse 3.2 meet for each of calc's three kinds of client (desktop, web and command line), and what does it do instead where it falls short?
+Which of the sign-in requirements in `docs/SIGN-IN.md` does Gatehouse 3.2 meet for each of calc's two kinds of client (desktop and web), and what does it do instead where it falls short?
 
 ## Why
 

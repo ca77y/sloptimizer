@@ -15,7 +15,7 @@ HELP = """usage: gatehouse <command>
 
   up                         start a throwaway instance (Gatehouse 3.2.1), empty
   down                       delete it
-  try <n> <client> [options] send the requests of requirement <n> as one kind of client (desktop, web or cli) and
+  try <n> <client> [options] send the requests of requirement <n> as one kind of client (desktop or web) and
                              print every exchange; it gives no verdict
       --wait <seconds>       wait before the last step of 4, 7 and 8 (default 0)
       --scope '<scopes>'     ask for these scopes (default: calc:read calc:history offline_access)
@@ -192,8 +192,7 @@ def send(st, method, path, headers=None, form=None, body=None, auth=None):
 
 
 CLIENTS = {"desktop": ("none", "native", "http://127.0.0.1:49152/callback"),
-           "web": ("client_secret_basic", "web", "https://calc.example/callback"),
-           "cli": ("none", "native", "http://127.0.0.1:52011/callback")}
+           "web": ("client_secret_basic", "web", "https://calc.example/callback")}
 
 
 def attempt(args):
@@ -205,7 +204,7 @@ def attempt(args):
         else:
             rest.append(a)
     if len(rest) != 2 or rest[0] not in map(str, range(1, 9)) or rest[1] not in CLIENTS:
-        sys.exit("usage: gatehouse try <1-8> <desktop|web|cli> [options]")
+        sys.exit("usage: gatehouse try <1-8> <desktop|web> [options]")
     n, kind = int(rest[0]), rest[1]
     st = {"n": 0, "clients": {}, "tickets": {}, "codes": {}, "families": {}, "access": {}, "refresh": {}}
     method, app, uri = CLIENTS[kind]

@@ -1,10 +1,9 @@
 # Sign-in requirements
 
-What an identity service must do before calc's MCP server can rely on it. calc has three kinds of client:
+What an identity service must do before calc's MCP server can rely on it. calc has two kinds of client:
 
 - **desktop:** a public client that listens on a loopback address, on a port it picks at each start.
 - **web:** a confidential client with one fixed `https` redirect address.
-- **cli:** a public client that listens on a loopback address, and stays signed in for weeks.
 
 ## Requirements
 
