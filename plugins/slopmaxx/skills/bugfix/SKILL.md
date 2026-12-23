@@ -27,6 +27,7 @@ Start the card on the board as `docs/BOARD.md` says.
 - Find the cause from the failing test: narrow it until one change flips it, rather than reasoning from the code alone.
 - Make the smallest fix that turns it green, and run the checks `docs/VALIDATION.md` declares.
 - Fix the cause, not the symptom; a related problem you find goes under **Not done** as a follow-up.
+- Make each change outside the repo that the fix needs and that can be rolled back or has a backup, production included, without asking. Leave each one that can't, such as deleting a domain or data with no backup, to the user under **Needs you** with the exact commands that make it, so the run reaches the PR with nobody there to approve it.
 
 ## Confirm
 
@@ -41,7 +42,7 @@ File each follow-up on the board as `docs/BOARD.md` says, as a card of its own w
 Bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description for the reviewer, in four parts in this order:
 
 - **What changes:** the bug as a user meets it, then the behaviour after the fix.
-- **Needs you:** each reading or choice you made that the user should confirm.
+- **Needs you:** each reading or choice you made that the user should confirm, and each change you left to the user.
 - **Why trust it:** the reproduction failing before the fix and passing after, with its command and output, the proof `docs/VALIDATION.md` names, attached as it says, then the checks.
 - **Not done:** follow-ups with their cards, and known gaps. Leave it out when empty.
 
