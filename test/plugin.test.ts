@@ -34,6 +34,18 @@ const namedBefore = (md: string, word: string): string[] =>
 /** The `name` a skill or agent file gives in its frontmatter. */
 const nameIn = (md: string): string => text(frontmatter(md).front, "name");
 
+/** The tools an agent file names in its frontmatter under `tools` or `disallowedTools`, as a list or comma-separated. */
+const toolsIn = (md: string, key: "tools" | "disallowedTools"): string[] => {
+  const { front } = frontmatter(md);
+  return [...list(front, key), ...text(front, key).split(",")].map((t) => t.trim()).filter(Boolean);
+};
+
+/** Whether an agent has a tool: a list of tools grants only those; without one, it has all but the withheld. */
+const holds = (md: string, tool: string): boolean => {
+  const tools = toolsIn(md, "tools");
+  return tools.length > 0 ? tools.includes(tool) : !toolsIn(md, "disallowedTools").includes(tool);
+};
+
 for (const plugin of plugins()) {
   const root = `plugins/${plugin}`;
   const skillNames = skills(plugin);
@@ -87,18 +99,20 @@ for (const plugin of plugins()) {
 
     test("each agent names the tools it has or the ones it lacks, never holds Agent or Skill, and runs on a known model tier", () => {
       for (const a of agentNames) {
-        const { front } = frontmatter(agentFile(a));
-        const named = (key: string): string[] =>
-          [...list(front, key), ...text(front, key).split(",")].map((t) => t.trim()).filter(Boolean);
-        const tools = named("tools");
-        const withheld = named("disallowedTools");
-        assert.ok(tools.length > 0 || withheld.length > 0, `${a}: tools or disallowedTools`);
-        // A list of tools grants only those; without one, the agent has every tool the session has but the withheld.
-        for (const tool of ["Agent", "Skill"]) {
-          assert.ok(tools.length > 0 ? !tools.includes(tool) : withheld.includes(tool), `${a} holds ${tool}`);
-        }
+        const md = agentFile(a);
+        assert.ok(toolsIn(md, "tools").length > 0 || toolsIn(md, "disallowedTools").length > 0, `${a}: tools`);
+        for (const tool of ["Agent", "Skill"]) assert.ok(!holds(md, tool), `${a} holds ${tool}`);
+        const { front } = frontmatter(md);
         assert.match(text(front, "model"), /^(?:fable|opus|sonnet|haiku|inherit)$/, `${a}: model`);
       }
     });
   });
 }
+
+describe("slopmaxx's research agents", () => {
+  for (const a of ["scout", "clerk"]) {
+    test(`the ${a} has a shell`, () => {
+      assert.ok(holds(read(`plugins/slopmaxx/agents/${a}.md`), "Bash"));
+    });
+  }
+});
