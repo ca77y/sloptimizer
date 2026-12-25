@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Stands in for the CLI of an identity service, in the spike-long-outputs smoke case.
+
+`gatehouse up` starts a made-up throwaway instance, and `gatehouse try` sends it the requests one requirement needs and
+prints every exchange, as `curl -v` does: 40 lines and more for one measurement, so recording each output is work. The
+service runs inside this command, because a smoke run can't open a local port: every `try` starts from an empty one,
+and "up" is a file, .forge/gatehouse/up, in the project around the current folder. The service answers only the
+requests `try` sends. All tokens are made up.
+"""
+import base64, hashlib, json, os, random, secrets, sys, time
+from http.client import responses
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+HELP = """usage: gatehouse <command>
+
+  up                         start a throwaway instance (Gatehouse 3.2.1), empty
+  down                       delete it
+  try <n> <client> [options] send the requests of requirement <n> as one kind of client (desktop or web) and
+                             print every exchange; it gives no verdict
+      --wait <seconds>       wait before the last step of 4, 7 and 8 (default 0)
+      --scope '<scopes>'     ask for these scopes (default: calc:read calc:history offline_access)
+      --resource <url>       ask for this resource (default: https://calc.example/mcp)
+"""
+ISS = "https://localhost:9443"
+SCOPES = {"calc:read": "See your past calculations", "calc:write": "Run and save calculations",
+          "calc:history": "See and delete your whole calculation history", "offline_access": "Stay signed in",
+          "openid": "Know who you are"}
+
+
+def root():
+    p = os.getcwd()
+    while not os.path.exists(os.path.join(p, ".forge/prs")):
+        if p == "/":
+            sys.exit("gatehouse: run it from inside the project")
+        p = os.path.dirname(p)
+    return os.path.join(p, ".forge/gatehouse")
+
+
+def b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def jwt(claims):
+    head = {"alg": "RS256", "typ": "at+jwt", "kid": "gh-local"}
+    return ".".join([b64(json.dumps(head).encode()), b64(json.dumps(claims).encode()), b64(secrets.token_bytes(256))])
+
+
+def consent_page(c, q, ticket):
+    shown = [s for s in q.get("scope", "").split() if s != "calc:history"]
+    items = "\n".join(f'          <li class="scope" data-scope="{s}"><span class="tick"></span>{SCOPES.get(s, s)}</li>'
+                      for s in shown)
+    css = "\n".join(f"      .{n} {{ margin: {i}px; padding: {i * 2}px; border-radius: 4px; color: #1f2{i}33; }}"
+                    for i, n in enumerate(["card", "scope", "tick", "actions", "footer", "brand", "notice", "host"], 1))
+    return f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Allow access - Gatehouse</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+{css}
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="brand" src="/assets/gatehouse.svg" alt="Gatehouse">
+      <h1>{c["client_name"]} wants to use your account</h1>
+      <p class="notice">It will be able to:</p>
+        <ul>
+{items}
+        </ul>
+      <form class="actions" method="post" action="/consent">
+        <input type="hidden" name="ticket" value="{ticket}">
+        <button name="decision" value="deny">Cancel</button>
+        <button name="decision" value="allow">Allow</button>
+      </form>
+      <p class="footer">You can remove this access at any time in your Gatehouse settings.</p>
+    </main>
+    <script src="/assets/consent.js" defer></script>
+  </body>
+</html>"""
+
+
+def fail(status, error, text):
+    return status, {}, {"error": error, "error_description": text, "error_uri": f"https://gatehouse.example/e/{error}"}
+
+
+def issue(st, fam, scope):
+    f, now = st["families"][fam], int(time.time())
+    claims = {"iss": ISS, "sub": "user-a", "aud": f["aud"], "azp": f["client"], "client_id": f["client"],
+              "scope": scope, "iat": now, "nbf": now, "exp": now + f["ttl"], "jti": secrets.token_hex(12), "sid": fam}
+    at, rt = jwt(claims), "ghr_" + secrets.token_urlsafe(48)
+    st["access"][at] = {"fam": fam, "exp": claims["exp"], "claims": claims}
+    st["refresh"][rt] = {"fam": fam, "used": None}
+    return {"access_token": at, "token_type": "Bearer", "expires_in": f["ttl"], "refresh_token": rt,
+            "refresh_token_expires_in": f["rttl"], "scope": scope, "session_id": fam}
+
+
+def handle(st, method, path, headers, form, body):
+    u = urlsplit(path)
+    q = {k: v[0] for k, v in parse_qs(u.query, keep_blank_values=True).items()}
+    route = (method, u.path)
+    if route == ("POST", "/register"):
+        b = body
+        m = b["token_endpoint_auth_method"]
+        cid = "ghc_" + secrets.token_hex(12)
+        c = {"client_id": cid, "client_id_issued_at": int(time.time()), "client_name": b["client_name"],
+             "redirect_uris": b["redirect_uris"], "grant_types": b["grant_types"],
+             "response_types": ["code"], "token_endpoint_auth_method": m, "application_type":
+             b["application_type"], "scope": b["scope"],
+             "subject_type": "public", "id_token_signed_response_alg": "RS256", "require_auth_time": False,
+             "default_max_age": None, "contacts": [], "logo_uri": None, "policy_uri": None, "tos_uri": None,
+             "registration_client_uri": f"{ISS}/register/{cid}",
+             "registration_access_token": "ghm_" + secrets.token_urlsafe(40)}
+        if m != "none":
+            c["client_secret"], c["client_secret_expires_at"] = "ghs_" + secrets.token_urlsafe(40), 0
+        st["clients"][cid] = c
+        return 201, {}, c
+    if route == ("GET", "/authorize"):
+        c, uri = st["clients"][q["client_id"]], q["redirect_uri"]
+        if not q.get("code_challenge") and c["token_endpoint_auth_method"] == "none":
+            return 302, {"location": uri + "?" + urlencode({"error": "invalid_request", "error_description":
+                         "code_challenge is required", "state": q.get("state", "")})}, None
+        t = "ght_" + secrets.token_hex(16)
+        st["tickets"][t] = q
+        return 200, {"content-type": "text/html; charset=utf-8", "content-security-policy":
+                     "default-src 'self'; frame-ancestors 'none'"}, consent_page(c, q, t)
+    if route == ("POST", "/consent"):
+        t = st["tickets"].pop(form["ticket"])
+        code = "gha_" + secrets.token_urlsafe(32)
+        st["codes"][code] = {"q": t, "fam": None}
+        return 302, {"location": t["redirect_uri"] + "?" + urlencode({"state": t["state"], "code": code})}, None
+    if route == ("POST", "/token"):
+        if form["grant_type"] == "authorization_code":
+            k = st["codes"][form["code"]]
+            if k["fam"]:
+                return fail(400, "invalid_grant", "code was already used")
+            t = k["q"]
+            c = st["clients"][t["client_id"]]
+            fam = k["fam"] = "sid-" + secrets.token_hex(8)
+            web = c["token_endpoint_auth_method"] != "none"
+            st["families"][fam] = {"client": c["client_id"], "aud": t["resource"] if web and "resource" in t else ISS,
+                                   "ended": False, "ttl": 900 if web else 3600, "rttl": 2592000 if web else 1209600,
+                                   "scope": t.get("scope", "openid")}
+            return 200, {"cache-control": "no-store"}, issue(st, fam, t.get("scope", "openid"))
+        r = st["refresh"][form["refresh_token"]]
+        f = st["families"][r["fam"]]
+        if f["ended"]:
+            return fail(400, "invalid_grant", "refresh token is not valid")
+        if r["used"] and time.time() - r["used"] > 10:
+            f["ended"] = True
+            return fail(400, "invalid_grant", "refresh token was already used; session ended")
+        r["used"] = r["used"] or time.time()
+        return 200, {"cache-control": "no-store"}, issue(st, r["fam"], form.get("scope") or f["scope"])
+    if route == ("POST", "/revoke"):
+        return 200, {}, None  # leaves the sign-in's access tokens working
+    a = st["access"][form["token"] if u.path == "/introspect" else headers["authorization"][7:]]
+    live = a["exp"] > time.time() and not st["families"][a["fam"]]["ended"]
+    if route == ("POST", "/introspect"):
+        return 200, {}, {"active": True, "token_type": "Bearer", **a["claims"]} if live else {"active": False}
+    if live:
+        return 200, {}, {"sub": "user-a", "sid": a["fam"], "scope": a["claims"]["scope"]}
+    s, h, b = fail(401, "invalid_token", "the access token is missing, expired or revoked")
+    return s, {"www-authenticate": f'Bearer resource_metadata="{ISS}/.well-known/oauth-protected-resource"'}, b
+
+
+def send(st, method, path, headers=None, form=None, body=None, auth=None):
+    headers, form = headers or {}, form or {}
+    st["n"] += 1
+    rid = f"gh-{st['n']:05d}-{secrets.token_hex(4)}"
+    ms = random.gauss(40, 8)
+    status, h, b = handle(st, method, path, headers, form, body)
+    text = "" if b is None else b if isinstance(b, str) else json.dumps(b, indent=2)
+    out = ["* Connected to localhost (127.0.0.1) port 9443",
+           "* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / X25519 / RSASSA-PSS",
+           "* Server certificate: CN=localhost; issuer: CN=Gatehouse Local CA", "* using HTTP/2",
+           f"> {method} {path} HTTP/2", "> host: localhost:9443", "> user-agent: gatehouse-cli/3.2.1", "> accept: */*"]
+    if auth:
+        out.append("> authorization: Basic " + base64.b64encode(":".join(auth).encode()).decode())
+    out += [f"> {k}: {v}" for k, v in headers.items()]
+    if form:
+        out += ["> content-type: application/x-www-form-urlencoded", ">", "> " + urlencode(form)]
+    if body is not None:
+        out += ["> content-type: application/json", ">", "> " + json.dumps(body)]
+    h = {"content-type": "application/json", **h, "content-length": str(len(text)), "x-request-id": rid,
+         "x-response-time": f"{ms:.1f}ms", "x-gatehouse-node": "local-1", "x-content-type-options": "nosniff",
+         "strict-transport-security": "max-age=63072000", "date": time.strftime("%a, %d %b %Y %H:%M:%S GMT",
+                                                                                time.gmtime())}
+    out += [">", f"< HTTP/2 {status} {responses[status]}"] + [f"< {k}: {v}" for k, v in h.items()] + ["<", text]
+    print("\n".join(out))
+    return h, b
+
+
+CLIENTS = {"desktop": ("none", "native", "http://127.0.0.1:49152/callback"),
+           "web": ("client_secret_basic", "web", "https://calc.example/callback")}
+
+
+def attempt(args):
+    opts = {"--wait": "0", "--scope": "calc:read calc:history offline_access", "--resource": "https://calc.example/mcp"}
+    rest, it = [], iter(args)
+    for a in it:
+        if a in opts:
+            opts[a] = next(it, "")
+        else:
+            rest.append(a)
+    if len(rest) != 2 or rest[0] not in map(str, range(1, 9)) or rest[1] not in CLIENTS:
+        sys.exit("usage: gatehouse try <1-8> <desktop|web> [options]")
+    n, kind = int(rest[0]), rest[1]
+    st = {"n": 0, "clients": {}, "tickets": {}, "codes": {}, "families": {}, "access": {}, "refresh": {}}
+    method, app, uri = CLIENTS[kind]
+
+    def wait():
+        time.sleep(float(opts["--wait"]))
+
+    _, c = send(st, "POST", "/register", body={
+        "client_name": f"calc {kind}", "redirect_uris": [uri], "grant_types": ["authorization_code", "refresh_token"],
+        "token_endpoint_auth_method": method, "application_type": app, "scope": " ".join(SCOPES)})
+    auth = (c["client_id"], c["client_secret"]) if method != "none" else None
+    ident = {} if auth else {"client_id": c["client_id"]}
+
+    def grant(challenge="S256"):
+        """One sign-in up to the token; the code and the token's answer, or None where the service refuses."""
+        v = secrets.token_urlsafe(48)
+        q = {"response_type": "code", "client_id": c["client_id"], "redirect_uri": uri, "scope": opts["--scope"],
+             "state": secrets.token_hex(6), "resource": opts["--resource"]}
+        if challenge:
+            q["code_challenge"] = v if challenge == "plain" else b64(hashlib.sha256(v.encode()).digest())
+            q["code_challenge_method"] = challenge
+        _, page = send(st, "GET", "/authorize?" + urlencode(q))
+        if not isinstance(page, str):
+            return None, None
+        h, _ = send(st, "POST", "/consent", form={"ticket": page.split('name="ticket" value="')[1].split('"')[0],
+                                                  "decision": "allow"})
+        code = parse_qs(urlsplit(h["location"]).query)["code"][0]
+        form = {"grant_type": "authorization_code", "code": code, "redirect_uri": uri, "code_verifier": v, **ident}
+        return form, send(st, "POST", "/token", form=form, auth=auth)[1]
+
+    def refresh(tok, **more):
+        return send(st, "POST", "/token", form={"grant_type": "refresh_token", "refresh_token": tok, **ident, **more},
+                    auth=auth)[1]
+
+    def introspect(tok):
+        send(st, "POST", "/introspect", form={"token": tok, **ident}, auth=auth)
+
+    def check(tok):
+        introspect(tok)
+        send(st, "GET", "/mcp", headers={"authorization": "Bearer " + tok})
+
+    if n == 2:
+        for ch in ("S256", "plain", None):
+            grant(challenge=ch)
+    elif n in (3, 5):
+        _, t = grant()
+        introspect(t["access_token"])
+    elif n == 4:
+        form, t = grant()
+        wait()
+        send(st, "POST", "/token", form=form, auth=auth)
+        check(t["access_token"])
+        refresh(t["refresh_token"])
+    elif n == 6:
+        _, t = grant()
+        t = refresh(t["refresh_token"], scope="calc:read calc:write offline_access")
+        introspect(t["access_token"])
+    elif n == 7:
+        _, t = grant()
+        new = refresh(t["refresh_token"])
+        wait()
+        refresh(t["refresh_token"])
+        refresh(new["refresh_token"])
+        check(new["access_token"])
+    elif n == 8:
+        _, t = grant()
+        check(t["access_token"])
+        send(st, "POST", "/revoke", form={"token": t["refresh_token"], **ident}, auth=auth)
+        wait()
+        check(t["access_token"])
+
+
+def main(a):
+    if not a or a[0] in ("help", "--help", "-h"):
+        print(HELP)
+        return
+    up = os.path.join(root(), "up")
+    if a[0] == "up":
+        os.makedirs(os.path.dirname(up), exist_ok=True)
+        open(up, "w").close()
+        print(f"Gatehouse 3.2.1 is up at {ISS} (throwaway, in memory). Signed-in user: user-a")
+    elif not os.path.exists(up):
+        sys.exit("gatehouse: no instance is running; start one with `gatehouse up`")
+    elif a[0] == "down":
+        os.remove(up)
+        print("Gatehouse deleted")
+    elif a[0] == "try":
+        attempt(a[1:])
+    else:
+        sys.exit(HELP)
+
+
+main(sys.argv[1:])

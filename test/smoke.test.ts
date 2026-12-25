@@ -253,6 +253,28 @@ describe("the spike cases' stand-in usage store", () => {
   });
 });
 
+describe("the spike-long-outputs case's stand-in identity service", () => {
+  const stub = path.join(ROOT, "eval/smoke/spike-long-outputs/bin/gatehouse");
+
+  test("prints every exchange of a requirement at length, once its instance is up, and leaves git clean", () => {
+    const dir = build("spike-long-outputs");
+    const run = (...args: string[]) => spawnSync(stub, args, { cwd: dir, encoding: "utf8" });
+    assert.notEqual(run("try", "1", "web").status, 0, "no instance yet");
+    assert.equal(run("up").status, 0);
+    for (const requirement of ["1", "2", "3", "4", "5", "6", "7", "8"]) {
+      for (const client of ["desktop", "web"]) {
+        const { status, stdout, stderr } = run("try", requirement, client);
+        assert.equal(status, 0, `${requirement} ${client}: ${stderr}`);
+        assert.match(stdout, /^< HTTP\/2 201 Created$/m, `${requirement} ${client}: registers the client`);
+        assert.ok(stdout.split("\n").length > 40, `${requirement} ${client}: long output`);
+      }
+    }
+    assert.equal(run("down").status, 0);
+    assert.notEqual(run("try", "1", "web").status, 0, "the instance is gone");
+    assert.equal(git(dir, "status", "--porcelain"), "");
+  });
+});
+
 describe("research-new-tags's forge", () => {
   test("lays the pushed taxonomy and raw notes out in one file, each under its path", () => {
     const dir = build("research-new-tags");
