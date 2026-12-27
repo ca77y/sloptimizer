@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Bootstrap
 
-The other skills read a few project files as ground truth and check none of them, so every rule in them has to be true and has to be the user's. This is the one skill you work through with the user: the repo shows the facts, the user makes the choices. Create what's missing; in what exists, fix only what is wrong or unclear, and keep the rest.
+The other skills read a few project files as ground truth and check none of them, so every rule in them has to be true and has to be the user's. Work through this skill with the user: the repo shows the facts, the user makes the choices. Create what's missing; in what exists, fix only what is wrong or unclear, and keep the rest.
 
 ## The files
 
