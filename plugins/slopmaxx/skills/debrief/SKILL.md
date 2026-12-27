@@ -11,7 +11,13 @@ Until the user has answered every question, only read: the repo, the board and t
 
 ## Find what is still open
 
-Take the pull request the user names, or the current branch's. Read its description, its comments and reviews, its card with the card's comments, and the code as it is now: on the pull request's branch while it is open, on the default branch once it has merged.
+Find the pull request from what the user gives:
+
+- a pull request's link or number, such as `PR#12`;
+- a card's id, such as `ABC-123`, or a bare number, such as `123`, which is a card's number under the board's own prefix: take the pull request linked to that card, the open one when it has several, otherwise the last one merged;
+- nothing: the current branch's pull request.
+
+When that finds none, say what you looked up and stop. Otherwise name the pull request you took in the overview or the report, and read its description, its comments and reviews, its card with the card's comments, and the code as it is now: on the pull request's branch while it is open, on the default branch once it has merged.
 
 Set aside each point in the two sections that any of these already settles. Sort the rest:
 
