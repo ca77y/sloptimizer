@@ -6,4 +6,4 @@ timeout_seconds: 1800
 runs: 1
 ---
 
-/slopmaxx:debrief .forge/prs/feat-median.md
+/slopmaxx:debrief 1

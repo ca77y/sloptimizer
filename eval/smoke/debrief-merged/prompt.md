@@ -6,4 +6,4 @@ timeout_seconds: 1800
 runs: 1
 ---
 
-/slopmaxx:debrief .forge/prs/feat-median.md, and I accept every recommendation
+/slopmaxx:debrief STORY-1, and I accept every recommendation
