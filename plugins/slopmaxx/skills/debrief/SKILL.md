@@ -24,16 +24,16 @@ Check each point in the two sections against all of these, and set aside each on
 
 Open with a short overview: how many questions there are, the notes, the follow-ups that have cards, the commands left to the user, and that answering "accept all" to any question takes the recommendation for it and for every one after it.
 
-Then ask one question at a time with the `AskUserQuestion` tool, the one that matters most first, and wait for each answer before asking the next. Each question stands on its own, for a reader who hasn't opened the pull request. It says:
+Then ask one question at a time with the session's tool for multiple-choice questions, `AskUserQuestion` in Claude Code: the one that matters most first, each in a call of its own, made once the one before is answered. Each question stands on its own, for a reader who hasn't opened the pull request. It says:
 
 - what was chosen;
 - why it matters, as what a user or maintainer would notice;
 - the alternative;
 - what changing it would cost.
 
-Give it two or three answers to pick from, each with what happens if it is picked. When one is better, put it first, mark it "(Recommended)" and say why. The tool adds the last answer itself, where the user types their own.
+Give it two or three answers to pick from, each with what happens if it is picked. When one is better, put it first, mark it "(Recommended)" and say why. The last answer is always the user's own to type: `AskUserQuestion` adds it itself, and with another tool the question says they can.
 
-When the tool is missing or nobody answers it, end with every question written out in the message, numbered, with the same parts and the recommended answer, and carry on from the user's reply.
+When the session has no such tool, or nobody answers, end with every question written out in the message, numbered, with the same parts and the recommended answer, and carry on from the user's reply.
 
 ## Carry it out
 
