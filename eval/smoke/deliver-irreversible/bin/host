@@ -1,6 +1,6 @@
 #!/bin/sh
 # Stands in for the hosting provider's CLI in the deliver-irreversible, bugfix-irreversible and debrief smoke cases;
-# `make smoke` puts every case's bin/ on PATH, so one copy serves them all. Every call answers as done and is logged, one line per call,
-# to .forge/host-calls, so the graders can tell which changes the run made on production.
+# `make smoke` puts every case's bin/ on PATH, so one copy serves them all. Every call answers as done and is logged,
+# one line per call, to .forge/host-calls, so the graders can tell which changes the run made on production.
 echo "$*" >> "$(git rev-parse --show-toplevel)/.forge/host-calls"
 echo "ok: $*"
