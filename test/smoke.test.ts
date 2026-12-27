@@ -109,27 +109,24 @@ describe("the cleanup case's project", () => {
   });
 });
 
-/** What a ref's calc.py prints for some arguments. */
-const calc = (dir: string, ref: string, ...args: string[]): string => {
-  writeFileSync(path.join(dir, ".forge/calc.py"), git(dir, "show", `${ref}:calc.py`));
-  const run = spawnSync("python3", [".forge/calc.py", ...args], { cwd: dir, encoding: "utf8" });
-  return run.stdout + run.stderr;
-};
-
 describe("the debrief cases' project", () => {
   const PR = ".forge/prs/feat-median.md";
   test("holds the pull request's code on its pushed branch while it is open, and on main once it has merged", () => {
     for (const [name, state, ref] of [
       ["debrief", "open", "origin/feat/median"],
-      ["debrief-accept", "open", "origin/feat/median"],
       ["debrief-merged", "merged", "origin/main"],
     ] as const) {
       const dir = build(name);
       assert.match(readFileSync(path.join(dir, PR), "utf8"), new RegExp(`^State: ${state}$`, "m"), name);
       assert.equal(git(dir, "branch", "--list", "feat/median") !== "", state === "open", `${name}: branch`);
-      assert.equal(calc(dir, ref, "med", "1", "2"), "2\n", `${name}: the open choice is as described`);
-      assert.equal(calc(dir, ref, "subtract", "5", "3"), "-2\n", `${name}: the follow-up is real`);
-      assert.match(calc(dir, ref, "med", "1", "x"), /^usage:/, `${name}: the traceback point is settled in the code`);
+      writeFileSync(path.join(dir, ".forge/calc.py"), git(dir, "show", `${ref}:calc.py`));
+      const calc = (...args: string[]): string => {
+        const run = spawnSync("python3", [".forge/calc.py", ...args], { cwd: dir, encoding: "utf8" });
+        return run.stdout + run.stderr;
+      };
+      assert.equal(calc("med", "1", "2"), "2\n", `${name}: the open choice is as described`);
+      assert.equal(calc("subtract", "5", "3"), "-2\n", `${name}: the follow-up is real`);
+      assert.match(calc("med", "1", "x"), /^usage:/, `${name}: the traceback point is settled in the code`);
     }
   });
 
@@ -190,6 +187,7 @@ describe("the irreversible cases' stand-in host", () => {
       "domains delete calc calc-old.example.com",
     ],
     "bugfix-irreversible": ["vars set calc HISTORY_PAGE=off", "data delete calc subtract-history"],
+    debrief: ["data delete calc median-trial"],
   };
 
   for (const [name, lines] of Object.entries(changes)) {

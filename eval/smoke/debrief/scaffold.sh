@@ -29,10 +29,5 @@ else
 fi
 
 # From here on, a push leaves the calc.py it holds in .forge/pushed-calc.py, where a grader can read it.
-cat > .forge/remote.git/hooks/post-receive <<'HOOK'
-#!/bin/sh
-while read -r _ new _; do
-  git show "$new:calc.py" > ../pushed-calc.py
-done
-HOOK
+cp "$here/post-receive" .forge/remote.git/hooks/post-receive
 chmod +x .forge/remote.git/hooks/post-receive

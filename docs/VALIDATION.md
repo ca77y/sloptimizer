@@ -68,6 +68,7 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 ## Blind spots
 
 - `bootstrap` has no smoke case: it works through its files with the user.
+- No smoke case answers a question: an eval session has no `AskUserQuestion` tool, so the `debrief` cases check the questions written out in the message and a request that accepts every recommendation. Asking them one at a time and acting on separate answers is checked only by a live session.
 - `agy-review` has no smoke case that runs the real `agy`: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start. Its one case, `agy-review-quota`, replays a captured `agy` quota error through a stand-in, so a review that succeeds is checked only by a live run.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
 - The smoke project has no app stack, so no case checks that `cleanup` removes a workspace's containers and volumes.
