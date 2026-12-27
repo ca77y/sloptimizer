@@ -48,4 +48,4 @@ Write each new card from its type's template and file it as `docs/BOARD.md` says
 
 Then comment on the pull request with each question and its answer, and what came of it: the commit, the card, or that it stays as it is. Merging or closing the pull request, and moving its card to done, stay with the user.
 
-Report the same list, with the comment's link and each command left to the user.
+Report the same list, with the comment's link, the points that needed nothing and each command left to the user.
