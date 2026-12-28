@@ -17,7 +17,8 @@ Tests live in `test/`. They call no model and no network service; they use fixtu
 ## Running the app
 
 There is no app. The plugins run through two evals, which call models through the Claude Code login of whoever runs
-them. They run only when the user asks, never in CI.
+them. They run only when the user asks, never in CI. A request for a release asks for the full eval, as
+[`RELEASE.md`](RELEASE.md) says.
 
 - Smoke: `make smoke`. Runs every case under `eval/smoke/` through `claude plugin eval`: each starts one skill the
   way a user does, in a small project of its own, and runs it to the end. `CASE=<glob>` runs some cases, `MODEL=<model>`
@@ -25,14 +26,14 @@ them. They run only when the user asks, never in CI.
 - Full: `make install-eval` once, then `make eval`, hours, with Docker. Runs SWE-bench Pro tasks through the plugin
   and through plain Claude Code, as [`eval/swepro/README.md`](../eval/swepro/README.md) says. `make eval-grader`
   checks its grader. Reports go to `.eval/runs/`, each compared with the newest release under `eval/results/`.
-  `make eval-release` keeps a run there as the report for the plugin's version.
+  `make eval-release` keeps a run there as the report for the plugin's version, or for the one `VERSION=` names.
 
 ## Validating a change
 
 - Scripts, tests and tooling: validate by `make check`; proof: its output and the names of the tests that prove it.
 - Skill, agent or reference text: validate by `make check`, then `make smoke` when the user asks; proof: each case's
   pass or fail and its report.
-- Cost, accuracy or quality across versions: validate by `make eval` when the user asks; proof: the run's
+- Cost, accuracy or quality across versions: validate by `make eval`, when the user asks and in every slopmaxx release; proof: the run's
   `report.md`, with its comparison against the release before.
 - Attaching proof: inline in the PR description.
 
@@ -71,6 +72,7 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 - No smoke case answers a question: an eval session has no `AskUserQuestion` tool, so the `deliver` cases check the questions written out in the message and a request that accepts every recommendation. Asking them one at a time and acting on separate answers is checked only by a live session.
 - `agy-review` has no smoke case that runs the real `agy`: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start. Its one case, `agy-review-quota`, replays a captured `agy` quota error through a stand-in, so a review that succeeds is checked only by a live run.
 - The `deliver` cases merge on the local forge and deploy through a stand-in CLI that always succeeds, so a failed deploy, a rollback and a review that comes back after a push are checked only by a live run.
+- The `release` cases publish to the local forge and a stand-in CLI, so a release step that fails, and this repo's own `docs/RELEASE.md`, are checked only by a real release.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
 - The smoke project has no app stack, so no case checks that `cleanup` removes a workspace's containers and volumes.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.

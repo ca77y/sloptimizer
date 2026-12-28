@@ -37,7 +37,7 @@ eval/
   smoke/                             # one smoke case per skill, and the project they run in
   swepro/                            # the SWE-bench Pro comparison
   results/                           # the eval report released for each plugin version
-docs/                                # architecture, design, git, board, card templates, spikes
+docs/                                # architecture, design, git, releases, changelog, board, card templates, spikes
 library/                             # research wiki (Obsidian-compatible)
 ```
 
@@ -61,3 +61,8 @@ make eval      # the full SWE-bench Pro eval, hours; calls models and runs Docke
 ```
 
 `docs/VALIDATION.md` says what each level covers and how to add an eval case.
+
+## Release
+
+[`docs/RELEASE.md`](docs/RELEASE.md) is how a plugin version is released, and
+[`docs/CHANGELOG.md`](docs/CHANGELOG.md) what each one changed.

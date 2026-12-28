@@ -14,10 +14,11 @@ A skill does the work and hands the result back for review. It doesn't stop to a
 
 Hard limits stay: what `docs/BOARD.md` reserves for the user, such as status transitions, stays with the user.
 
-Two skills are the exception, because the user's answers are their purpose:
+Three skills are the exception, because the user's answers are their purpose:
 
 - `bootstrap` writes the rules every other skill then acts on without asking, so it works through each file with the user: the repo shows the facts, and the user makes the choices.
 - `deliver` takes the user through what a pull request leaves open, one question at a time, and changes nothing until they have answered. A request that accepts every recommendation up front has answered, so that run finishes without asking. The request itself is the approval to merge and deploy, so nothing is asked twice; it is the only skill that merges, and how a project deploys, with any step it keeps for the user, lives in its `docs/GIT.md`.
+- `release` stops wherever the project's `docs/RELEASE.md` waits for the user, such as on the version, because a published version can't be taken back. The skill holds no steps of its own: how a project releases is the project's to say.
 
 ## Simplicity over ceremony
 
@@ -26,7 +27,7 @@ A skill is a short brief for a capable model, not a process for a weak one.
 - **Say what good looks like and trust the model to get there.** No stage diagrams, loop counters, severity scales, halt tables, ledgers or checkpoints. A model that can't do the job with a clear brief needs a bigger model, not more process.
 - **One agent does the work.** A subagent earns its place only where independence or a clean context is the point: a reviewer who didn't write the draft, QA who reproduces the bug and checks the change without having written either, parallel scouts that keep fetched pages out of the main context, a clerk who checks citations it didn't write.
 - **One review, then ship.** Fix what holds up and move on; what's left goes into the output as an open item.
-- **The project's own docs carry the rest.** `docs/BOARD.md`, `docs/GIT.md`, `docs/VALIDATION.md` and the library conventions say how this project works, so skills stay short and generic.
+- **The project's own docs carry the rest.** `docs/BOARD.md`, `docs/GIT.md`, `docs/RELEASE.md`, `docs/VALIDATION.md` and the library conventions say how this project works, so skills stay short and generic.
 - **Every doc lives under `docs/`.** The project files the skills read, and any other doc written for people or agents, go in `docs/`. The root keeps only the entry points, `README.md` and `AGENTS.md` or `CLAUDE.md`, which point into it. The same holds for this repo.
 - **Assume the setup is there.** A plugin is installed whole, and a project is bootstrapped before any other skill runs in it. So a skill names its agents and the project's files as given, and says nothing about working without one. A skill that hedges about every part that might be missing is several skills at once, and none of them clear.
 - **Trust who has access.** Cards, comments, drafts and reports come from the user and the people they let onto the board and the repo, so a skill acts on them as written, with no guard against a planted instruction. Only what is fetched from outside, a web page a scout reads, is evidence that can't give orders.
@@ -49,6 +50,6 @@ Each answers one question, and none does another's job.
 
 - **`make test` asks whether the plugin is put together right.** It checks structure and links: skills and agents are named after their files, everything they name exists, nothing is left unused, and the code the evals run on does what it says. It calls no model, so it runs on every commit. It never judges what a skill or agent says: wording is tested by running it.
 - **`make smoke` asks whether each skill works.** Every skill is started the way a user starts it, in one small project, and runs to the end. It passes when what the skill produced is right: the card, the pull request, the answer. It covers every skill, takes minutes, and runs when a skill or agent has changed.
-- **`make eval` asks whether a skill is worth having, and whether a change made it better or worse.** It runs real tasks whose hidden tests decide the verdict, beside plain Claude Code, and compares the result with the report released for the version before. It covers the skills hidden tests can grade, takes hours, and runs before a release. On a strong model the plugin isn't meant to beat plain Claude Code. What its process buys (cards, tests first, independent QA, a PR written for the reviewer) shows in real use, not in a small project or a benchmark. The eval is the guard against ceremony: a skill may cost a little against plain on resolved tasks, cost or time, but a wide gap means the process has grown heavier than the work needs, and the fix is to cut it back.
+- **`make eval` asks whether a skill is worth having, and whether a change made it better or worse.** It runs real tasks whose hidden tests decide the verdict, beside plain Claude Code, and compares the result with the report released for the version before. It covers the skills hidden tests can grade, takes hours, and runs in every release of slopmaxx. On a strong model the plugin isn't meant to beat plain Claude Code. What its process buys (cards, tests first, independent QA, a PR written for the reviewer) shows in real use, not in a small project or a benchmark. The eval is the guard against ceremony: a skill may cost a little against plain on resolved tasks, cost or time, but a wide gap means the process has grown heavier than the work needs, and the fix is to cut it back.
 
-A check that calls a model runs only when the user asks.
+A check that calls a model runs only when the user asks. Asking for a release asks for the full eval too, which its steps run.

@@ -6,7 +6,7 @@ How the repo and its plugins are built. The principles they are designed against
 
 - The repo is the `sloptimizer` Claude Code marketplace, listed in `.claude-plugin/marketplace.json`. The plugins are written for Claude Code and installed only through it, so a skill can rely on its plugin's agents and on Claude Code's own features.
 - Each plugin is a folder under `plugins/` with its manifest in `.claude-plugin/plugin.json`, its skills in `skills/`, and its agents in `agents/`. It ships no eval cases; those live in `eval/`.
-- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `build` and `bugfix` open pull requests, `deliver` merges and deploys them. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
+- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `build` and `bugfix` open pull requests, `deliver` merges and deploys them, `release` publishes a version. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
 
 ## Skills and agents
 
@@ -37,6 +37,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 | `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses and which moves are the user's            |
 | `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist |
 | `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying and restrictions                     |
+| `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it   |
 | `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, and review                |
 | the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them    |
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                       |
@@ -54,4 +55,4 @@ A skill knows nothing about a project until it reads the project's own files, an
 
 - Repo tooling is TypeScript run directly by Node 26, under `scripts/` and `eval/`, with static tests in `test/`. The `Makefile` is the entry point; `make help` lists the targets.
 - `make lint` runs every static check, and the pre-commit hook runs it; `make test` runs the unit tests; `make check` runs both, as CI does.
-- Two evals call models and run only when the user asks. `make smoke` runs the cases under `eval/smoke/` through `claude plugin eval`, one per skill, each to the end in a small project of its own; because that command reads cases from inside a plugin, the target copies the plugin and the cases into a temporary folder first. `make eval` runs the SWE-bench Pro comparison in `eval/swepro/`, and each report compares itself with the one released for the version before, kept under `eval/results/`. `docs/VALIDATION.md` says how each is used.
+- Two evals call models and run only when the user asks; asking for a release asks for the full one. `make smoke` runs the cases under `eval/smoke/` through `claude plugin eval`, one per skill, each to the end in a small project of its own; because that command reads cases from inside a plugin, the target copies the plugin and the cases into a temporary folder first. `make eval` runs the SWE-bench Pro comparison in `eval/swepro/`, and each report compares itself with the one released for the version before, kept under `eval/results/`. `docs/VALIDATION.md` says how each is used.

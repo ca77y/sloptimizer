@@ -5,7 +5,9 @@ docs/
 |-- ARCHITECTURE.md   # How the repo and its plugins are built
 |-- BEST_PRACTICES.md # What Anthropic and the community say about plugins, skills and subagents
 |-- DESIGN.md         # Principles skills, agents and references are designed against
+|-- CHANGELOG.md      # What each released plugin version changed
 |-- GIT.md            # Branches, worktrees, commits, PRs, workspace and scratch folder
+|-- RELEASE.md        # How a plugin version is released, step by step
 |-- BOARD.md          # How work is tracked (Linear)
 |-- spikes/           # Spike findings, one per answered question
 `-- templates/        # Card templates, one per card type
