@@ -230,22 +230,23 @@ const row = (time: string, type: string, message: object) => ({
 });
 const call = (time: string, id: string, command: string, response = id) =>
   row(time, "assistant", { id: response, content: [{ type: "tool_use", id, name: "Bash", input: { command } }] });
-const failure = (time: string, id: string) =>
-  row(time, "user", { content: [{ type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" }] });
+const failure = (time: string, id: string, content = "Exit code 1") =>
+  row(time, "user", { content: [{ type: "tool_result", tool_use_id: id, is_error: true, content }] });
 
-/** How each failed call in a session of these records was retried. */
-function retriesIn(rows: object[]): Facts["tools"]["errors"][number]["retry"][] {
+/** The facts of one session of these records. */
+function factsOf(rows: object[]): Facts {
   const folder = mkdtempSync(path.join(os.tmpdir(), "telemetry-"));
   try {
     mkdirSync(path.join(folder, "laptop/projects/-work"), { recursive: true });
     const lines = rows.map((r) => JSON.stringify(r)).join("\n");
     writeFileSync(path.join(folder, "laptop/projects/-work/made-up.jsonl"), lines);
-    const { tools } = JSON.parse(run(folder, ...WINDOW).stdout) as Facts;
-    return tools.errors.map((e) => e.retry);
+    return JSON.parse(run(folder, ...WINDOW).stdout) as Facts;
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
 }
+
+const retriesIn = (rows: object[]) => factsOf(rows).tools.errors.map((e) => e.retry);
 
 test("a failure already retried before the window doesn't take the retry of one inside it", () => {
   const rows = [
@@ -266,6 +267,27 @@ test("a call of the same response is no retry, even when it is written after the
   ];
   assert.deepEqual(retriesIn(siblings), [null]);
   assert.deepEqual(retriesIn([...siblings, call("03T10:00:03", "third", "a")]), ["same input"]);
+});
+
+test("a refusal is told from a failure by the kind Claude Code records, or by its text where it records none", () => {
+  const refused = (content: string, toolDenialKind?: string) => {
+    const refusal = { ...failure("03T10:00:01", "first", content), toolDenialKind };
+    const { tools, interruptions } = factsOf([call("03T10:00:00", "first", "a"), refusal]);
+    return [...tools.errors.map((e) => (e.denied ? "denied" : "failed")), ...interruptions.map((i) => i.kind)];
+  };
+  for (const kind of ["automode-blocked", "automode-parsing-error", "automode-unavailable", "permission-rule"])
+    assert.deepEqual(refused("No.", kind), ["denied"], kind);
+  assert.deepEqual(refused("No.", "user-rejected"), ["rejected tool"]);
+  for (const kind of ["cancelled", "interrupted"]) assert.deepEqual(refused("No.", kind), [], kind);
+
+  for (const text of [
+    "Permission for this command was denied by a safety check.",
+    "Permission to use Bash with command rm -rf dist\nls has been denied.",
+    "Permission to use WebFetch has been denied by your rule WebFetch.",
+  ])
+    assert.deepEqual(refused(text), ["denied"], text);
+  assert.deepEqual(refused("The user doesn't want to take this action right now. STOP what you are doing."), []);
+  assert.deepEqual(refused("cp: Permission denied"), ["failed"]);
 });
 
 test("a time without a zone is UTC, wherever the scripts run", () => {
