@@ -2,6 +2,11 @@
 
 What each released plugin version changed, newest first. The changelog starts at the versions below; for anything older, see the git history.
 
+## slopmaxx 0.12.0 (2026-12-28)
+
+- `bootstrap` writes a `CLAUDE.md` holding `@AGENTS.md` beside each `AGENTS.md`, so Claude Code loads it, and no longer points one `AGENTS.md` to another. Run it again in projects that are already set up ([d88a334](https://github.com/ca77y/sloptimizer/commit/d88a334)).
+- Released without the full eval, at the maintainer's request.
+
 ## slopmaxx 0.11.0 (2026-12-28)
 
 - `build` is the new name of `deliver`: it takes a card or a described change to a reviewed pull request ([#25](https://github.com/ca77y/sloptimizer/pull/25)).
