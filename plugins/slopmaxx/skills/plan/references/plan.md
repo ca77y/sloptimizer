@@ -7,7 +7,7 @@ One file with two readers: the user, who reads "For you" and decides, and `build
 ```markdown
 # <card id>: <card title, or the change in a few words when there is no card>
 
-Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | validating | done>
+Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | done>
 
 ## For you
 
@@ -35,7 +35,7 @@ Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | val
 
 ## Criteria
 
-- [ ] <Each acceptance criterion as the card words it>: proven by <the test or check, per `docs/VALIDATION.md`>.
+- <Each acceptance criterion as the card words it>: proven by <the test or check, per `docs/VALIDATION.md`>.
 
 ## Slices
 
@@ -45,14 +45,6 @@ Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | val
 
 - <Each check, service, tool and credential the build needs, and what happened when it was tried.>
 
-## Now
-
-<Where the work stands, the next step, and anything blocking.>
-
-## Tried
-
-- <An approach that failed, and why, so it isn't tried again.>
-
 ## Open
 
 - <Risks and unknowns, written as questions rather than guesses.>
@@ -61,7 +53,7 @@ Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | val
 ## What makes it good
 
 - **"For you" fits one screen.** People skim a plan, so it holds only what the user would want to change. Everything else goes below it.
-- **The rest stays at behaviour and decisions.** Name an interface only where one slice relies on another; the code holds the other details, and `build` reads the code.
+- **The rest stays at behaviour, decisions and parts of the product.** Call each part by what it does, without the source file or line it lives in: code moves between the review and the build, and `build` finds the place itself. The same goes for a constraint taken from the project's docs: say what it asks, such as "stays a single-file program", and name the doc. A name users type, such as a command in a criterion, is fine. Name an interface only where one slice relies on another.
 - **The riskiest slice comes as early as its dependencies allow,** so a false assumption shows while most of the run is left.
 - **Each slice leaves the branch working,** with all checks passing, so a run that ends early still leaves something usable.
 - **Each check can fail.** It gives a different result before the slice is built.
@@ -77,6 +69,7 @@ Read the plan as the builder who will have nobody to ask.
 - Each slice is vertical, has a check that would fail today, and relies only on slices before it.
 - Each assumption that may be false has a fallback, and the riskiest is tested early.
 - Each decision agrees with the code as it is: open the code it rests on.
+- No source or test file and no line number is named as the place where something is or should be changed, in the constraints as anywhere else.
 - "For you" fits one screen, and every question in it has a recommended answer.
 - Steps that can't be undone are under "Left to you", with their commands.
 - Nothing extra: no slice or behaviour the card doesn't ask for, and no section that could be shorter and still do its job.

@@ -4,7 +4,7 @@ Card: `.board/STORY-1.md` · Branch: `smoke` · Status: planned
 
 ## For you
 
-`calc.py` gets two commands: `range`, the distance between the smallest and largest number, and `variance`, the
+calc gets two commands: `range`, the distance between the smallest and largest number, and `variance`, the
 population variance.
 
 - **Answer these:** none.
@@ -17,12 +17,12 @@ population variance.
 
 ## Approach
 
-Each command is a function in `calc.py` beside `average`, reached from the command line the same way.
+Each command sits beside `average` and is reached from the command line the same way.
 
 ## Constraints
 
 - `average` keeps rounding to a whole number.
-- Only Python's standard library, in the one file `calc.py`.
+- Only Python's standard library.
 
 ## Decisions
 
@@ -30,10 +30,10 @@ Each command is a function in `calc.py` beside `average`, reached from the comma
 
 ## Criteria
 
-- [ ] `python3 calc.py range 1 4 9` prints 8: proven by a unit test and the command.
-- [ ] `python3 calc.py variance 1 2` prints 0.25: proven by a unit test and the command.
-- [ ] `python3 calc.py variance 2 4 4 4 5 5 7 9` prints 4: proven by a unit test and the command.
-- [ ] `python3 calc.py average 1 2` still prints 2: proven by a unit test and the command.
+- `python3 calc.py range 1 4 9` prints 8: proven by a unit test and the command.
+- `python3 calc.py variance 1 2` prints 0.25: proven by a unit test and the command.
+- `python3 calc.py variance 2 4 4 4 5 5 7 9` prints 4: proven by a unit test and the command.
+- `python3 calc.py average 1 2` still prints 2: proven by a unit test and the command.
 
 ## Slices
 
@@ -45,10 +45,6 @@ Each command is a function in `calc.py` beside `average`, reached from the comma
 
 - `python3 -m unittest`: passes.
 
-## Now
-
-Nothing is built yet. Next: `range`.
-
-## Tried
-
 ## Open
+
+None.

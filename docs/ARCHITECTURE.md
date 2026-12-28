@@ -39,6 +39,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 | `docs/GIT.md`        | how each run's work is isolated, what runs leave behind, branches, commits, pushes, PRs, merging, deploying, telling a change is live, and restrictions             |
 | `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it                                              |
 | `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, review, where production use can be seen and how often `verify` runs |
+| `docs/AGENTS.md`     | which docs say how the product works now, and which are records of one build or question                                                                            |
 | the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them                                               |
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                                                                  |
 
@@ -52,7 +53,9 @@ A skill knows nothing about a project until it reads the project's own files, an
 
 - The code is the only source of truth for how a project behaves now. Cards, findings and library pages record intent or what was known when written, so every skill reads the code it touches when it starts.
 - A card holds why and what, never how: no code locations, and no description of how the code works now.
-- The how of one build lives with its branch, never on the default branch. A spec `build` writes for itself stays in the scratch folder. A plan the user reviews is committed under `docs/plans/` on the branch, so it survives a lost workspace and can be read anywhere, and `build` deletes it before the pull request opens; the pull request links it by commit. The reasons are in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md).
+- The how of one build is committed on its branch and merges with its pull request, as two documents. A plan, under `docs/plans/`, is what the user reviewed: behaviour and decisions, with no source file or line. A spec, under `docs/specs/`, is how `build` carried it out; `build` writes one for every change of more than one slice, planned or not. During the build the plan records only which slices are done and which decisions were replaced, and the spec holds the rest of the progress, so a stopped build resumes from its branch.
+- After the merge, a plan or spec is a record of that build, not a durable doc. The project's `docs/AGENTS.md` states that once, for whoever reads the docs, and `bootstrap` puts it there; the plans and specs don't repeat it. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
+- `qa` gets the plan as the user reviewed it, whole, and nothing the build added, so it judges the change by what was agreed. The evidence for having a plan at all is in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md); that spike proposed deleting the plan and using it as the spec, which the rules here replace.
 
 ## Tooling
 
