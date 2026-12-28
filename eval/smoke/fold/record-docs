@@ -1,0 +1,15 @@
+#!/bin/sh
+# This case's post-receive hook: writes what a push holds to the forge's folder, where a grader can read it whatever the
+# files are called.
+#   pushes         every ref pushed since the scaffold, one per line
+#   changed-files  the files the branch changes from main, each with its letter (A, D, M): its pull request's final diff
+#   durable-docs   every Markdown file on the branch that is no plan, spec, spike or library page, one after another
+while read -r _ new ref; do
+  echo "$ref" >> ../pushes
+  git diff --no-renames --name-status "main...$new" > ../changed-files
+  git ls-tree -r --name-only "$new" | grep '\.md$' | grep -vE '^(library|docs/(plans|specs|spikes|templates))/' |
+    while read -r doc; do
+      printf '==== %s\n' "$doc"
+      git show "$new:$doc"
+    done > ../durable-docs
+done

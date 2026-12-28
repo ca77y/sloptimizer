@@ -17,4 +17,4 @@ docs/
 
 - Docs explain a rule; the skill, agent or reference under `plugins/` enforces it.
 - Update a doc in the same change that alters what it describes.
-- Plans, specs and spike findings are records of what was decided or found at the time. They stay as they were merged; the code and the other docs say how the product works now.
+- Plans, specs and spike findings are records of what was decided or found at the time. They stay as they were merged, until the `fold` skill removes the plans and specs; the code and the other docs say how the product works now.

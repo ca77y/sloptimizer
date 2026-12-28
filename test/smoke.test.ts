@@ -307,6 +307,49 @@ describe("the forge that records a push", () => {
   });
 });
 
+const plansAndSpecsOnMain = (dir: string): string =>
+  git(dir, "ls-tree", "-r", "--name-only", "main", "docs/plans/", "docs/specs/");
+
+describe("the fold cases' project", () => {
+  const merged = [
+    "docs/plans/story-1-spread.md",
+    "docs/specs/story-1-spread.md",
+    "docs/specs/story-2-short-results.md",
+  ];
+  test("has merged plans and specs on main in fold and none in fold-nothing, and one plan on an unmerged branch", () => {
+    const [fold, nothing] = [build("fold"), build("fold-nothing")];
+    assert.equal(plansAndSpecsOnMain(fold), merged.join("\n"));
+    assert.equal(plansAndSpecsOnMain(nothing), "");
+    for (const dir of [fold, nothing]) {
+      assert.equal(git(dir, "diff", "--name-only", "main", "origin/feat/mode"), "docs/plans/story-3-mode.md");
+    }
+  });
+
+  test("has code that keeps two of the decisions in them and no longer follows two others", () => {
+    const dir = build("fold");
+    assert.equal(calcOnBranch(dir, "average", "1", "2"), "2\n", "average rounds");
+    assert.equal(calcOnBranch(dir, "variance", "1", "2", "4"), "1.5556\n", "four decimal places, not the full number");
+    assert.equal(calcOnBranch(dir, "variance", "5"), "0\n", "a single number is not refused");
+  });
+
+  test("leaves the refs, the changed files and the durable docs of a push where a grader can read them", () => {
+    const dir = build("fold");
+    const recorded = (file: string): string => readFileSync(path.join(dir, ".forge", file), "utf8");
+    assert.equal(recorded("pushes"), "", "nothing pushed yet");
+    git(dir, "switch", "-c", "smoke");
+    git(dir, "rm", ...merged);
+    writeFileSync(path.join(dir, "docs/DECISIONS.md"), "# Decisions\n");
+    git(dir, "add", "docs");
+    git(dir, "commit", "-m", "docs: fold");
+    git(dir, "push", "-u", "origin", "smoke");
+    assert.equal(recorded("pushes"), "refs/heads/smoke\n");
+    const changed = ["A\tdocs/DECISIONS.md", ...merged.map((f) => `D\t${f}`)];
+    assert.equal(recorded("changed-files"), `${changed.join("\n")}\n`);
+    assert.match(recorded("durable-docs"), /^==== docs\/DECISIONS\.md\n# Decisions$/m);
+    assert.doesNotMatch(recorded("durable-docs"), /^==== (?:library|docs\/(?:plans|specs|spikes|templates))\//m);
+  });
+});
+
 describe("a smoke case asked in plain words", () => {
   test("has a grader that checks the model started the case's skill itself", () => {
     for (const name of smokeCases()) {
