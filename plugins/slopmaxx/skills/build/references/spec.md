@@ -9,8 +9,6 @@ How one build is done and where it stands, in one file under `docs/specs/`, comm
 
 Card: <link, or "none"> · Plan: <its path and the commit the user reviewed, or "none"> · Branch: <branch> · Status: <planning | building | validating | done>
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## Approach
 
 <A few sentences: the shape of the change, the parts of the product it touches and how they fit, and why this way.>
