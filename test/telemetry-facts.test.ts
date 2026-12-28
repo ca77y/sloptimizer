@@ -55,8 +55,9 @@ test("agents: each run in the window and the skill that started it", () => {
 test("tools: calls, errors, denials and retries, with a tool the user rejected left to interruptions", () => {
   assert.deepEqual(facts.tools.totals, [
     { tool: "Agent", calls: 1, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
-    { tool: "Bash", calls: 4, errors: 3, denied: 1, retries: 2, sameInputRetries: 1 },
+    { tool: "Bash", calls: 6, errors: 4, denied: 1, retries: 2, sameInputRetries: 1 },
     { tool: "Edit", calls: 1, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
+    { tool: "Glob", calls: 1, errors: 1, denied: 0, retries: 0, sameInputRetries: 0 },
     { tool: "Read", calls: 2, errors: 1, denied: 0, retries: 1, sameInputRetries: 0 },
     { tool: "Skill", calls: 2, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
   ]);
@@ -82,6 +83,18 @@ test("tools: calls, errors, denials and retries, with a tool the user rejected l
       retry: null,
       text: "Permission for this action was denied by the Claude Code auto mode classifier.",
     },
+    // Tried again only after the window's end.
+    {
+      ...base,
+      at: "2026-03-03T09:02:01.000Z",
+      session: FORK,
+      skill: null,
+      tool: "Glob",
+      retry: null,
+      text: "Timed out",
+    },
+    // Tried again only after the user's next prompt.
+    { ...base, at: "2026-03-05T08:06:31.000Z", session: SITE, skill: null, retry: null, text: "Exit code 2" },
   ]);
 });
 
@@ -126,10 +139,10 @@ test("sessions: turns, tokens, cost and active time, with a fork's copied record
       session: FORK,
       project: "-work-shop",
       first: "2026-03-03T09:00:00.000Z",
-      last: "2026-03-03T09:01:00.000Z",
+      last: "2026-03-03T09:02:01.000Z",
       plugins: [],
       prompts: 1,
-      turns: 1,
+      turns: 2,
       subagentTurns: 0,
       requests: 0,
       tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -157,7 +170,7 @@ test("sessions: turns, tokens, cost and active time, with a fork's copied record
       last: "2026-03-08T23:59:59.999Z",
       plugins: ["slopmaxx"],
       prompts: 5,
-      turns: 3,
+      turns: 5,
       subagentTurns: 0,
       requests: 1,
       tokens: { input: 7, output: 30, cacheRead: 0, cacheWrite: 400 },
@@ -203,6 +216,22 @@ test("missed triggers: a plain request a skill covers that started none, and whe
       text: "fix the bug in the menu",
     },
   ]);
+});
+
+test("a time without a zone is UTC, wherever the scripts run", () => {
+  const args = [
+    path.join(ROOT, "scripts/telemetry-facts.ts"),
+    FIXTURES,
+    "--from",
+    "2026-03-02T00:00",
+    "--to",
+    "2026-03-09",
+  ];
+  const inWarsaw = spawnSync(process.execPath, args, {
+    encoding: "utf8",
+    env: { ...process.env, TZ: "Europe/Warsaw" },
+  });
+  assert.equal(inWarsaw.stdout, first.stdout);
 });
 
 test("a second run on the same input writes the same bytes", () => {

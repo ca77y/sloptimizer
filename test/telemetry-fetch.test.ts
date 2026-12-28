@@ -2,7 +2,8 @@
 // folder as the bucket. It reaches no network, and the developer's own gcloud login is never touched.
 
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import {
   chmodSync,
   cpSync,
@@ -17,6 +18,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 
 import type { Facts } from "../scripts/telemetry/types.ts";
 import { ROOT } from "./repo.ts";
@@ -58,6 +60,7 @@ case "$1 $2" in
   touch "$CLOUDSDK_CONFIG/signed-in" ;;
 "storage objects")
   [ -e "$CLOUDSDK_CONFIG/signed-in" ] || { echo "no active account" >&2; exit 1; }
+  [ ! -e "$STAND_IN/hang" ] || exec sleep 30
   cat "$STAND_IN/listing.json" ;;
 "storage cp")
   for last; do :; done
@@ -66,7 +69,7 @@ case "$1 $2" in
 esac
 `;
 
-function project(): { dir: string; standIn: string } {
+function project(): Project {
   const dir = mkdtempSync(path.join(os.tmpdir(), "telemetry-"));
   scratch.push(dir);
   cpSync(path.join(ROOT, "Makefile"), path.join(dir, "Makefile"));
@@ -91,19 +94,25 @@ function project(): { dir: string; standIn: string } {
 
 const KEY = '{"type":"service_account","private_key":"made up"}';
 
-function make({ dir, standIn }: { dir: string; standIn: string }, key: string, ...args: string[]) {
-  return spawnSync("/usr/bin/env", ["make", "telemetry-facts", ...args], {
-    cwd: dir,
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      PATH: `${path.join(standIn, "bin")}:${process.env["PATH"] ?? ""}`,
-      STAND_IN: standIn,
-      GCP_SA_KEY: key,
-      CLOUDSDK_AUTH_ACCESS_TOKEN: "placeholder",
-    },
-  });
+interface Project {
+  dir: string;
+  standIn: string;
 }
+
+const envFor = ({ standIn }: Project, key: string): NodeJS.ProcessEnv => ({
+  ...process.env,
+  PATH: `${path.join(standIn, "bin")}:${process.env["PATH"] ?? ""}`,
+  STAND_IN: standIn,
+  GCP_SA_KEY: key,
+  CLOUDSDK_AUTH_ACCESS_TOKEN: "placeholder",
+});
+
+const make = (at: Project, key: string, ...args: string[]) =>
+  spawnSync("/usr/bin/env", ["make", "telemetry-facts", ...args], {
+    cwd: at.dir,
+    encoding: "utf8",
+    env: envFor(at, key),
+  });
 
 test("the make target fetches what the laptop changed since the window's start, and writes the window's facts", () => {
   const at = project();
@@ -129,6 +138,26 @@ test("the key is unwrapped, used to sign in to a throwaway gcloud config, and ne
   assert.equal((run.stdout + run.stderr).includes("made up"), false);
 });
 
+test("a window that starts within a second keeps the files changed in that second", () => {
+  const at = project();
+  const run = make(at, KEY, "FROM=2026-03-02T00:00:00.500Z", `TO=${TO}`);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(existsSync(path.join(at.dir, ".tmp/telemetry/files", SHOP, "edge.jsonl")), true);
+});
+
+test("a fetch the user interrupts leaves no key behind", async () => {
+  const at = project();
+  writeFileSync(path.join(at.standIn, "hang"), "");
+  const fetching = spawn(process.execPath, ["scripts/telemetry-fetch.ts"], { cwd: at.dir, env: envFor(at, KEY) });
+  const ended = once(fetching, "exit");
+  const signedIn = path.join(at.standIn, "config");
+  while (!existsSync(signedIn) || readFileSync(signedIn, "utf8") === "") await setTimeout(20);
+  fetching.kill("SIGINT");
+  const [code] = (await ended) as [number | null];
+  assert.notEqual(code, 0);
+  assert.equal(existsSync(readFileSync(signedIn, "utf8").trim()), false);
+});
+
 test("a second fetch replaces the first, so no file of another window is left to count", () => {
   const at = project();
   make(at, KEY, `FROM=${FROM}`, `TO=${TO}`);
@@ -142,6 +171,7 @@ test("a window that isn't one is refused before anything is fetched", () => {
   const at = project();
   for (const [args, reason] of [
     [["DAYS=few"], /"few" is not a number of days/],
+    [["DAYS=3", `FROM=${FROM}`], /DAYS or FROM/],
     [["TO=soon"], /"soon" is not a time/],
     [[`FROM=${TO}`, `TO=${FROM}`], /ends .* before it starts/],
   ] as const) {
