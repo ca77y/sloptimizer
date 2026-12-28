@@ -42,12 +42,9 @@ Every run that changes the repo works in a worktree of its own, branched from th
 
 ## Deploy
 
-Users get a plugin change when its version goes up, so the nearest thing to a deploy here is a release: `make release VERSIONS="<plugin>=<x.y.z> ..."` from the root checkout on an up-to-date `master`.
-
-- Deploying: only when the request asks for a release. Otherwise a delivery ends at the merge; report that the change is merged and waits for the next release. A change to neither plugin has nothing to release.
-- Telling it is live: `git fetch origin master`, then `git show origin/master:plugins/<plugin>/.claude-plugin/plugin.json` shows the new version.
-- Rolling back: a revert through a PR, then another release. A version is never lowered.
-- Left to the user: choosing to release, and the new version.
+- Deploying: nothing to deploy. A merge puts nothing in front of users: they get a plugin change when its version goes up, in a release, by the steps in `docs/RELEASE.md`. A delivery ends at the merge; report that the change is merged and waits for the next release, or that a change to neither plugin has nothing to release.
+- Rolling back: a revert through a PR, then another release when the change was released.
+- Left to the user: asking for a release.
 
 ## Restrictions
 
@@ -57,4 +54,4 @@ Agents never do these unless the user asks:
 - Merge a PR, enable auto-merge, or close one. A request to deliver a PR asks for its merge.
 - Force-push, amend or rebase pushed history, or delete a branch, tag or remote ref, apart from the cleanup after a merge.
 - Remove a worktree, apart from the cleanup after a merge.
-- Cut a release, add a remote, or touch another repository. A release is the plugin's `version` bump committed and pushed to `master`; the repo uses no git tags.
+- Cut a release, add a remote, or touch another repository. A request for a release asks for what `docs/RELEASE.md` has it do: its commit on `master`, the push, the tags and the GitHub releases.
