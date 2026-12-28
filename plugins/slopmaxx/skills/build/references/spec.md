@@ -7,7 +7,7 @@ How one build is done and where it stands, in one file under `docs/specs/`, comm
 ```markdown
 # <card id>: <card title>
 
-Card: <link, or "none"> · Plan: <its path, or "none"> · Branch: <branch> · Status: <planning | building | validating | done>
+Card: <link, or "none"> · Plan: <its path and the commit the user reviewed, or "none"> · Branch: <branch> · Status: <planning | building | validating | done>
 
 Written for one build and not updated after its merge: the code and the docs say how the product works now.
 
@@ -45,9 +45,9 @@ Out of scope: <what a reader might expect here but this build leaves out.>
 
 ## Keeping it current
 
-- On restart, read this file, then the branch's git log, then run the tests before new work.
+- On restart, read this file, then the branch's git log, then run the tests before new work, and carry on from the first slice that isn't ticked.
 - Build one slice at a time. When its tests pass, tick it, rewrite Now, and commit the spec with the slice.
 - Every criterion starts unticked. Tick it only after you've seen its proof. If a criterion is wrong, raise it under Open; its wording stays as the card gives it.
 - When a decision changes, strike the old one through and add the new one with the reason.
 - Name behaviour and parts of the product; leave code, file lists and schemas to the code. Keep it to a page or two.
-- Before the pull request opens, set the status to done and say under Now what is left, if anything. Every entry under Decisions goes under **Needs you** in the PR, apart from what a reviewed plan already decided, and every unticked criterion under **Not done**.
+- Before the pull request opens, set the status to done and say under Now what is left, if anything. Every entry under Decisions goes under **Needs you** in the PR, and every unticked criterion under **Not done**.

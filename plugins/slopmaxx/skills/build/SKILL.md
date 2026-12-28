@@ -11,7 +11,7 @@ The card says why and what; you decide how, and your output is a pull request a 
 
 Read the card with its comments, or take the change from the request. Start the card on the board as `docs/BOARD.md` says.
 
-Look for a plan the user has reviewed: fetch, then look under `docs/plans/` on the branch that carries the card's id, on the one the card's comments link, or on the one the user names. A plan or spec that is already on the default branch is the record of a merged build, so it isn't the one. When there is a plan, build from it by `references/planned.md`, on its branch; it replaces the slice count below.
+Look for a plan the user has reviewed: fetch, then look under `docs/plans/` on the branch that carries the card's id, on the one the card's comments link, or on the one the user names. A plan or spec that is already on the default branch is the record of a merged build, so it isn't the one. When there is a plan, build from it by `references/planned.md`, on its branch; it replaces the slice count below. A spec for this change under `docs/specs/` on such a branch means a build stopped halfway: carry on from it, as `references/spec.md` says.
 
 Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it sets the branch, where the work happens, and how that place is prepared. Do everything from here on inside that workspace: every command, every file, every subagent brief, which names it as the project root.
 
@@ -19,7 +19,7 @@ Where the card is ambiguous or leaves a choice open, take the most reasonable re
 
 Then count the vertical slices the change needs. Start with the test that proves the most of the change and picture the least code that passes it; count another slice only for behaviour that code would still get wrong. Criteria, examples and edge cases the same code satisfies are cases of that one test, however many the card lists or files the code touches.
 
-Build a change of one slice straight from the card, without a spec. With more than one slice, or from a plan, write a spec by `references/spec.md` to `docs/specs/<card id>-<slug>.md`, lowercased, or `docs/specs/<slug>.md` without a card, with the slices in build order. Commit it before the first test, and build from it. It says how the build is done and where it stands: keep it current as you work, so a restarted session reads it first and carries on. It merges with the pull request as the record of this build; what the reviewer needs from it still goes into the PR description.
+Build a change of one slice straight from the card, without a spec. With more than one slice, or from a plan, write a spec by `references/spec.md` to `docs/specs/<card id>-<slug>.md`, lowercased, or `docs/specs/<slug>.md` without a card, with the slices in build order. Commit it before the first test, and build from it. Keep it current as you work, so a restarted session can carry on from it. It merges with the pull request; what the reviewer needs from it still goes into the PR description.
 
 ## Build
 

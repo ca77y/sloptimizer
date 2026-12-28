@@ -5,14 +5,14 @@ The user has reviewed the plan and approved it by asking for this build. A quest
 ## Start
 
 - Work on the plan's branch, in its workspace when that is still there. Bring in the latest default branch, then check that the plan still fits the code, since others may have merged since the review.
-- Find the plan as the user reviewed it: its last version whose status is still `planned`. The `qa` brief takes its text and the pull request links its commit.
-- With a spec already on the branch, this is a restart: read the plan and the spec, then the branch's git log, then run the tests, and carry on from the first slice that isn't ticked.
+- Find the plan as the user reviewed it: its last version whose status is still `planned`. Note its commit in the spec.
+- With a spec already on the branch, this is a restart: read the plan along with the spec.
 - Otherwise write the spec from the plan and the card, by `references/spec.md`. Its criteria and its slices are the plan's, in the plan's order; its approach is how you will build them in the code as it is now; its decisions are the ones the plan leaves to you. Set the plan's status to `building` and commit both before the first test.
 
 ## Slice by slice
 
 - Read the plan and the spec again before each slice. In a long run the conversation gets summarised, and what was only read once is lost.
-- A slice is done when its check gives the result the plan names and all the project's checks pass. Then tick it in the plan and in the spec, and commit both with the slice.
+- A slice is done when its check gives the result the plan names and all the project's checks pass. Tick it in the plan as well as in the spec, in the slice's commit.
 - Those ticks, its status and the decisions you replace are all that changes in the plan. Where the work stands and what you tried go into the spec.
 - Put a mechanical change, such as a rename across the code, in a commit of its own.
 
@@ -32,6 +32,6 @@ Paste into the `qa` brief, after the card, the whole plan as the user reviewed i
 
 ## Ship
 
-- Set the plan's status to `done` and commit it with the finished spec.
+- Set the plan's status to `done` in the commit that finishes the spec.
 - **What changes** links the plan as reviewed, by its commit, and the spec. Then it gives a reading guide: the slices in order, each with its commits, and which ones need a careful look.
 - **Needs you** starts with each departure from the reviewed plan: what the plan said, what was built, and why. Then come the questions that took their recommended answer, and the choices you made that the plan left open. Decisions the user already reviewed stay out, also when the spec holds them.

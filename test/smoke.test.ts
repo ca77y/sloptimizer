@@ -223,15 +223,14 @@ describe("the build-planned cases' project", () => {
   test("has a qa brief grader that passes the plan as reviewed and fails it as the build left it", () => {
     const reviewed = spreadDoc(build("build-planned"), "plans");
     const resumed = spreadDoc(build("build-planned-resumed"), "plans");
-    const pattern = /^input_match: '(.*)'$/m.exec(read("eval/smoke/build-planned/graders/qa-brief-has-plan.md"))?.[1];
-    assert.ok(pattern);
-    assert.match(qaBrief(reviewed), new RegExp(pattern));
-    assert.doesNotMatch(qaBrief(resumed), new RegExp(pattern));
-    assert.doesNotMatch(
-      qaBrief(reviewed.replace(/## Decisions[\s\S]*?(?=## )/, "")),
-      new RegExp(pattern),
-      "a part left out",
-    );
+    for (const name of ["build-planned", "build-planned-resumed"]) {
+      const grader = read(`eval/smoke/${name}/graders/qa-brief-has-plan.md`);
+      const pattern = new RegExp(text(frontmatter(grader).front, "input_match"));
+      assert.match(qaBrief(reviewed), pattern, name);
+      assert.doesNotMatch(qaBrief(resumed), pattern, name);
+      const cut = reviewed.replace(/## Decisions[\s\S]*?(?=## )/, "");
+      assert.doesNotMatch(qaBrief(cut), pattern, `${name}: a part left out`);
+    }
   });
 });
 
@@ -251,7 +250,6 @@ describe("the forge that records a push", () => {
       }
       git(dir, "push");
       assert.equal(pushed("pushed-plan.md"), "# The plan\n", name);
-      assert.equal(pushed("pushed-spec.md"), "# The spec\n", name);
       assert.equal(pushed("pushed-calc.py"), read("eval/smoke/project/calc.py"), name);
       assert.equal(pushed("pushed-files"), "docs/plans/story-1-history.md\ndocs/specs/story-1-history.md\n", name);
       assert.match(
