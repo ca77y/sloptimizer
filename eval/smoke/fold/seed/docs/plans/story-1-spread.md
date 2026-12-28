@@ -2,8 +2,6 @@
 
 Card: `.board/STORY-1.md` · Branch: `feat/spread` · Status: done
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## For you
 
 calc gets two commands: `range`, the distance between the smallest and largest number, and `variance`, the

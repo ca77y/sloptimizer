@@ -2,8 +2,6 @@
 
 Card: `.board/STORY-1.md` · Plan: `docs/plans/story-1-spread.md` · Branch: `feat/spread` · Status: done
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## Approach
 
 Two functions beside `average`, each with its line in the table of commands.

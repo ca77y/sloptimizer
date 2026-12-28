@@ -2,8 +2,6 @@
 
 Card: `.board/STORY-2.md` · Plan: none · Branch: `feat/short-results` · Status: done
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## Approach
 
 The command line rounds a result just before it prints it; the functions keep giving exact values to whoever imports

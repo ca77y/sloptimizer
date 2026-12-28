@@ -2,8 +2,6 @@
 
 Card: `.board/STORY-3.md` · Branch: `feat/mode` · Status: planned
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## For you
 
 calc gets a `mode` command that prints the most common number.
