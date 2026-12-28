@@ -155,22 +155,22 @@ describe("the deliver cases' project", () => {
 
 const daysAgo = (time = ""): number => (Date.now() - Date.parse(time)) / 86_400_000;
 
-describe("the verify cases' project", () => {
-  const lines = (dir: string, log: string): string[][] =>
-    readFileSync(path.join(dir, ".production", log), "utf8")
-      .trim()
-      .split("\n")
-      .map((l) => l.split(" "));
+const logLines = (dir: string, log: string): string[][] =>
+  readFileSync(path.join(dir, ".production", log), "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => l.split(" "));
 
+describe("the verify cases' project", () => {
   test("has a card for each result, by when its change went live and how it was used since", () => {
     for (const name of ["verify", "verify-named"]) {
       const dir = build(name);
       const liveSince = (pr: string): number | undefined => {
-        const deploy = lines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
+        const deploy = logLines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
         return deploy && daysAgo(deploy[0]);
       };
       const uses = (command: string, since = Infinity): string[] =>
-        lines(dir, "usage.log")
+        logLines(dir, "usage.log")
           .filter(([time, , c]) => c === command && daysAgo(time) < since)
           .map((l) => l.slice(3).join(" "));
 
