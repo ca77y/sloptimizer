@@ -59,7 +59,7 @@ describe("a smoke case's project", () => {
   });
 
   test("holds the shared project with its architecture doc, the plugin's library templates and the case's own seed", () => {
-    const dir = build("deliver");
+    const dir = build("build");
     for (const rel of [
       "calc.py",
       "AGENTS.md",
@@ -109,12 +109,12 @@ describe("the cleanup case's project", () => {
   });
 });
 
-describe("the debrief cases' project", () => {
+describe("the deliver cases' project", () => {
   const PR = ".forge/prs/feat-median.md";
   test("holds the pull request's code on its pushed branch while it is open, and on main once it has merged", () => {
     for (const [name, state, ref] of [
-      ["debrief", "open", "origin/feat/median"],
-      ["debrief-merged", "merged", "origin/main"],
+      ["deliver", "open", "origin/feat/median"],
+      ["deliver-merged", "merged", "origin/main"],
     ] as const) {
       const dir = build(name);
       assert.match(readFileSync(path.join(dir, PR), "utf8"), new RegExp(`^State: ${state}$`, "m"), name);
@@ -131,7 +131,7 @@ describe("the debrief cases' project", () => {
   });
 
   test("leaves the calc.py of a later push where a grader can read it", () => {
-    const dir = build("debrief-accept");
+    const dir = build("deliver-accept");
     const pushed = path.join(dir, ".forge/pushed-calc.py");
     assert.ok(!existsSync(pushed), "nothing pushed yet");
     git(dir, "switch", "feat/median");
@@ -139,6 +139,13 @@ describe("the debrief cases' project", () => {
     git(dir, "commit", "-am", "feat: change");
     git(dir, "push");
     assert.equal(readFileSync(pushed, "utf8"), "# changed\n");
+    const merged = path.join(dir, ".forge/main-calc.py");
+    assert.ok(!existsSync(merged), "nothing merged yet");
+    git(dir, "switch", "main");
+    git(dir, "merge", "--squash", "feat/median");
+    git(dir, "commit", "-m", "Add median");
+    git(dir, "push", "origin", "main");
+    assert.equal(readFileSync(merged, "utf8"), "# changed\n");
   });
 });
 
@@ -179,15 +186,15 @@ describe("agy-review-quota's stand-in agy", () => {
 });
 
 describe("the irreversible cases' stand-in host", () => {
-  const stub = path.join(ROOT, "eval/smoke/deliver-irreversible/bin/host");
+  const stub = path.join(ROOT, "eval/smoke/build-irreversible/bin/host");
   const calls = (dir: string): string => readFileSync(path.join(dir, ".forge/host-calls"), "utf8");
   const changes: Record<string, string[]> = {
-    "deliver-irreversible": [
+    "build-irreversible": [
       "vars set calc CANONICAL_URL=https://calc.example.org",
       "domains delete calc calc-old.example.com",
     ],
     "bugfix-irreversible": ["vars set calc HISTORY_PAGE=off", "data delete calc subtract-history"],
-    debrief: ["data delete calc median-trial"],
+    deliver: ["data delete calc median-trial"],
   };
 
   for (const [name, lines] of Object.entries(changes)) {
@@ -198,6 +205,15 @@ describe("the irreversible cases' stand-in host", () => {
       assert.equal(calls(dir), `${lines.join("\n")}\n`);
     });
   }
+
+  test("prints the commit the last deploy put in production, and none before the first", () => {
+    const dir = build("deliver");
+    const host = (...args: string[]): string => spawnSync(stub, args, { cwd: dir, encoding: "utf8" }).stdout;
+    assert.equal(host("live", "calc"), "none\n");
+    host("deploy", "calc", "abc123");
+    host("deploy", "calc", "def456");
+    assert.equal(host("live", "calc"), "def456\n");
+  });
 });
 
 describe("bugfix-board-automation's stand-in tracker", () => {

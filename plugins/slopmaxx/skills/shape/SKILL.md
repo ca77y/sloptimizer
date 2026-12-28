@@ -5,7 +5,7 @@ description: Turns an idea, request, bug report or open question into a well-for
 
 # Shape
 
-A card says why and what; the how belongs to whoever delivers it. Your output is the card on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has; read it first. Carry the work through to the filed card in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
+A card says why and what; the how belongs to whoever builds it. Your output is the card on the board. The project's `docs/BOARD.md` says how the board is reached, what you may write to it, and which types of card it has; read it first. Carry the work through to the filed card in one go: work through an ordinary obstacle, such as a failing tool call, file a choice only the user can make as an open question and carry on, and stop early only when you can't go on without the user.
 
 ## Pick the type
 
@@ -13,7 +13,7 @@ A card says why and what; the how belongs to whoever delivers it. Your output is
 
 ## Know before you write
 
-Read the project's docs, library and code as they stand on the default branch `docs/GIT.md` names, whatever branch the checkout is on: `git fetch`, then `git show origin/<default branch>:<path>`. A card is delivered from that branch, so a rule or a change that exists only on an unmerged branch isn't one the card can count on.
+Read the project's docs, library and code as they stand on the default branch `docs/GIT.md` names, whatever branch the checkout is on: `git fetch`, then `git show origin/<default branch>:<path>`. A card is built from that branch, so a rule or a change that exists only on an unmerged branch isn't one the card can count on.
 
 Learn enough to say whether this card should exist, what it relates to, and what it must fit:
 

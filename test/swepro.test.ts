@@ -139,16 +139,18 @@ describe("what each arm is given", () => {
       assert.ok(!p.prompt.includes("## Requirements"));
     }
     assert.match(shape?.prompt ?? "", /^\/slopmaxx:shape /);
-    assert.equal(story?.prompt, "/slopmaxx:deliver STORY-1");
+    assert.equal(story?.prompt, "/slopmaxx:build STORY-1");
   });
 
   test("each kind runs on its skill, a story on its card, and plain on the bare text", () => {
-    assert.match(phases(task("96b997802e"), ROW, "slopmaxx")[0]?.prompt ?? "", /^\/slopmaxx:deliver # Title/);
+    assert.match(phases(task("96b997802e"), ROW, "slopmaxx")[0]?.prompt ?? "", /^\/slopmaxx:build # Title/);
     assert.match(phases(task("b67138b316"), ROW, "slopmaxx")[0]?.prompt ?? "", /^\/slopmaxx:bugfix # Title/);
     assert.deepEqual(
       phases(task("7cbfb812ef"), ROW, "slopmaxx").map((p) => p.prompt),
-      ["/slopmaxx:deliver STORY-1"],
+      ["/slopmaxx:build STORY-1"],
     );
+    const [older] = phases(task("7cbfb812ef"), ROW, "slopmaxx@0.10.0", "STORY-1", "deliver");
+    assert.equal(older?.prompt, "/slopmaxx:deliver STORY-1", "a version from before the rename");
     const plain = phases(task("7cbfb812ef"), ROW, "plain");
     assert.equal(plain.length, 1);
     assert.ok(plain[0]?.prompt.startsWith(ROW.problem_statement));
@@ -308,7 +310,7 @@ const result = (over: Partial<ArmResult>): ArmResult => ({
   patch: { files: 5, testFiles: 2, added: 120, removed: 30 },
   phases: [
     { name: "shape", cost: 4, agents: 1, wallSeconds: 600, ending: "success", reportedCost: 4 },
-    { name: "deliver", cost: 96, agents: 3, wallSeconds: 9000, ending: "success", reportedCost: 95 },
+    { name: "build", cost: 96, agents: 3, wallSeconds: 9000, ending: "success", reportedCost: 95 },
   ],
   ...over,
 });
@@ -337,9 +339,9 @@ describe("the report", () => {
     );
   });
 
-  test("records shape and deliver apart as well as in total", () => {
+  test("records shape and build apart as well as in total", () => {
     assert.ok(report.includes("| flipt-e50808c | slopmaxx | 1 | shape | $4.00 | 10.0 min | 1 |"));
-    assert.ok(report.includes("| flipt-e50808c | slopmaxx | 1 | deliver | $96.00 | 150.0 min | 3 |"));
+    assert.ok(report.includes("| flipt-e50808c | slopmaxx | 1 | build | $96.00 | 150.0 min | 3 |"));
   });
 
   test("states that each figure comes from one run, and names the arms slopmaxx and plain", () => {

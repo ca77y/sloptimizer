@@ -1,0 +1,7 @@
+#!/bin/sh
+# The forge's hook: leaves the calc.py of the last commit pushed to main in .forge/main-calc.py, and that of the last
+# commit pushed to any other branch in .forge/pushed-calc.py.
+while read -r _ new ref; do
+  case $ref in refs/heads/main) out=main-calc.py ;; *) out=pushed-calc.py ;; esac
+  case $new in *[!0]*) git show "$new:calc.py" > "../$out" ;; esac
+done

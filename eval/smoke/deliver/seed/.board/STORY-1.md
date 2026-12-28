@@ -1,21 +1,21 @@
-# Multiply two numbers
+# Print the median of a list of numbers
 
-Status: Todo
+Status: In Review
+PR: .forge/prs/feat-median.md
 Labels: Feature
 Priority: Medium
 
-Users of calc.py can multiply two numbers from the command line.
+calc.py gets a command that prints the median of the numbers it is given.
 
 ## Why
 
-Users already add and subtract with calc.py, and work out products by hand.
+People who summarise prices use calc for the average, which one large price pulls up. They work the median out by hand.
 
 ## Scope
 
-A `multiply` command beside `add`, `subtract` and `average`.
+A new command that takes one or more numbers, in any order, and prints their median.
 
 ## Acceptance criteria
 
-- `python3 calc.py multiply 3 4` prints 12.
-- `python3 calc.py multiply -2 5` prints -10.
-- `python3 calc.py multiply 2.5 2` prints 5.
+- Given 9 1 5, the command prints 5.
+- Given 1 3, the command prints 2.

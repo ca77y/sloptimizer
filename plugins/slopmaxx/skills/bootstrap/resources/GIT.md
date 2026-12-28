@@ -5,11 +5,11 @@ How work moves through git and the forge in this project.
 ## Repository
 
 - Remote and forge: <for example, GitHub `owner/repo`, reached through `gh`>.
-- Default branch: <name>. Work outside a delivery happens here, in the root checkout, committed only when the user asks.
+- Default branch: <name>. Work outside a branch of its own happens here, in the root checkout, committed only when the user asks.
 
 ## Workspace
 
-How each delivery's work is isolated, so deliveries run in parallel. Every skill that changes the repo works as this section says.
+How each run's work is isolated, so runs go on in parallel. Every skill that changes the repo works as this section says.
 
 - Branch name: <pattern, for example `<card id lowercased>-<slug>`>, from the latest default branch.
 - Where the work happens: <for example, a worktree of its own at `.worktrees/<branch>` in the root checkout, ignored by git; and the command that opens one for a branch that already exists>.
@@ -26,11 +26,21 @@ How each delivery's work is isolated, so deliveries run in parallel. Every skill
 
 ## Pull request
 
-- Opening and review, step by step: <the exact commands in the order they run, so a delivery follows them as written. For example: create the PR against the target branch, ready, or as a draft and the step that marks it ready; how its review is requested (whether opening requests it, or a comment or command after a later push); how to tell the review started and finished, with time limits; and where its findings are read>.
+- Opening and review, step by step: <the exact commands in the order they run, so a run follows them as written. For example: create the PR against the target branch, ready, or as a draft and the step that marks it ready; how its review is requested (whether opening requests it, or a comment or command after a later push); how to tell the review started and finished, with time limits; and where its findings are read>.
 - Reading and commenting: <the commands that read a PR's description, comments and reviews, and that comment on it>.
+- Merging: <what must hold first, for example the required checks green, the review finished and its findings handled, and no conflict with the target branch; the exact command, with its merge method; and how to tell it merged>. A request to deliver a PR authorises merging it.
 - Description: four parts in this order: **What changes**, **Needs you**, **Why trust it**, **Not done**.
 - Required checks: <names, or "none">.
 
+## Deploy
+
+How merged code reaches production. A request to deliver a PR authorises this too, apart from what this section leaves to the user.
+
+- Deploying: <what starts it: the merge itself through a named workflow, or the exact commands; or "nothing to deploy">.
+- Telling it is live: <the command or page that shows which commit production runs and that it is healthy, with a time limit>.
+- Rolling back: <the exact commands, and what they can't undo>.
+- Left to the user: <steps an agent never takes here, for example a release or a database migration that drops data, or "none">.
+
 ## Restrictions
 
-- <What agents never do without the user asking: for example, commit to or push the default branch, merge, force-push, rewrite pushed history, tag, release, delete remote branches.>
+- <What agents never do without the user asking: for example, commit to or push the default branch, merge or deploy outside a request to deliver, force-push, rewrite pushed history, tag, release, delete remote branches.>
