@@ -29,7 +29,7 @@ Remove one, by its entry's command, when it belongs to exactly one piece of work
 
 ## Cards
 
-For each card at a status `docs/BOARD.md` calls unfinished, look up every pull request linked to it or whose branch carries its id. When at least one merged and none is open, move the card to the status the doc gives merged work, in the way it says cards are moved, even when a workspace of that work stayed. Leave every other card where it is, and every card when the doc doesn't name those statuses.
+For each card at a status `docs/BOARD.md` calls unfinished, look up every pull request linked to it or whose branch carries its exact id. When at least one merged and none is open, move the card to the status the doc gives merged work, in the way it says cards are moved, even when a workspace of that work stayed. Leave every other card where it is, and every card when the doc doesn't name those statuses.
 
 ## Report
 

@@ -26,7 +26,9 @@ What a run creates that can outlast its workspace, one line per kind. The worksp
 - Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>` when it is at the `head.sha` its PR merged. GitHub deletes most of them at the merge.
 - Spike prototypes, a branch `spike/<slug>` and its worktree: listed by `git branch --list 'spike/*'` and `git worktree list`; each belongs to the spike whose findings under `docs/spikes/` have its slug; only reported, because its commits are never pushed, so no PR shows they were taken.
 - Run folders of `make smoke`, which stay after a stopped run or one with `--keep-temp`: listed by `ls -d ~/.ev/*`; nothing ties one to its work; only reported, because a run in progress uses one too.
-- Containers of `make eval`, which stay after a killed run: listed by `docker ps -a --filter name=swepro-`; each is named after its run in `.eval/runs/`, not after a branch; only reported.
+- Containers of `make eval`, which stay after a killed run: listed by `docker ps -a --filter name=swepro-`; nothing ties one to a branch; only reported.
+- Copied repositories of `make eval`, which stay after a killed run or one with `KEEP=1`: listed by `ls -d "${SWEPRO_WORK:-${TMPDIR:-/tmp}/swepro}"/*`; each is named after its run in `.eval/runs/`, not after a branch; only reported.
+- Task images of `make install-eval`, 2 to 5 GB each: listed by `docker images`, those the `docker_image` of a row in `.eval/cache/` names; every run shares them; only reported.
 
 ## Commits and push
 
