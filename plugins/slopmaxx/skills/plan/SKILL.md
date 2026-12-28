@@ -9,7 +9,7 @@ A plan lets the user settle a long build in one short read, and lets the `build`
 
 ## Start
 
-Read the card with its comments, or take the change from the request. A plan that already exists for it is updated in place: go to "The user's changes".
+Read the card with its comments, or take the change from the request. A plan that its own unmerged branch already holds is updated in place: go to "The user's changes". One on the default branch is the record of a merged build.
 
 Read the code the change touches and its tests, the docs, all as they stand on the default branch, and what the project library (`library/_meta/index.md`) holds on it. Then count the vertical slices as a build does: start with the test that proves the most of the change, and count another slice only for behaviour the code passing it would still get wrong. A change of one slice needs no plan: say so, name `build`, and stop there.
 

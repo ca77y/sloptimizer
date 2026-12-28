@@ -15,7 +15,7 @@ How each run's work is isolated, so runs go on in parallel. Every skill that cha
 - Where the work happens: <for example, a worktree of its own at `.worktrees/<branch>` in the root checkout, ignored by git; and the command that opens one for a branch that already exists>.
 - Preparing it: <the commands run from its root, for example the dependency install and copying the env file, or "none">.
 - Removing it: <when, for example after its PR merges; by whom; and the commands, run from the root checkout, that remove it whole: its app stack's containers and volumes (for example `docker compose -p <the project name the workspace's stack started under> down -v`), its worktree and its local branch>.
-- Scratch folder: <where a run keeps working files it never commits (specs, reproductions, proof, prototypes), for example `.tmp/` in each workspace, ignored by git>.
+- Scratch folder: <where a run keeps working files it never commits (reproductions, proof, prototypes), for example `.tmp/` in each workspace, ignored by git>.
 - Spike prototypes: <local branch and worktree pattern, never pushed and deleted when done, or "none">.
 
 ## Commits and push

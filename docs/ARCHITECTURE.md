@@ -51,7 +51,9 @@ A skill knows nothing about a project until it reads the project's own files, an
 
 - The code is the only source of truth for how a project behaves now. Cards, findings and library pages record intent or what was known when written, so every skill reads the code it touches when it starts.
 - A card holds why and what, never how: no code locations, and no description of how the code works now.
-- The how of one build lives with its branch, never on the default branch. A spec `build` writes for itself stays in the scratch folder. A plan the user reviews is committed under `docs/plans/` on the branch, so it survives a lost workspace and can be read anywhere, and `build` deletes it before the pull request opens; the pull request links it by commit. The reasons are in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md).
+- The how of one build is committed on its branch and merges with its pull request, as two documents. A plan, under `docs/plans/`, is what the user reviewed: behaviour and decisions, with no source file or line. A spec, under `docs/specs/`, is how `build` carried it out; `build` writes one for every change of more than one slice, planned or not. During the build the plan records only which slices are done and which decisions were replaced, and the spec holds the rest of the progress, so a stopped build resumes from its branch.
+- After the merge, a plan or spec is a record of that build, not a durable doc: nobody updates it, and no skill reads it as a description of how the product works now. Each file says so at its top, so whoever opens it knows. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
+- `qa` gets the plan as the user reviewed it, whole, and nothing the build added, so it judges the change by what was agreed. The evidence for having a plan at all is in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md); that spike proposed deleting the plan and using it as the spec, which the rules here replace.
 
 ## Tooling
 

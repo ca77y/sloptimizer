@@ -18,7 +18,7 @@ How this project's board is reached and what may be written to it. An operation 
 
 ## Cards
 
-- Identity: <what the card id names: branches, spike findings `docs/spikes/<id>-<slug>.md`, plans `docs/plans/<id>-<slug>.md`>.
+- Identity: <what the card id names: branches, spike findings `docs/spikes/<id>-<slug>.md`, plans `docs/plans/<id>-<slug>.md`, specs `docs/specs/<id>-<slug>.md`>.
 - Types: one line per type of card: its name and its template `docs/templates/<type>.md`, whose frontmatter gives the type's label, summary and default priority, and whose body gives the card's layout, the bar before writing it, and its checklist. <for example: Feature, `docs/templates/feature.md`>. A request names its type; otherwise it is <the default type>.
 - Priority: <the scale>.
 - Dependencies: <blocking relations, or "none" when the tracker has none>.
