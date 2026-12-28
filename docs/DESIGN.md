@@ -14,7 +14,10 @@ A skill does the work and hands the result back for review. It doesn't stop to a
 
 Hard limits stay: what `docs/BOARD.md` reserves for the user, such as status transitions, stays with the user.
 
-Setup is the exception. `bootstrap` writes the rules every other skill then acts on without asking, so it works through each file with the user: the repo shows the facts, and the user makes the choices.
+Two skills are the exception, because the user's answers are their purpose:
+
+- `bootstrap` writes the rules every other skill then acts on without asking, so it works through each file with the user: the repo shows the facts, and the user makes the choices.
+- `debrief` takes the user through what a pull request leaves open, one question at a time, and changes nothing until they have answered. A request that accepts every recommendation up front has answered, so that run finishes without asking.
 
 ## Simplicity over ceremony
 
