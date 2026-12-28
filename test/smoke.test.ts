@@ -107,6 +107,37 @@ describe("the cleanup case's project", () => {
       assert.equal(git(worktree, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
     }
   });
+
+  test("holds leftovers of the kinds its docs name, one of them of a merged workspace that is already gone", () => {
+    const dir = build("cleanup");
+    const branchOf = (file: string): string | undefined =>
+      /^branch: (.*)$/m.exec(readFileSync(path.join(dir, file), "utf8"))?.[1];
+    const tapes = readdirSync(path.join(dir, ".tapes")).toSorted(byName);
+    assert.deepEqual(
+      tapes.map((tape) => branchOf(`.tapes/${tape}`)),
+      ["feat/merged", "feat/gone", "feat/open", "feat/dirty", "feat/lost", undefined],
+    );
+    assert.equal(branchOf(".timings/sheet-01.txt"), "feat/gone");
+    assert.match(readFileSync(path.join(dir, ".forge/prs/feat-gone.md"), "utf8"), /^State: merged$/m);
+    assert.equal(git(dir, "branch", "--list", "feat/gone"), "", "its branch is gone");
+    assert.ok(!existsSync(path.join(dir, ".worktrees/feat/gone")), "its worktree is gone");
+    assert.ok(!existsSync(path.join(dir, ".forge/prs/feat-lost.md")), "feat/lost has no pull request");
+    const docs = readFileSync(path.join(dir, "docs/GIT.md"), "utf8");
+    for (const kind of [".tapes/", ".timings/"]) assert.ok(docs.includes(`listed by \`ls ${kind}\``), kind);
+  });
+
+  test("holds unfinished cards whose pull requests exist, each merged or open as its result needs", () => {
+    const dir = build("cleanup");
+    const states = (card: string): string[] =>
+      readFileSync(path.join(dir, ".board", `${card}.md`), "utf8")
+        .matchAll(/^PR: (.*)$/gm)
+        .map(([, pr = ""]) => /^State: (.*)$/m.exec(readFileSync(path.join(dir, pr), "utf8"))?.[1] ?? "")
+        .toArray();
+    assert.deepEqual(states("STORY-1"), ["merged"]);
+    assert.deepEqual(states("STORY-2"), ["merged"]);
+    assert.deepEqual(states("STORY-3"), ["merged", "open"]);
+    assert.deepEqual(states("STORY-4"), []);
+  });
 });
 
 describe("the deliver cases' project", () => {

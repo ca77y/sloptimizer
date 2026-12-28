@@ -18,6 +18,13 @@ Every run works in a worktree of its own, so runs go on in parallel.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: none.
 
+## What runs leave behind
+
+What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above.
+
+- Tapes, the recorded calculations a run replays while it tests: listed by `ls .tapes/`; each belongs to the branch its `branch:` line names; removed by `rm .tapes/<file>`.
+- Timing sheets, what a run measured: listed by `ls .timings/`; each belongs to the branch its `branch:` line names; only reported, because the user compares them across releases.
+
 ## Commits and push
 
 - Commit convention: Conventional Commits, `feat`, `fix`, `docs`, `test` or `chore`.
