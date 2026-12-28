@@ -36,6 +36,8 @@ To count another window inside files you already have, run `node scripts/telemet
 | `skillCost`      | What did the work under each skill cost?                                | Covers the main conversation, subagents and background calls separately. `skill: null` is work outside any skill.                                                                                                                |
 | `missedTriggers` | Which plain requests should have started a skill and didn't?            | A candidate, from the wording. `startedByHand: true`, where the user's next prompt was the command itself, is the strongest sign.                                                                                                |
 
+Skill names are the ones in use when the session ran. Up to slopmaxx 0.10.0, `slopmaxx:deliver` was today's `build`, and `slopmaxx:debrief` was the start of today's `deliver`, so a request to build a card that started `deliver` is no missed trigger there. The transcript shows the text of the skill it loaded, which settles which one ran.
+
 `plugins` on a session names this repo's plugins whose skills or agents ran in it. Keep to the sessions that name one, to work in this repo, and to missed triggers, which by nature happen where no plugin ran.
 
 ## From a fact to a finding

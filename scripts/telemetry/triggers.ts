@@ -2,18 +2,23 @@
 // correction. They are cheap and approximate on purpose. A match is a candidate to read in its session, not a finding.
 
 /** For each skill the model can start by itself, the plain wording that should start it. */
-const REQUESTS: Record<string, RegExp> = {
-  "gslop:agy-review": /\b(?:agy|antigravity|gemini)\s.{0,40}\breview|\breview\s.{0,40}\b(?:agy|antigravity|gemini)\b/i,
-  "slopmaxx:ask": /\b(?:ask|check|search) (?:our |the )?library\b|\blibrary says?\b/i,
-  "slopmaxx:bugfix": /\bfix\s.{0,40}\bbugs?\b/i,
-  "slopmaxx:cleanup": /\bclean(?: ?up)?\s.{0,40}\b(?:branch|workspace|worktree)/i,
-  "slopmaxx:debrief":
-    /\bdebrief\b|\b(?:go|walk me) through\s.{0,40}\b(?:needs you|not done|open points|pr|pull request)\b/i,
-  "slopmaxx:deliver": /\b(?:build|deliver|implement)\s.{0,40}\b(?:card|issue|story|ticket|[a-z]{2,5}-\d+)\b/i,
-  "slopmaxx:research": /^(?:can you |let'?s |please )?research\b/i,
-  "slopmaxx:shape": /\b(?:add|create|file|open|reshape|write)\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i,
-  "slopmaxx:spike": /(?:^|\b(?:do|run|start) (?:a|the|this) )spike\b/i,
-  "slopmaxx:split": /\bsplit\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i,
+const REQUESTS: Record<string, RegExp[]> = {
+  "gslop:agy-review": [
+    /\b(?:agy|antigravity|gemini)\s.{0,40}\breview|\breview\s.{0,40}\b(?:agy|antigravity|gemini)\b/i,
+  ],
+  "slopmaxx:ask": [/\b(?:ask|check|search) (?:our |the )?library\b|\blibrary says?\b/i],
+  "slopmaxx:bugfix": [/\bfix\s.{0,40}\bbugs?\b/i],
+  "slopmaxx:build": [/\b(?:build|implement)\s.{0,40}\b(?:card|issue|story|ticket|[a-z]{2,5}-\d+)\b/i],
+  "slopmaxx:cleanup": [/\bclean(?: ?up)?\s.{0,40}\b(?:branch|workspace|worktree)/i],
+  "slopmaxx:deliver": [
+    /\b(?:deliver|deploy|merge|ship) (?:#?\d+|it)\b/i,
+    /\b(?:deliver|deploy|merge|ship)\s.{0,40}\b(?:pr|pull request|[a-z]{2,5}-\d+)\b/i,
+    /\b(?:go|walk me) through\s.{0,40}\b(?:needs you|not done|open points|pr|pull request)\b/i,
+  ],
+  "slopmaxx:research": [/^(?:can you |let'?s |please )?research\b/i],
+  "slopmaxx:shape": [/\b(?:add|create|file|open|reshape|write)\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i],
+  "slopmaxx:spike": [/(?:^|\b(?:do|run|start) (?:a|the|this) )spike\b/i],
+  "slopmaxx:split": [/\bsplit\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i],
 };
 
 /** Text that opens with a tag was wrapped by a client, so its wording isn't only the user's. */
@@ -33,7 +38,7 @@ const CORRECTIONS = [
 
 /** The skills whose wording a prompt matches. */
 export const expectedSkills = (prompt: string): string[] =>
-  isWrapped(prompt) ? [] : EXPECTED_SKILLS.filter((skill) => REQUESTS[skill]?.test(prompt));
+  isWrapped(prompt) ? [] : EXPECTED_SKILLS.filter((skill) => REQUESTS[skill]?.some((wording) => wording.test(prompt)));
 
 export const readsAsCorrection = (prompt: string): boolean =>
   !isWrapped(prompt) && CORRECTIONS.some((wording) => wording.test(prompt));
