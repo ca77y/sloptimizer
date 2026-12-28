@@ -55,7 +55,7 @@ Written for one build and not updated after its merge: the code and the docs say
 ## What makes it good
 
 - **"For you" fits one screen.** People skim a plan, so it holds only what the user would want to change. Everything else goes below it.
-- **The rest stays at behaviour, decisions and parts of the product.** Call each part by what it does, without the source file or line it lives in: code moves between the review and the build, and `build` finds the place itself. A name users type, such as a command in a criterion, is fine. Name an interface only where one slice relies on another.
+- **The rest stays at behaviour, decisions and parts of the product.** Call each part by what it does, without the source file or line it lives in: code moves between the review and the build, and `build` finds the place itself. The same goes for a constraint taken from the project's docs: say what it asks, such as "stays a single-file program", and name the doc. A name users type, such as a command in a criterion, is fine. Name an interface only where one slice relies on another.
 - **The riskiest slice comes as early as its dependencies allow,** so a false assumption shows while most of the run is left.
 - **Each slice leaves the branch working,** with all checks passing, so a run that ends early still leaves something usable.
 - **Each check can fail.** It gives a different result before the slice is built.
@@ -71,7 +71,7 @@ Read the plan as the builder who will have nobody to ask.
 - Each slice is vertical, has a check that would fail today, and relies only on slices before it.
 - Each assumption that may be false has a fallback, and the riskiest is tested early.
 - Each decision agrees with the code as it is: open the code it rests on.
-- No source file or line number is named as the place where something is or should be changed.
+- No source or test file and no line number is named as the place where something is or should be changed, in the constraints as anywhere else.
 - "For you" fits one screen, and every question in it has a recommended answer.
 - Steps that can't be undone are under "Left to you", with their commands.
 - Nothing extra: no slice or behaviour the card doesn't ask for, and no section that could be shorter and still do its job.

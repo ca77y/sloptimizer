@@ -8,7 +8,7 @@ Claude Code plugins under `plugins/`, listed by the `sloptimizer` marketplace in
 - **scripts/** — repo tooling, run through the `Makefile`.
 - **test/** — static tests.
 - **telemetry/** and **terraform/** — the laptop's telemetry collector and GCS sync, and the GCP project they ship to.
-- **docs/** — architecture, design, git, board, card templates, spikes.
+- **docs/** — architecture, design, git, board, card templates, plans, specs, spikes.
 - **library/** — persistent store of research and knowledge; evidence, never implementation authority.
 
 `make help` lists the targets. `make lint` runs every static check and the
