@@ -21,13 +21,14 @@ Every run that changes the repo works in a worktree of its own, branched from th
 
 ## What runs leave behind
 
-What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above, and what a run writes under `.tmp/` and `.eval/` goes with it. The `cleanup` skill looks for these and nothing else. The task images `make eval` pulls, about 50 GB, are left out on purpose: every release runs the full eval and needs them again.
+What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above, and what a run writes under `.tmp/` and `.eval/` goes with it. The `cleanup` skill looks for these and nothing else.
 
 - Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>`, its merged commit being that PR's `head.sha`. GitHub deletes most of them at the merge.
 - Spike prototypes, as named above: listed by `git branch --list 'spike/*'` and `git worktree list`; one is finished when `git ls-tree --name-only origin/master docs/spikes/`, after a fetch, shows findings whose name ends in its slug, whatever the prototype still holds, since it is thrown away by design; removed by `git worktree remove --force .worktrees/spike/<slug>` and `git branch -D spike/<slug>`.
 - Run folders of `make smoke`: listed by `ls -d ~/.ev/*`; all are finished when no smoke run is in progress, which `pgrep -f '[c]laude plugin eval'` printing nothing shows; removed by `chmod -R u+rwX <folder>` and `rm -rf <folder>`.
 - Containers of `make eval`: listed by `docker ps -a --filter name=swepro-`; all are finished when no eval is in progress, which `pgrep -f '[e]val/swepro/main.ts'` printing nothing shows; removed by `docker rm -f <name>`.
 - Copied repositories of `make eval`, those kept with `KEEP=1` included: listed by `ls -d "${SWEPRO_WORK:-${TMPDIR:-/tmp}/swepro}"/*`; finished by the same check as its containers; removed by `rm -rf <folder>`.
+- Task images of `make eval` that it no longer uses: listed by `docker images ghcr.io/scaleapi/swe-bench_pro-v2`; one is finished when no eval is in progress, by the same check, and its tag is none of the task ids `git show origin/master:eval/swepro/tasks.json` prints after a fetch; removed by `docker rmi <image>`. The images of the listed tasks, about 50 GB, always stay: every release needs them.
 
 ## Commits and push
 
