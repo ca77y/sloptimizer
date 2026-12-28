@@ -37,7 +37,7 @@ How each run's work is isolated, so runs go on in parallel. Every skill that cha
 How merged code reaches production. A request to deliver a PR authorises this too, apart from what this section leaves to the user.
 
 - Deploying: <what starts it: the merge itself through a named workflow, or the exact commands; or "nothing to deploy", for example where users get the code only from a release, which `docs/RELEASE.md` describes>.
-- Telling it is live: <the command or page that shows which commit production runs and that it is healthy, with a time limit>.
+- Telling it is live: <the command or page that shows which commit production runs, since when, and that it is healthy, with a time limit; where users get the code from a release, how to tell which release holds a commit and when it came out>.
 - Rolling back: <the exact commands, and what they can't undo>.
 - Left to the user: <steps an agent never takes here, for example a release or a database migration that drops data, or "none">.
 

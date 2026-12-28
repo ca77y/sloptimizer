@@ -10,7 +10,7 @@
     {
       "name": "slopmaxx",
       "source": "./plugins/slopmaxx",
-      "description": "Takes work from an idea to production in Claude Code: shapes and splits cards, builds stories and fixes bugs test first, merges and deploys pull requests, releases versions, runs spikes, and keeps a cited research library.",
+      "description": "Takes work from an idea to production in Claude Code: shapes and splits cards, builds stories and fixes bugs test first, merges and deploys pull requests, releases versions, verifies shipped work in production, runs spikes, and keeps a cited research library.",
       "category": "productivity"
     },
     {
