@@ -6,7 +6,7 @@
 #
 # Usage: sh scaffold.sh [merged]
 #   Without an argument the pull request is open on its pushed branch; with `merged`, its code is in main's seed commit
-#   and its branch is gone.
+#   and its branch is gone. Its card then has a production check that says there is nothing to show.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -16,7 +16,10 @@ if [ "$1" = merged ]; then
   cp -R "$here/seed" "$case/seed"
   cp "$here/branch/"*.py "$case/seed/"
   sed 's/^State: open$/State: merged/' "$here/seed/.forge/prs/feat-median.md" > "$case/seed/.forge/prs/feat-median.md"
-  sed 's/^Status: In Review$/Status: Done/' "$here/seed/.board/STORY-1.md" > "$case/seed/.board/STORY-1.md"
+  sed -e 's/^Status: In Review$/Status: Done/' -e '/^\*\*Production check\*\*$/,$d' "$here/seed/.board/STORY-1.md" \
+    > "$case/seed/.board/STORY-1.md"
+  echo '**Production check:** nothing to show. The service leaves `med` out of its usage log.' \
+    >> "$case/seed/.board/STORY-1.md"
   sh "$here/../fixture.sh" "$case"
 else
   sh "$here/../fixture.sh" "$here"
