@@ -3,6 +3,8 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
@@ -216,6 +218,40 @@ test("missed triggers: a plain request a skill covers that started none, and whe
       text: "fix the bug in the menu",
     },
   ]);
+});
+
+test("a failure already retried before the window doesn't take the retry of one inside it", () => {
+  const folder = mkdtempSync(path.join(os.tmpdir(), "telemetry-"));
+  const row = (time: string, type: string, block: object) => ({
+    type,
+    uuid: time,
+    timestamp: `2026-03-${time}.000Z`,
+    sessionId: "edge",
+    message: { content: [block] },
+  });
+  const call = (time: string, id: string) =>
+    row(time, "assistant", { type: "tool_use", id, name: "Bash", input: { command: id } });
+  const failure = (time: string, id: string) =>
+    row(time, "user", { type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" });
+  const rows = [
+    call("01T23:59:50", "first"),
+    failure("01T23:59:51", "first"),
+    call("01T23:59:59", "second"),
+    failure("02T00:00:01", "second"),
+    call("02T00:00:02", "third"),
+  ];
+  try {
+    mkdirSync(path.join(folder, "laptop/projects/-work"), { recursive: true });
+    const lines = rows.map((r) => JSON.stringify(r)).join("\n");
+    writeFileSync(path.join(folder, "laptop/projects/-work/edge.jsonl"), lines);
+    const { tools } = JSON.parse(run(folder, ...WINDOW).stdout) as Facts;
+    assert.deepEqual(
+      tools.errors.map((e) => e.retry),
+      ["changed input"],
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test("a time without a zone is UTC, wherever the scripts run", () => {
