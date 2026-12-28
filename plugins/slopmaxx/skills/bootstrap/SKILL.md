@@ -10,7 +10,7 @@ The other skills read a few project files as ground truth and check none of them
 
 ## The files
 
-Fill each template in `resources/` one line per rule, stating the rule and the binding rather than a command transcript. The template says what the file covers; its fixed text stays as it is, and each `<…>` is a choice to fill.
+Fill each template in `resources/` one line per rule, stating the rule and the binding rather than a command transcript. The template says what its file covers.
 
 - **`docs/BOARD.md`** from `resources/BOARD.md`.
 - **`docs/GIT.md`** from `resources/GIT.md`.

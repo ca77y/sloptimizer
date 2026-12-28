@@ -1,6 +1,5 @@
 # Taxonomy
 
-
 - addyosmani-agent-skills — Addy Osmani's agent-skills repository
 - agent-evals — measuring agents, skills and plugins
 - agent-execution — how an agent carries out a plan: executors, blockers, rulings
