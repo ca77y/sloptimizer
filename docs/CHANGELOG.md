@@ -1,6 +1,6 @@
 # Changelog
 
-What each released plugin version changed, newest first. Each plugin has its own version. A release writes its entry, as [`RELEASE.md`](RELEASE.md) says. The changelog starts at the versions below; for anything older, see the git history.
+What each released plugin version changed, newest first. The changelog starts at the versions below; for anything older, see the git history.
 
 ## slopmaxx 0.10.0 (2026-12-23)
 

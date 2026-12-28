@@ -19,7 +19,7 @@ How this project's board is reached and what may be written to it. An operation 
 ## Cards
 
 - Identity: <what the card id names: branches, spike findings `docs/spikes/<id>-<slug>.md`, plans `docs/plans/<id>-<slug>.md`, specs `docs/specs/<id>-<slug>.md`>.
-- Types: one line per type of card: its name and its template `docs/templates/<type>.md`, whose frontmatter gives the type's label, summary and default priority, and whose body gives the card's layout, the bar before writing it, and its checklist. <for example: Feature, `docs/templates/feature.md`>. A request names its type; otherwise it is <the default type>.
+- Types: one line per type of card: its name and its template `docs/templates/<type>.md`. <For example: Feature, `docs/templates/feature.md`>. A request names its type; otherwise it is <the default type>.
 - Priority: <the scale>.
 - Dependencies: <blocking relations, or "none" when the tracker has none>.
 - Layout: the tracker's title is the card's title; the description is the template's fenced block, filled, with empty optional sections dropped. The frontmatter goes into tracker fields, never into the description.
@@ -28,8 +28,8 @@ How this project's board is reached and what may be written to it. An operation 
 
 - Statuses: <in order>.
 - Unfinished and merged: <the statuses that mean work has started and isn't finished, for example in progress and in review>; <the one status that means its pull request has merged, for example done>.
-- Proven in production: done means merged, and a label says whether the work is proven in real use. A merged card with a production check carries `Unverified` until `verify` finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
-- Moves: <when a card moves to each status, for example to In Progress when work starts, to In Review when the PR opens and to Done once it has merged>.
+- Proven in production: a label says whether merged work is proven in real use. A merged card with a production check carries `Unverified` until `verify` finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
+- Moves: <when a card moves to each status, for example to In Progress when work starts and to In Review when the PR opens>.
 
 ## Other conditions
 

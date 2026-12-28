@@ -4,7 +4,7 @@ How a change in this repo is checked, validated, proven and reviewed.
 
 ## Checks
 
-Each must exit 0 before a PR is ready. `make check` runs them all; CI runs `make lint` and `make test`, and the
+Each passes when it exits 0. `make check` runs them all; CI runs `make lint` and `make test`, and the
 pre-commit hook runs `make lint`.
 
 - Format: Prettier, in `make lint`; `make format` rewrites files.
@@ -17,8 +17,7 @@ Tests live in `test/`. They call no model and no network service; they use fixtu
 ## Running the app
 
 There is no app. The plugins run through two evals, which call models through the Claude Code login of whoever runs
-them. They run only when the user asks, never in CI. A request for a release asks for the full eval, as
-[`RELEASE.md`](RELEASE.md) says.
+them, never in CI.
 
 - Smoke: `make smoke`. Runs every case under `eval/smoke/` through `claude plugin eval`: each starts one skill the
   way a user does, in a small project of its own, and runs it to the end. `CASE=<glob>` runs some cases, `MODEL=<model>`
@@ -36,8 +35,6 @@ them. They run only when the user asks, never in CI. A request for a release ask
 - Cost, accuracy or quality across versions: validate by `make eval`, when the user asks and in every slopmaxx release; proof: the run's
   `report.md`, with its comparison against the release before.
 - Attaching proof: inline in the PR description.
-
-A criterion no kind covers, or one that couldn't be checked, is listed under **Not done** in the PR.
 
 ## Smoke cases
 
@@ -64,7 +61,7 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 - How a review is requested and its findings read: the steps under Pull request in `docs/GIT.md`.
 - What a review checks: the change does what was asked, `make check` passes, and every rule a project using the
   plugin must follow is in the plugin.
-- Ready for review when: `make check` passes and every criterion has its proof or is listed under Not done.
+- Ready for review when: `make check` passes and every criterion has its proof or is listed under **Not done** in the PR.
 
 ## Blind spots
 

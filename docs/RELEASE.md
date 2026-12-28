@@ -1,6 +1,6 @@
 # Release
 
-How a plugin version is released. The `release` skill follows this file step by step and adds nothing of its own.
+How a plugin version is released, step by step.
 
 ## What a release is
 
