@@ -2,8 +2,6 @@
 
 Card: `.board/STORY-1.md` · Plan: `docs/plans/story-1-spread.md` · Branch: `smoke` · Status: building
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## Approach
 
 Each command is a function of its own, listed with the other commands, so the command line needs no change.

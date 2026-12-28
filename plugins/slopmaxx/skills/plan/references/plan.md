@@ -9,8 +9,6 @@ One file with two readers: the user, who reads "For you" and decides, and `build
 
 Card: <link, or "none"> · Branch: <branch> · Status: <planned | building | done>
 
-Written for one build and not updated after its merge: the code and the docs say how the product works now.
-
 ## For you
 
 <What you will have when this is done, in two or three sentences.>
