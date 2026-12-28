@@ -117,6 +117,8 @@ export interface Prompt extends Event {
 export interface Call extends Event {
   tool: string;
   input: string;
+  /** The response that made the call. One response can make several, and writes them as records of their own. */
+  response: string | undefined;
 }
 
 /** Where one transcript has got to while its records are read in order. */
@@ -128,7 +130,7 @@ interface Conversation {
   interrupted: boolean;
   rejected: boolean;
   /** Failed calls no later call has retried yet. */
-  failed: { error: ToolError; input: string }[];
+  failed: { error: ToolError; call: Call | undefined }[];
 }
 
 /** A line's record, or null when it isn't JSON, such as the last line of a file cut off while it was written. */
@@ -220,11 +222,12 @@ export class Reader {
       this.#turns.add(id);
       this.#session(event)[conversation.sub ? "subagentTurns" : "turns"]++;
     }
-    for (const block of blocksOf(row)) if (block.type === "tool_use") this.#call(block, event, conversation);
+    for (const block of blocksOf(row))
+      if (block.type === "tool_use") this.#call(block, id ?? row.uuid, event, conversation);
   }
 
-  #call(block: Block, event: Event, conversation: Conversation): void {
-    const call = { ...event, tool: block.name ?? "", input: JSON.stringify(block.input) };
+  #call(block: Block, response: string | undefined, event: Event, conversation: Conversation): void {
+    const call = { ...event, tool: block.name ?? "", input: JSON.stringify(block.input), response };
     this.calls.set(block.id ?? "", call);
     // Calls before the window count here too, or a failure they retried would take the retry of one inside it.
     if (event.at < this.window.to) retry(conversation, call);
@@ -263,7 +266,7 @@ export class Reader {
     const denied = DENIED.test(text);
     const error: ToolError = { ...event, agent, skill, tool, denied, retry: null, text: excerpt(text) };
     this.toolErrors.push(error);
-    conversation.failed.push({ error, input: call?.input ?? "" });
+    conversation.failed.push({ error, call });
   }
 
   #prompt(text: string, event: Event, conversation: Conversation): void {
@@ -367,10 +370,15 @@ export class Reader {
 
 const timeOf = (nanoseconds: string): string => new Date(Number(BigInt(nanoseconds) / 1_000_000n)).toISOString();
 
-/** Marks the failed call that this one tries again: the one with the same input, or else the oldest of that tool. */
+/**
+ * Marks the failed call that this one tries again: the one with the same input, or else the oldest of that tool. A call
+ * of the same response is no retry, since the model wrote it before it saw the error.
+ */
 function retry(conversation: Conversation, call: Call): void {
-  const candidates = conversation.failed.filter((f) => f.error.tool === call.tool);
-  const same = candidates.find((f) => f.input === call.input);
+  const candidates = conversation.failed.filter(
+    (f) => f.error.tool === call.tool && f.call?.response !== call.response,
+  );
+  const same = candidates.find((f) => f.call?.input === call.input);
   const retried = same ?? candidates[0];
   if (!retried) return;
   retried.error.retry = same ? "same input" : "changed input";
