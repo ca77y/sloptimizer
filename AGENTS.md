@@ -43,7 +43,7 @@ Read a file when the task reaches what it covers:
   opening a PR: naming, isolation, commit convention, PR commands, what agents
   never do in git.
 - `docs/BOARD.md` — before reading, filing, updating or moving a Linear card:
-  the bindings, card types and which moves belong to the user.
+  the bindings, card types and what each status says.
 - `docs/templates/<type>.md` — before writing a card of that type: its fields,
   layout and checklist.
 - `docs/RELEASE.md` — before releasing a plugin: the steps, what waits for the
