@@ -40,7 +40,7 @@ The Linear title is the card's title: the outcome, as an action. The description
 ## Before writing
 
 - Worth it: evidence shows who needs it, and nothing already covers the outcome.
-- Smallest scope: every part is needed for the outcome; parts that deliver value alone are their own cards.
+- Smallest scope: every part is needed for the outcome; parts that deliver value alone are their own cards, unless the user keeps them together.
 
 ## Checklist
 

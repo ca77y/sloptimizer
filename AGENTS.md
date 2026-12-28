@@ -19,7 +19,7 @@ runs; `make smoke` and `make eval` call models.
 
 - Work on `master` in the root checkout: create no branch or worktree, and commit
   only when the user asks. Only a request for work that ends in a PR, such as a
-  build or a bug fix, creates a branch in its own worktree.
+  build, a bug fix or the plan for a build, creates a branch in its own worktree.
 - Write TypeScript, not JavaScript, wherever the runtime allows it.
 - Release only when the user asks, by the steps in `docs/RELEASE.md`. A
   plugin's `version` changes only in a release.

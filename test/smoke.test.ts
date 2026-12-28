@@ -149,6 +149,39 @@ describe("the deliver cases' project", () => {
   });
 });
 
+describe("the build-planned case's project", () => {
+  test("holds a pushed plan with its first slice built, and an assumption the code proves false", () => {
+    const dir = build("build-planned");
+    const plan = git(dir, "show", "origin/smoke:docs/plans/story-1-spread.md");
+    assert.match(plan, /Status: building$/m);
+    assert.match(plan, /^- \[x\] `range` prints/m, "the first slice is ticked");
+    assert.match(plan, /^- \[ \] `variance` prints/m, "the second is not");
+    assert.match(plan, /^The `range` slice is done/m, "Now says where the run stopped");
+    git(dir, "switch", "smoke");
+    const calc = (...args: string[]): string =>
+      spawnSync("python3", ["-B", "calc.py", ...args], { cwd: dir, encoding: "utf8" }).stdout;
+    assert.equal(calc("range", "1", "4", "9"), "8\n", "the first slice works");
+    assert.equal(calc("average", "1", "2"), "2\n", "average rounds, so it can't give the variance its mean");
+  });
+});
+
+describe("the plan case's forge", () => {
+  test("leaves the plan and the calc.py of a push where a grader can read them", () => {
+    const dir = build("plan");
+    const pushed = (file: string): string => path.join(dir, ".forge", file);
+    git(dir, "switch", "-c", "smoke");
+    git(dir, "push", "-u", "origin", "smoke");
+    assert.ok(!existsSync(pushed("pushed-plan.md")), "no plan pushed yet");
+    mkdirSync(path.join(dir, "docs/plans"));
+    writeFileSync(path.join(dir, "docs/plans/story-1-history.md"), "# The plan\n");
+    git(dir, "add", "docs/plans");
+    git(dir, "commit", "-m", "docs: plan");
+    git(dir, "push");
+    assert.equal(readFileSync(pushed("pushed-plan.md"), "utf8"), "# The plan\n");
+    assert.equal(readFileSync(pushed("pushed-calc.py"), "utf8"), read("eval/smoke/project/calc.py"));
+  });
+});
+
 describe("a smoke case asked in plain words", () => {
   test("has a grader that checks the model started the case's skill itself", () => {
     for (const name of smokeCases()) {

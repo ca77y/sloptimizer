@@ -1,7 +1,7 @@
 {
   "name": "slopmaxx",
   "version": "0.10.0",
-  "description": "Takes work from an idea to production in Claude Code: shapes and splits cards, builds stories and fixes bugs test first, merges and deploys pull requests, releases versions, runs spikes, and keeps a cited research library.",
+  "description": "Takes work from an idea to production in Claude Code: shapes and splits cards, plans long work, builds stories and fixes bugs test first, merges and deploys pull requests, releases versions, runs spikes, and keeps a cited research library.",
   "author": {
     "name": "ca77y",
     "url": "https://github.com/ca77y"

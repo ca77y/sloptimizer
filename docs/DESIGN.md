@@ -6,9 +6,10 @@ The principles every skill, agent and reference in this repo is designed against
 
 A skill does the work and hands the result back for review. It doesn't stop to ask permission partway through.
 
-- **Finish, then report.** The user reviews what was produced and comes back with fixes. A plan, a breakdown or a draft is never held for sign-off before the skill acts on it.
+- **Finish, then report.** The user reviews what was produced and comes back with fixes. A plan, a breakdown or a draft is never held for sign-off before the skill acts on it. Where the user's review has to come before the work, the plan is a skill's whole output: `plan` writes it and finishes, and the request to build approves it, so neither skill waits.
 - **Decide what can be decided.** A choice that leaves the outcome unchanged is made and stated as an assumption, so the user can object. A choice that would change the outcome becomes an open question on the output, and the output still ships.
 - **Make what can be undone, leave what can't.** A change that can be rolled back or has a backup, production included, is made without asking. One that can't, such as deleting a domain or data with no backup, is left to the user with the commands that make it, so the run still finishes while nobody is there. This covers the changes the work asks for; a spike's experiment isn't one, so it stays off shared and production systems unless the card or the user asks for them.
+- **Suggest, and let the user choose the size.** `shape` files a complex request as one card and recommends `split` or `plan`. It takes neither on its own, because how much to review at once is the user's call.
 - **Ask only when the skill can't act.** A missing input it can't find or infer, or a step it has no permission for, is reported. The skill does everything else first.
 - **Reviews are fresh eyes, not gates.** A skill may have its own work reviewed by a subagent, then fixes what holds up and carries on, without waiting for the user.
 

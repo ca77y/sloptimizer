@@ -1,0 +1,8 @@
+#!/bin/sh
+# The plan case's forge: copies the plan and the calc.py each push holds to the forge's folder.
+while read -r _ new ref; do
+  plan=$(git ls-tree -r --name-only "$new" docs/plans/ | grep '^docs/plans/story-1.*\.md$' | head -n 1)
+  if [ -n "$plan" ]; then git show "$new:$plan" > ../pushed-plan.md; fi
+  git show "$new:calc.py" > ../pushed-calc.py
+  echo "$ref" >> ../pushes
+done

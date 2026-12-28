@@ -18,7 +18,7 @@ Configuration does not authorize execution; the user's request does. An operatio
 
 ## Cards
 
-- Identity and naming: the identifier names everything that belongs to the card: the spike findings `docs/spikes/<lowercase identifier>-<slug>.md`, and the branch (`docs/GIT.md`).
+- Identity and naming: the identifier names everything that belongs to the card: the spike findings `docs/spikes/<lowercase identifier>-<slug>.md`, the plan `docs/plans/<lowercase identifier>-<slug>.md`, and the branch (`docs/GIT.md`).
 - Types: exactly one per card, each with its template in `docs/templates/`, whose frontmatter gives the type's label, summary and default priority:
   - Feature, `docs/templates/feature.md`.
   - Improvement, `docs/templates/improvement.md`.

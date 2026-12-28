@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: shape-splits
+name: shape-suggests
 context:
   scaffold_script: scaffold.sh
