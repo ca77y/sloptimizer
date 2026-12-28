@@ -124,7 +124,8 @@ test("the key is unwrapped, used to sign in to a throwaway gcloud config, and ne
   const at = project();
   const run = make(at, `GCP_SA_KEY='${KEY}'`, `FROM=${FROM}`, `TO=${TO}`);
   assert.equal(readFileSync(path.join(at.standIn, "key.json"), "utf8"), KEY);
-  assert.equal(existsSync(readFileSync(path.join(at.standIn, "config"), "utf8").trim()), false);
+  const config = readFileSync(path.join(at.standIn, "config"), "utf8").trim();
+  assert.equal(existsSync(config), false);
   assert.equal((run.stdout + run.stderr).includes("made up"), false);
 });
 
@@ -137,8 +138,9 @@ test("a second fetch replaces the first, so no file of another window is left to
   assert.deepEqual(facts.input, { logs: 1, metrics: 1, transcripts: 1, malformedLines: 1, copiedRecords: 0 });
 });
 
-test("a refused sign-in or listing fails the target and writes no facts", () => {
+test("a run that can't sign in fails, says why, and leaves no facts, an earlier run's included", () => {
   const at = project();
+  make(at, KEY, `FROM=${FROM}`, `TO=${TO}`);
   const run = make(at, "", `FROM=${FROM}`, `TO=${TO}`);
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /no active account/);

@@ -3,10 +3,10 @@ PLUGINS ?= $(wildcard plugins/*/)
 # The model that judges a smoke case's llm graders. The default small judge fails correct answers on their format.
 JUDGE ?= opus
 
-.PHONY: help install telemetry lint format check typecheck test release smoke install-eval eval eval-grader eval-release
+.PHONY: help install telemetry telemetry-facts lint format check typecheck test release smoke install-eval eval eval-grader eval-release
 
 help: ## List targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-15s %s\n", $$1, $$2}'
 
 install: ## Once per clone: the dev tools and the pre-commit hook
 	npm ci
@@ -14,6 +14,12 @@ install: ## Once per clone: the dev tools and the pre-commit hook
 
 telemetry: ## Install or restart the telemetry collector and GCS sync (docs/TELEMETRY.md)
 	telemetry/install.sh
+
+# The window is the last DAYS days, 7 unless set, or starts at FROM and ends just before TO: FROM=2026-03-02 TO=2026-03-09.
+# Signs in with GCP_SA_KEY when it is set, as in a cloud session, or else uses gcloud's own login. It replaces
+# .tmp/telemetry/, where the downloaded files and facts.json go.
+telemetry-facts: ## Fetch a window of telemetry from the bucket and write its facts (docs/TELEMETRY.md)
+	node scripts/telemetry-fetch.ts $(if $(DAYS),--days '$(DAYS)') $(if $(FROM),--from '$(FROM)') $(if $(TO),--to '$(TO)')
 
 # What the pre-commit hook runs. It leaves the tests out, so a delivery can commit a failing test before its fix.
 lint: typecheck ## Every static check except the tests

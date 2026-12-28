@@ -2,7 +2,9 @@ node_modules/
 .DS_Store
 skills-lock.json
 .agents/
-.claude/skills/
+# Installed skills; this repo's own are committed
+.claude/skills/*
+!.claude/skills/telemetry-audit/
 
 # Story worktrees (docs/GIT.md)
 .worktrees/

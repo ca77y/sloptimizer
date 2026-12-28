@@ -215,6 +215,15 @@ test("a folder that isn't there, or a window that isn't one, is refused", () => 
   assert.notEqual(run(FIXTURES, "--from", "last week", "--to", "2026-03-02").status, 0);
 });
 
+test("the telemetry-audit skill says what each fact category answers", () => {
+  const skill = read(".claude/skills/telemetry-audit/SKILL.md");
+  const categories = Object.keys(facts).filter((key) => key !== "window" && key !== "input");
+  assert.deepEqual(
+    categories.filter((key) => !skill.includes(`| \`${key}\``)),
+    [],
+  );
+});
+
 test("every skill the model can start has a missed-trigger rule", () => {
   const startable = plugins().flatMap((p) =>
     skills(p)

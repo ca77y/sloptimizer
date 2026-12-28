@@ -41,12 +41,14 @@ export interface ToolError extends Event {
   text: string;
 }
 
+/** The user stopped a turn, or rejected a tool call, which also stops the turn and counts once. */
 export interface Interruption extends Event {
   skill: string | null;
   kind: "stopped" | "rejected tool";
   tool: string | null;
 }
 
+/** A prompt that may put Claude right: it follows an interruption, or is worded as a correction (triggers.ts). */
 export interface Correction extends Event {
   skill: string | null;
   afterInterruption: boolean;
@@ -54,6 +56,7 @@ export interface Correction extends Event {
   text: string;
 }
 
+/** A plain request whose wording matches a skill (triggers.ts), when no matching skill started before the next prompt. */
 export interface MissedTrigger extends Event {
   expected: string[];
   during: string | null;
@@ -62,15 +65,19 @@ export interface MissedTrigger extends Event {
   text: string;
 }
 
+/** One session's own activity: records a fork copied from its source count for the source alone. */
 export interface Session {
   session: string;
   project: string | null;
   first: string;
   last: string;
   plugins: string[];
+  /** What the user sent, commands and messages typed mid-turn included. */
   prompts: number;
+  /** Model responses in the main conversation. */
   turns: number;
   subagentTurns: number;
+  /** Every model request, background ones such as titles included. The tokens and cost are theirs. */
   requests: number;
   tokens: Tokens;
   costUsd: number;
