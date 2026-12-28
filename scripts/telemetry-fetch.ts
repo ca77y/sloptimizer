@@ -24,12 +24,12 @@ const JOBS = 6;
 
 const run = promisify(execFile);
 
-/** Stops gcloud when the user interrupts the run, so the run fails and removes the key on its way out. */
+/** Stops gcloud when the user interrupts the fetch, so the fetch fails and removes the key on its way out. */
 const interrupted = new AbortController();
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-  process.once(signal, () => {
-    interrupted.abort(new Error(`interrupted by ${signal}`));
-  });
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
+const interrupt = (signal: string): void => {
+  interrupted.abort(new Error(`interrupted by ${signal}`));
+};
 
 type Gcloud = (args: string[], input?: string) => Promise<string>;
 
@@ -88,20 +88,22 @@ async function download(gcloud: Gcloud, names: string[]): Promise<void> {
   await Promise.all(Array.from({ length: JOBS }, copyNext));
 }
 
-async function fetchFacts(window: Window, config: string): Promise<void> {
-  // First, so a run that fails leaves no facts of another window behind.
-  rmSync(OUT, { recursive: true, force: true });
-  mkdirSync(FILES, { recursive: true });
-  const key = process.env["GCP_SA_KEY"];
-  const gcloud = key ? await signIn(key, config) : gcloudWith({});
-  const format = "--format=json(name,custom_fields)";
-  const objects = JSON.parse(await gcloud(["storage", "objects", "list", `${BUCKET}/**`, format])) as BucketObject[];
-  const names = inWindow(objects, window);
-  console.error(`Fetching ${names.length} of ${objects.length} objects`);
-  await download(gcloud, names);
-  const facts = path.join(OUT, "facts.json");
-  writeFileSync(facts, `${JSON.stringify(await telemetryFacts(FILES, window), null, 2)}\n`);
-  console.log(`Facts from ${window.from} to ${window.to}: ${facts}`);
+/** Downloads the window's files. The key is on disk only in here, and an interrupt in here still removes it. */
+async function fetchFiles(window: Window): Promise<void> {
+  for (const signal of SIGNALS) process.on(signal, interrupt);
+  const config = mkdtempSync(path.join(os.tmpdir(), "telemetry-gcloud-"));
+  try {
+    const key = process.env["GCP_SA_KEY"];
+    const gcloud = key ? await signIn(key, config) : gcloudWith({});
+    const format = "--format=json(name,custom_fields)";
+    const objects = JSON.parse(await gcloud(["storage", "objects", "list", `${BUCKET}/**`, format])) as BucketObject[];
+    const names = inWindow(objects, window);
+    console.error(`Fetching ${names.length} of ${objects.length} objects`);
+    await download(gcloud, names);
+  } finally {
+    rmSync(config, { recursive: true, force: true });
+    for (const signal of SIGNALS) process.off(signal, interrupt);
+  }
 }
 
 const { values } = parseArgs({
@@ -111,9 +113,10 @@ if (values.days && values.from) throw new Error("set DAYS or FROM, not both");
 const to = values.to ?? new Date().toISOString();
 const window = values.from ? toWindow(values.from, to) : lastDays(values.days ?? "7", to);
 
-const config = mkdtempSync(path.join(os.tmpdir(), "telemetry-gcloud-"));
-try {
-  await fetchFacts(window, config);
-} finally {
-  rmSync(config, { recursive: true, force: true });
-}
+// First, so a run that fails leaves no facts of another window behind.
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(FILES, { recursive: true });
+await fetchFiles(window);
+const facts = path.join(OUT, "facts.json");
+writeFileSync(facts, `${JSON.stringify(await telemetryFacts(FILES, window), null, 2)}\n`);
+console.log(`Facts from ${window.from} to ${window.to}: ${facts}`);
