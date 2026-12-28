@@ -16,6 +16,9 @@ const REQUESTS: Record<string, RegExp> = {
   "slopmaxx:split": /\bsplit\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i,
 };
 
+/** Text that opens with a tag was wrapped by a client, so its wording isn't only the user's. */
+const isWrapped = (prompt: string): boolean => prompt.startsWith("<");
+
 export const EXPECTED_SKILLS = Object.keys(REQUESTS);
 
 const CORRECTIONS = [
@@ -30,6 +33,7 @@ const CORRECTIONS = [
 
 /** The skills whose wording a prompt matches. */
 export const expectedSkills = (prompt: string): string[] =>
-  EXPECTED_SKILLS.filter((skill) => REQUESTS[skill]?.test(prompt));
+  isWrapped(prompt) ? [] : EXPECTED_SKILLS.filter((skill) => REQUESTS[skill]?.test(prompt));
 
-export const readsAsCorrection = (prompt: string): boolean => CORRECTIONS.some((wording) => wording.test(prompt));
+export const readsAsCorrection = (prompt: string): boolean =>
+  !isWrapped(prompt) && CORRECTIONS.some((wording) => wording.test(prompt));

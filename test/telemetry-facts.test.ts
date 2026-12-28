@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { EXPECTED_SKILLS } from "../scripts/telemetry/triggers.ts";
 import type { Facts } from "../scripts/telemetry/types.ts";
-import { frontmatter, plugins, read, ROOT, skills } from "./repo.ts";
+import { frontmatter, plugins, read, ROOT, skills, text } from "./repo.ts";
 
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [path.join(ROOT, "scripts/telemetry-facts.ts"), ...args], { encoding: "utf8" });
@@ -228,7 +228,8 @@ test("every skill the model can start has a missed-trigger rule", () => {
   const startable = plugins().flatMap((p) =>
     skills(p)
       .filter(
-        (s) => frontmatter(read(`plugins/${p}/skills/${s}/SKILL.md`)).front["disable-model-invocation"] !== "true",
+        (s) =>
+          text(frontmatter(read(`plugins/${p}/skills/${s}/SKILL.md`)).front, "disable-model-invocation") !== "true",
       )
       .map((s) => `${p}:${s}`),
   );

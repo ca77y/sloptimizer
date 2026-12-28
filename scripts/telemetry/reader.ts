@@ -40,6 +40,8 @@ interface Row {
   attributionSkill?: string;
   attributionAgent?: string;
   message?: { id?: string; content: string | Block[] };
+  /** On a `derived-from` record. */
+  sessions?: { id: string | null; via: string }[];
   attachment?: { type: string; commandMode?: string; origin?: { kind?: string }; prompt?: string | Block[] };
 }
 
@@ -119,6 +121,8 @@ export interface Call extends Event {
 
 /** Where one transcript has got to while its records are read in order. */
 interface Conversation {
+  /** Whether it is a subagent's, which the user has no part in. */
+  sub: boolean;
   agent: string | null;
   skill: string | null;
   interrupted: boolean;
@@ -127,17 +131,45 @@ interface Conversation {
   failed: { error: ToolError; input: string }[];
 }
 
-/** Reads the files one by one and keeps the events the facts are made of. */
+/** A line's record, or null when it isn't JSON, such as the last line of a file cut off while it was written. */
+function parse(line: string): (Row & OtelLine) | null {
+  try {
+    return JSON.parse(line) as Row & OtelLine;
+  } catch {
+    return null;
+  }
+}
+
+const linesOf = (file: string): AsyncIterable<string> =>
+  createInterface({ input: createReadStream(file), crlfDelay: Infinity });
+
+/** The sessions a transcript was forked from. A fork repeats its source's records, under the same ids. */
+export async function forkSources(file: string): Promise<string[]> {
+  for await (const line of linesOf(file)) {
+    // Most lines are long and none of them this one, so only a likely line is parsed.
+    if (!line.slice(0, 200).includes('"derived-from"')) continue;
+    const { type, sessions } = parse(line) ?? {};
+    const forked = (type === "derived-from" ? (sessions ?? []) : []).filter((s) => s.via === "fork");
+    if (forked.length > 0) return forked.map((s) => s.id ?? "");
+  }
+  return [];
+}
+
+/**
+ * Reads the files one by one and keeps the events the facts are made of. The sessions and the skill cost hold only
+ * what happened in the window. The lists of events hold everything read, because whether a skill was missed or a call
+ * retried depends on what came next, so whoever reports them filters them by the window.
+ */
 export class Reader {
   readonly #seen = new Set<string>();
-  readonly #calls = new Map<string, Call>();
   readonly #turns = new Set<string>();
-  readonly window: { from: string; to: string };
+  readonly window: Window;
   malformedLines = 0;
   copiedRecords = 0;
   readonly skillStarts: SkillStart[] = [];
   readonly agentRuns: AgentRun[] = [];
-  readonly toolCalls: Call[] = [];
+  /** Every tool call by its id. */
+  readonly calls = new Map<string, Call>();
   readonly toolErrors: ToolError[] = [];
   readonly interruptions: Interruption[] = [];
   readonly corrections: Correction[] = [];
@@ -146,21 +178,15 @@ export class Reader {
   readonly skillCost = new Map<string, Facts["skillCost"][number]>();
 
   constructor(window: Window) {
-    this.window = { from: window.from.toISOString(), to: window.to.toISOString() };
+    this.window = window;
   }
 
-  async #lines(file: string, take: (line: unknown) => void): Promise<void> {
-    const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity });
-    for await (const line of lines) {
+  async #lines(file: string, take: (line: Row & OtelLine) => void): Promise<void> {
+    for await (const line of linesOf(file)) {
       if (line === "") continue;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        this.malformedLines++;
-        continue;
-      }
-      take(parsed);
+      const parsed = parse(line);
+      if (parsed === null) this.malformedLines++;
+      else take(parsed);
     }
   }
 
@@ -181,11 +207,10 @@ export class Reader {
     }));
     if (at < found.first) found.first = at;
     if (at > found.last) found.last = at;
-    found.project ??= project;
     return found;
   }
 
-  #assistant(row: Row, event: Event, conversation: Conversation, sub: boolean): void {
+  #assistant(row: Row, event: Event, conversation: Conversation): void {
     conversation.skill = row.attributionSkill ?? null;
     conversation.agent = row.attributionAgent ?? null;
     conversation.rejected = false;
@@ -193,15 +218,14 @@ export class Reader {
     // One response is written as several records, one per block.
     if (id && !this.#turns.has(id) && this.inWindow(event.at)) {
       this.#turns.add(id);
-      this.#session(event)[sub ? "subagentTurns" : "turns"]++;
+      this.#session(event)[conversation.sub ? "subagentTurns" : "turns"]++;
     }
     for (const block of blocksOf(row)) if (block.type === "tool_use") this.#call(block, event, conversation);
   }
 
   #call(block: Block, event: Event, conversation: Conversation): void {
     const call = { ...event, tool: block.name ?? "", input: JSON.stringify(block.input) };
-    this.#calls.set(block.id ?? "", call);
-    this.toolCalls.push(call);
+    this.calls.set(block.id ?? "", call);
     if (this.inWindow(event.at)) retry(conversation, call);
     const during = conversation.skill;
     if (call.tool === "Skill" && block.input?.skill)
@@ -210,9 +234,9 @@ export class Reader {
       this.agentRuns.push({ ...event, agent: block.input?.subagent_type ?? "general-purpose", during });
   }
 
-  #user(row: Row, event: Event, conversation: Conversation, sub: boolean): void {
+  #user(row: Row, event: Event, conversation: Conversation): void {
     for (const block of blocksOf(row)) if (block.is_error) this.#error(block, event, conversation);
-    if (sub) return;
+    if (conversation.sub) return;
     if (row.type === "user" && !row.origin && textOf(row.message?.content ?? "").startsWith(STOPPED)) {
       // Rejecting a tool also stops the turn; that is one interruption.
       if (!conversation.rejected)
@@ -225,7 +249,7 @@ export class Reader {
   }
 
   #error(block: Block, event: Event, conversation: Conversation): void {
-    const call = this.#calls.get(block.tool_use_id ?? "");
+    const call = this.calls.get(block.tool_use_id ?? "");
     const tool = call?.tool ?? "unknown";
     const text = typeof block.content === "string" ? block.content : textOf((block.content ?? []) as Block[]);
     const { agent, skill } = conversation;
@@ -244,10 +268,10 @@ export class Reader {
   #prompt(text: string, event: Event, conversation: Conversation): void {
     const { skill, interrupted } = conversation;
     const command = COMMAND.exec(text)?.[1] ?? null;
+    if (this.inWindow(event.at)) this.#session(event).prompts++;
     this.prompts.push({ ...event, text, command, during: skill });
     if (command) this.skillStarts.push({ ...event, skill: command, by: "user", during: null });
-    // Text that opens with a tag was wrapped by a client, so its wording isn't only the user's.
-    const worded = !text.startsWith("<") && readsAsCorrection(text);
+    const worded = readsAsCorrection(text);
     if (!command && (interrupted || worded))
       this.corrections.push({ ...event, skill, afterInterruption: interrupted, worded, text: excerpt(text) });
     conversation.interrupted = false;
@@ -309,17 +333,16 @@ export class Reader {
     return at >= this.window.from && at < this.window.to;
   }
 
-  async transcript(file: string, project: string): Promise<void> {
+  async transcript(file: string, project: string, sub: boolean): Promise<void> {
     const conversation: Conversation = {
+      sub,
       agent: null,
       skill: null,
       interrupted: false,
       rejected: false,
       failed: [],
     };
-    const sub = file.includes("/subagents/");
-    await this.#lines(file, (line) => {
-      const row = line as Row;
+    await this.#lines(file, (row) => {
       // Records without a time are bookkeeping, or repeat whole requests; none is an event of its own.
       if (!row.uuid || !row.timestamp || !row.sessionId) return;
       const event = { at: row.timestamp, session: row.sessionId };
@@ -329,14 +352,14 @@ export class Reader {
       }
       this.#seen.add(row.uuid);
       if (this.inWindow(event.at)) this.#session(event, project);
-      if (row.type === "assistant") this.#assistant(row, event, conversation, sub);
-      else this.#user(row, event, conversation, sub);
+      if (row.type === "assistant") this.#assistant(row, event, conversation);
+      else this.#user(row, event, conversation);
     });
   }
 
   async otel(file: string): Promise<void> {
     await this.#lines(file, (line) => {
-      this.#otelLine(line as OtelLine);
+      this.#otelLine(line);
     });
   }
 }

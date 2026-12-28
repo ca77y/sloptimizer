@@ -14,7 +14,7 @@ import { parseArgs, promisify } from "node:util";
 
 import { telemetryFacts } from "./telemetry/facts.ts";
 import type { Window } from "./telemetry/types.ts";
-import { toWindow } from "./telemetry/window.ts";
+import { lastDays, toWindow } from "./telemetry/window.ts";
 
 const BUCKET = "gs://sloptimizer-telemetry";
 const OUT = ".tmp/telemetry";
@@ -64,7 +64,7 @@ interface BucketObject {
  * was still being written, and holds the window's events too.
  */
 function inWindow(objects: BucketObject[], { from }: Window): string[] {
-  const start = Math.floor(from.getTime() / 1000);
+  const start = Math.floor(Date.parse(from) / 1000);
   return objects.filter((o) => Number(o.custom_fields?.["goog-reserved-file-mtime"]) >= start).map((o) => o.name);
 }
 
@@ -94,15 +94,14 @@ async function fetchFacts(window: Window, config: string): Promise<void> {
   await download(gcloud, names);
   const facts = path.join(OUT, "facts.json");
   writeFileSync(facts, `${JSON.stringify(await telemetryFacts(FILES, window), null, 2)}\n`);
-  console.log(`Facts from ${window.from.toISOString()} to ${window.to.toISOString()}: ${facts}`);
+  console.log(`Facts from ${window.from} to ${window.to}: ${facts}`);
 }
 
 const { values } = parseArgs({
   options: { days: { type: "string", default: "7" }, from: { type: "string" }, to: { type: "string" } },
 });
 const to = values.to ?? new Date().toISOString();
-const from = values.from ?? new Date(Date.parse(to) - Number(values.days) * 86_400_000).toISOString();
-const window = toWindow(from, to);
+const window = values.from ? toWindow(values.from, to) : lastDays(values.days, to);
 
 const config = mkdtempSync(path.join(os.tmpdir(), "telemetry-gcloud-"));
 try {

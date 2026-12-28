@@ -38,9 +38,10 @@ gcloud iam service-accounts keys create ~/.config/sloptimizer/telemetry-reader-k
 ```
 
 The key goes into the cloud environment's `GCP_SA_KEY` variable: open the environment menu in the session title bar,
-choose Edit, and paste it there. The environment's setup script writes the key to a file and runs
-`gcloud auth activate-service-account --key-file <file>`. `make telemetry-facts` doesn't depend on that: it signs in
-with `GCP_SA_KEY` itself. Environment variables load when a session starts.
+choose Edit, and paste it there. `make telemetry-facts` signs in with it by
+itself; any other `gcloud` command needs `gcloud auth activate-service-account --key-file <file>` first, and
+`env -u CLOUDSDK_AUTH_ACCESS_TOKEN` in front, because a cloud session presets a placeholder token. Environment variables
+load when a session starts.
 
 To rotate the key, create a new one, replace `GCP_SA_KEY`, then delete the old one with
 `gcloud iam service-accounts keys delete <key id> --iam-account <account>`. List the keys with

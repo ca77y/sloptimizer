@@ -36,7 +36,7 @@ To count another window inside files you already have, run `node scripts/telemet
 | `skillCost`      | What did the work under each skill cost?                                | Covers the main conversation, subagents and background calls separately. `skill: null` is work outside any skill.                                                                                                                |
 | `missedTriggers` | Which plain requests should have started a skill and didn't?            | A candidate, from the wording. `startedByHand: true`, where the user's next prompt was the command itself, is the strongest sign.                                                                                                |
 
-`plugins` on a session names the plugins whose skills or agents ran in it. Keep to those sessions, to work in this repo, and to missed triggers, which by nature happen where no plugin ran.
+`plugins` on a session names this repo's plugins whose skills or agents ran in it. Keep to the sessions that name one, to work in this repo, and to missed triggers, which by nature happen where no plugin ran.
 
 ## From a fact to a finding
 

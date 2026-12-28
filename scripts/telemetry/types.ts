@@ -1,8 +1,9 @@
 // The shape of the facts file.
 
+/** From one time up to, but not including, another. Both are ISO 8601 in UTC, so they compare as text. */
 export interface Window {
-  from: Date;
-  to: Date;
+  from: string;
+  to: string;
 }
 
 export interface Tokens {
@@ -71,6 +72,7 @@ export interface Session {
   project: string | null;
   first: string;
   last: string;
+  /** This repo's plugins whose skills or agents ran in the session. */
   plugins: string[];
   /** What the user sent, commands and messages typed mid-turn included. */
   prompts: number;
@@ -85,7 +87,7 @@ export interface Session {
 }
 
 export interface Facts {
-  window: { from: string; to: string };
+  window: Window;
   input: { logs: number; metrics: number; transcripts: number; malformedLines: number; copiedRecords: number };
   skills: { totals: { skill: string; byModel: number; byUser: number; sessions: number }[]; each: SkillStart[] };
   agents: { totals: { agent: string; runs: number; sessions: number }[]; each: AgentRun[] };

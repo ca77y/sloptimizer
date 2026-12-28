@@ -16,8 +16,6 @@ telemetry: ## Install or restart the telemetry collector and GCS sync (docs/TELE
 	telemetry/install.sh
 
 # The window is the last DAYS days, 7 unless set, or starts at FROM and ends just before TO: FROM=2026-03-02 TO=2026-03-09.
-# Signs in with GCP_SA_KEY when it is set, as in a cloud session, or else uses gcloud's own login. It replaces
-# .tmp/telemetry/, where the downloaded files and facts.json go.
 telemetry-facts: ## Fetch a window of telemetry from the bucket and write its facts (docs/TELEMETRY.md)
 	node scripts/telemetry-fetch.ts $(if $(DAYS),--days '$(DAYS)') $(if $(FROM),--from '$(FROM)') $(if $(TO),--to '$(TO)')
 

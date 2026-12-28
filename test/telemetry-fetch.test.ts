@@ -138,6 +138,20 @@ test("a second fetch replaces the first, so no file of another window is left to
   assert.deepEqual(facts.input, { logs: 1, metrics: 1, transcripts: 1, malformedLines: 1, copiedRecords: 0 });
 });
 
+test("a window that isn't one is refused before anything is fetched", () => {
+  const at = project();
+  for (const [args, reason] of [
+    [["DAYS=few"], /"few" is not a number of days/],
+    [["TO=soon"], /"soon" is not a time/],
+    [[`FROM=${TO}`, `TO=${FROM}`], /ends .* before it starts/],
+  ] as const) {
+    const run = make(at, KEY, ...args);
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, reason);
+  }
+  assert.equal(existsSync(path.join(at.dir, ".tmp")), false);
+});
+
 test("a run that can't sign in fails, says why, and leaves no facts, an earlier run's included", () => {
   const at = project();
   make(at, KEY, `FROM=${FROM}`, `TO=${TO}`);
