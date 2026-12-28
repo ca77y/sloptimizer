@@ -9,7 +9,7 @@ priority: 2
 
 ## Template
 
-The Linear title is the card's title: the failure, in the user's terms. The description holds:
+Title: the failure, in the user's terms. Description:
 
 ```markdown
 ## Observed
@@ -57,4 +57,3 @@ The default is 2. Set it from the impact the card describes: 1 when it blocks us
 - Someone else could follow the Steps in the stated Environment and see the failure; unknown steps are open questions, not guesses.
 - Evidence is quoted exactly, never paraphrased.
 - No diagnosis or fix, no code locations, no description of how the code works now.
-- Nothing extra.

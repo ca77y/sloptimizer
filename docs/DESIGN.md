@@ -1,6 +1,6 @@
 # Design
 
-The principles every skill, agent and reference in this repo is designed against. How the repo is built is in [`ARCHITECTURE.md`](ARCHITECTURE.md). A rule only reaches a project through the plugin, so each skill encodes the ones it needs; this page explains them.
+The principles every skill, agent and reference in this repo is designed against. How the repo is built is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Bias for action
 
@@ -50,5 +50,3 @@ Each answers one question, and none does another's job.
 - **`make test` asks whether the plugin is put together right.** It checks structure and links: skills and agents are named after their files, everything they name exists, nothing is left unused, and the code the evals run on does what it says. It calls no model, so it runs on every commit. It never judges what a skill or agent says: wording is tested by running it.
 - **`make smoke` asks whether each skill works.** Every skill is started the way a user starts it, in one small project, and runs to the end. It passes when what the skill produced is right: the card, the pull request, the answer. It covers every skill, takes minutes, and runs when a skill or agent has changed.
 - **`make eval` asks whether a skill is worth having, and whether a change made it better or worse.** It runs real tasks whose hidden tests decide the verdict, beside plain Claude Code, and compares the result with the report released for the version before. It covers the skills hidden tests can grade, takes hours, and runs in every release of slopmaxx. On a strong model the plugin isn't meant to beat plain Claude Code. What its process buys (cards, tests first, independent QA, a PR written for the reviewer) shows in real use, not in a small project or a benchmark. The eval is the guard against ceremony: a skill may cost a little against plain on resolved tasks, cost or time, but a wide gap means the process has grown heavier than the work needs, and the fix is to cut it back.
-
-A check that calls a model runs only when the user asks. Asking for a release asks for the full eval too, which its steps run.

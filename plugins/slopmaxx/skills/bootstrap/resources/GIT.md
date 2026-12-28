@@ -5,7 +5,7 @@ How work moves through git and the forge in this project.
 ## Repository
 
 - Remote and forge: <for example, GitHub `owner/repo`, reached through `gh`>.
-- Default branch: <name>. Work outside a branch of its own happens here, in the root checkout, committed only when the user asks.
+- Default branch: <name>. Work outside a branch of its own happens here, in the root checkout, committed and pushed only when the user asks.
 
 ## Workspace
 
@@ -34,13 +34,13 @@ Everything a run creates that can outlast its workspace, one line per kind, or "
 
 - Opening and review, step by step: <the exact commands in the order they run, so a run follows them as written. For example: create the PR against the target branch, ready, or as a draft and the step that marks it ready; how its review is requested (whether opening requests it, or a comment or command after a later push); how to tell the review started and finished, with time limits; and where its findings are read>.
 - Reading and commenting: <the commands that read a PR's description, comments and reviews, and that comment on it>.
-- Merging: <what must hold first, for example the required checks green, the review finished and its findings handled, and no conflict with the target branch; the exact command, with its merge method; and how to tell it merged>. A request to deliver a PR authorises merging it.
+- Merging: <what must hold first, for example the required checks green, the review finished and its findings handled, and no conflict with the target branch; the exact command, with its merge method; and how to tell it merged>. A request to deliver a PR authorises merging and deploying it, apart from what **Left to the user** below keeps.
 - Description: four parts in this order: **What changes**, **Needs you**, **Why trust it**, **Not done**.
 - Required checks: <names, or "none">.
 
 ## Deploy
 
-How merged code reaches production. A request to deliver a PR authorises this too, apart from what this section leaves to the user.
+How merged code reaches production.
 
 - Deploying: <what starts it: the merge itself through a named workflow, or the exact commands; or "nothing to deploy", for example where users get the code only from a release, which `docs/RELEASE.md` describes>.
 - Telling it is live: <the command or page that shows which commit production runs, since when, and that it is healthy, with a time limit; where users get the code from a release, how to tell which release holds a commit and when it came out>.
@@ -49,4 +49,4 @@ How merged code reaches production. A request to deliver a PR authorises this to
 
 ## Restrictions
 
-- <What agents never do without the user asking: for example, commit to or push the default branch, deploy outside a request to deliver, force-push, rewrite pushed history, tag, release, delete a remote branch unless **What runs leave behind** says how.>
+- <What agents never do without the user asking: for example, force-push, rewrite pushed history, tag outside a release, delete a remote branch unless **What runs leave behind** says how.>

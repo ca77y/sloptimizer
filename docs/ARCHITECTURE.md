@@ -1,6 +1,6 @@
 # Architecture
 
-How the repo and its plugins are built. The principles they are designed against are in [`DESIGN.md`](DESIGN.md), and the rules that always apply are in the root `AGENTS.md`. When a change alters a decision below, update it here in the same change.
+How the repo and its plugins are built. The principles they are designed against are in [`DESIGN.md`](DESIGN.md), and the rules that always apply are in the root `AGENTS.md`.
 
 ## Distribution
 
@@ -60,5 +60,4 @@ A skill knows nothing about a project until it reads the project's own files, an
 ## Tooling
 
 - Repo tooling is TypeScript run directly by Node 26, under `scripts/` and `eval/`, with static tests in `test/`. The `Makefile` is the entry point; `make help` lists the targets.
-- `make lint` runs every static check, and the pre-commit hook runs it; `make test` runs the unit tests; `make check` runs both, as CI does.
-- Two evals call models and run only when the user asks; asking for a release asks for the full one. `make smoke` runs the cases under `eval/smoke/` through `claude plugin eval`, one per skill, each to the end in a small project of its own; because that command reads cases from inside a plugin, the target copies the plugin and the cases into a temporary folder first. `make eval` runs the SWE-bench Pro comparison in `eval/swepro/`, and each report compares itself with the one released for the version before, kept under `eval/results/`. `docs/VALIDATION.md` says how each is used.
+- `claude plugin eval` reads cases from inside a plugin, so `make smoke` copies the plugin and the cases into a temporary folder first. What each check and eval does is in [`VALIDATION.md`](VALIDATION.md).

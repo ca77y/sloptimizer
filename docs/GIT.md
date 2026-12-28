@@ -5,7 +5,7 @@ How work moves through git and the forge in this project.
 ## Repository
 
 - Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only story branches, only to `origin`.
-- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch. Work outside a branch of its own happens on `master` in the root checkout, committed only when the user asks.
+- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch.
 
 ## Workspace
 
@@ -15,7 +15,7 @@ Every run that changes the repo works in a worktree of its own, branched from th
 - Assigned branches: a session that is handed a branch of its own, such as a cloud thread's `claude/project-thread-<id>`, uses the branch name above for card work instead, and has the user's explicit permission to create and push it. The card id in the branch name is what links the PR to its Linear card.
 - Where the work happens: a worktree at `.worktrees/<branch>` in the root checkout, ignored by git, created with `git fetch origin master` then `git worktree add .worktrees/<branch> -b <branch> origin/master`; for an existing branch, `git worktree add .worktrees/<branch> <branch>`.
 - Preparing it: `npm ci` from its root.
-- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge or deliver the PR authorizes this.
+- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: a local branch `spike/<slug>`, with the slug of its findings document, in the worktree `.worktrees/spike/<slug>`, never pushed, deleted when the spike's findings are written.
 
@@ -60,9 +60,9 @@ What a run creates that can outlast its workspace, one line per kind. The worksp
 
 ## Restrictions
 
-Agents never do these unless the user asks:
+Agents never do these unless the user asks, or `docs/RELEASE.md` has a requested release do them:
 
 - Commit to or push `master`.
 - Force-push, amend or rebase pushed history, or delete a branch, tag or remote ref, apart from the cleanup after a merge.
 - Remove a worktree, apart from the cleanup after a merge.
-- Cut a release, add a remote, or touch another repository. A request for a release asks for what `docs/RELEASE.md` has it do: its commit on `master`, the push, the tags and the GitHub releases.
+- Add a remote, or touch another repository.

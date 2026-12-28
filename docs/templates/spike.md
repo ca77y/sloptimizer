@@ -9,7 +9,7 @@ priority: 3
 
 ## Template
 
-The Linear title is the card's title: the question, short. The description holds:
+Title: the question, short. Description:
 
 ```markdown
 ## Question
@@ -46,4 +46,3 @@ The Linear title is the card's title: the question, short. The description holds
 - Each part of the question has a decidable answer under What counts as an answer.
 - Why names the decision or story the answer feeds.
 - No proposed answer, and no code locations.
-- Nothing extra.

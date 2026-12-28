@@ -1,6 +1,5 @@
 # Taxonomy
 
-Every tag the library uses, as `- tag — what it covers`, sorted by tag.
 
 - addyosmani-agent-skills — Addy Osmani's agent-skills repository
 - agent-evals — measuring agents, skills and plugins
