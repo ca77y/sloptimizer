@@ -34,7 +34,7 @@ plugins/
     agents/<agent-name>.md           # one file per agent
   gslop/                             # the agy-review skill; README.md says what to install
 eval/
-  smoke/                             # one smoke case per skill, and the project they run in
+  smoke/                             # the smoke cases, and the project they run in
   swepro/                            # the SWE-bench Pro comparison
   results/                           # the eval report released for each plugin version
 docs/                                # how the repo is built, worked on and released
@@ -56,7 +56,7 @@ library/                             # research wiki (Obsidian-compatible)
 ```sh
 make install   # once: the dev tools
 make check     # what CI runs: plugin validation, typecheck, static tests
-make smoke     # every skill run to the end in a small project; calls models
+make smoke     # every skill but bootstrap, run to the end in a small project; calls models
 make eval      # the full SWE-bench Pro eval, hours; calls models and runs Docker
 ```
 

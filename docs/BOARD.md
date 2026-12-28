@@ -4,17 +4,20 @@ Configuration does not authorize execution; the user's request does. An operatio
 
 ## Board
 
-- Tracker, project, and team: Linear, project `Sloptimizer` in team `Smerfy` (`SMR`), <https://linear.app/ca77y/project/sloptimizer-cedec3bac3ac>. `SMR` is shared with other projects, so every search and create scopes by `project: "Sloptimizer"`.
+- Tracker, project, and team: Linear, project `Sloptimizer` in team `Smerfy` (`SMR`), <https://linear.app/ca77y/project/sloptimizer-cedec3bac3ac>. `SMR` is shared with other projects, so every search and create is scoped to the project.
 - Access, without credentials: the Linear MCP server, authenticated as the user.
 
 ## Operations
 
-- Locate, read, search: `get_issue` by identifier (`SMR-412`) or URL, with `includeRelations: true` when dependencies matter; `list_comments` for its discussion; `list_issues` with `project: "Sloptimizer"` plus `query` (title and description), `state`, `label` or `priority`.
-- Create, with initial status: `save_issue` with `team: "Smerfy"`, `project: "Sloptimizer"`, `state: "Backlog"`, `labels: [<Type>]`, `title`, `description`, and `priority`.
-- Transition: `save_issue` with the issue `id` and `state`.
-- Update content and relations: `save_issue` with the issue `id` and `patch` (or `description`), `addLabels` / `removeLabels`, `blockedBy` / `blocks` / `removeBlockedBy` / `removeBlocks`. Never `labels`, which replaces the whole set.
-- Attach a PR: `save_issue` with the issue `id` and `links: [{url: <PR URL>, title: <PR title>}]`.
-- Comment: `save_comment` with the issue `id` and a Markdown `body`.
+The calls below are the Linear MCP server's. A write takes the card's UUID, the `id` a read returns, not its identifier.
+
+- Locate, read: `RetrieveEntities` with `{type: "Issue", id: "SMR-412"}`, or the card's URL as the `id`; select `description`, `comments` and `relations` when they matter.
+- Search: `ListIssues` with the view `{type: "Project", projectId: "aa1d984a-1759-4a84-87d7-ff6941905e1e"}`, filtered for example by `{labels: {$any: ["Bug"]}, status: {$is: "Backlog"}}`. For text, `SearchEntities` with `entityType: "Issue"`; it searches every project, so keep only the cards of this one.
+- Create, with initial status: `CreateIssue` with `team: {key: "SMR"}`, `project: {id: <the project id above>}`, `state: {name: "Backlog"}`, `labels: [{name: <Type>}]` (plus `{name: "Deliverable"}` when the shaping process files it), `title`, `description`, `priority`, and `relationships` for the cards it blocks, is blocked by or relates to.
+- Transition: `UpdateIssue` with `issue: {id}` and `state: {name: <status>}`. Read the card back a few seconds after the move, and send the move once more if it isn't at its new status.
+- Update content and relations: `UpdateIssue` with `description`, `labels: [{type: "add" | "remove", labels: [{name}]}]`, which leaves the other labels alone, and `issueRelations` with `isBlocking`, `isBlockedBy` or `isRelatedTo`. Removing a relation, `unrelatedTo`, removes every relation between the two cards, so add back the ones that stay.
+- Attach a PR: `UpdateIssue` with `links: [{url: <PR URL>, title: <PR title>}]`.
+- Comment: `PostComment` with `target: {type: "Issue", id}` and a Markdown `body`.
 
 ## Cards
 
@@ -31,14 +34,15 @@ Configuration does not authorize execution; the user's request does. An operatio
 - Priority: `1` Urgent · `2` High · `3` Medium · `4` Low; priority and blocking relations are the only build order, with no milestones or phases.
 - Dependencies: `blockedBy` / `blocks` relations. No sub-issues: one card is one issue is one PR.
 - Layout: the Linear title is the card's title; the description is the template's fenced block, filled, with empty optional sections dropped. The frontmatter goes into Linear fields, never into the description.
+- Deliverable: the label `Deliverable` marks a card as written by the shaping process, and is added when that process files or updates it. Only a card with this label can go through a full story delivery.
 
 Linear rewrites `-` bullets to `*` and wraps bare URLs in `<…>` on save; that is cosmetic.
 
 ## Statuses
 
-- Statuses: `Backlog` · `Todo` · `In Progress` · `In Review` · `Done` · `Canceled` · `Duplicate`. A status lives only in Linear, never in the repo or a commit.
+- Statuses: `Deferred` · `Backlog` · `Todo` · `In Progress` · `In Review` · `Done` · `Canceled` · `Duplicate`. A status lives only in Linear, never in the repo or a commit.
 - Unfinished and merged: `In Progress`, work has started, and `In Review`, its PR is open, mean unfinished work; `Done` means its PR has merged.
-- The others: `Todo`, the card is refined and ready; `Canceled` or `Duplicate`, it is dropped.
+- The others: `Deferred`, the card is kept for the future; `Backlog`, it is filed; `Todo`, it is refined and ready; `Canceled` or `Duplicate`, it is dropped.
 - Proven in production: a label says whether merged work is proven in real use. A merged card with a production check carries `Unverified` until the `verify` skill finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
 
 ## Other conditions

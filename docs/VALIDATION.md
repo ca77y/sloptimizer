@@ -32,13 +32,13 @@ them, never in CI.
 - Scripts, tests and tooling: validate by `make check`; proof: its output and the names of the tests that prove it.
 - Skill, agent or reference text: validate by `make check`, then `make smoke` when the user asks; proof: each case's
   pass or fail and its report.
-- Cost, accuracy or quality across versions: validate by `make eval`, when the user asks and in every slopmaxx release; proof: the run's
+- Cost, accuracy or quality across versions: validate by `make eval`, when the user asks and in a slopmaxx release, as `docs/RELEASE.md` says; proof: the run's
   `report.md`, with its comparison against the release before.
 - Attaching proof: inline in the PR description.
 
 ## Smoke cases
 
-- Smoke covers every skill; a case's tag names its plugin, `smoke` for slopmaxx and `gslop-smoke` for gslop. The full eval covers the skills whose work hidden tests can grade: `build`, `bugfix`
+- Smoke covers every skill but `bootstrap`; a case's tag names its plugin, `smoke` for slopmaxx and `gslop-smoke` for gslop. The full eval covers the skills whose work hidden tests can grade: `build`, `bugfix`
   and `shape`.
 - A case is a folder `eval/smoke/<skill>/`, or `eval/smoke/<skill>-<variant>/` for a second case of one skill, holding `case.yaml`, `prompt.md`, `scaffold.sh`, `graders/` and, when the
   skill needs a card to start from, `seed/`. A case can add `work/`, files laid over the seed commit and left uncommitted as a change in progress, and `bin/`, which `make smoke` puts on PATH for stand-ins of outside commands.
@@ -62,6 +62,14 @@ them, never in CI.
 - What a review checks: the change does what was asked, `make check` passes, and every rule a project using the
   plugin must follow is in the plugin.
 - Ready for review when: `make check` passes and every criterion has its proof or is listed under **Not done** in the PR.
+
+## In production
+
+Production is the user's own Claude Code sessions with the plugins. The evals and the tests are a separate environment, covered above.
+
+- Seeing it used: the telemetry `docs/TELEMETRY.md` describes, all of which counts as production use. On the user's Mac, read `~/.claude/otel/*.jsonl`, where an event's `skill.name` names the skill that ran, and the session transcripts under `~/.claude/projects/`, which show what it did. Elsewhere, read the copies in `gs://sloptimizer-telemetry/`, with the access that doc gives. A transcript's `Base directory for this skill:` line holds the plugin's version, as in `sloptimizer/slopmaxx/0.11.0/skills/`. Cloud sessions and other people's use of the plugins never show there.
+- Kept for: 30 days. A production check waits 21 days at most.
+- Running `verify`: by hand.
 
 ## Blind spots
 

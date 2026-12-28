@@ -4,7 +4,7 @@ Claude Code plugins under `plugins/`, listed by the `sloptimizer` marketplace in
 `.claude-plugin/`.
 
 - **`plugins/<plugin>/`** — one plugin: its manifest, skills and agents.
-- **eval/** — the evals, which call models: `smoke/`, one case per skill, `swepro/`, the SWE-bench Pro comparison, and `results/`, its report for each plugin version.
+- **eval/** — the evals, which call models: `smoke/`, the cases that run each skill, `swepro/`, the SWE-bench Pro comparison, and `results/`, its report for each plugin version.
 - **scripts/** — repo tooling, run through the `Makefile`.
 - **test/** — static tests.
 - **telemetry/** and **terraform/** — the laptop's telemetry collector and GCS sync, and the GCP project they ship to.
@@ -23,7 +23,7 @@ Claude Code plugins under `plugins/`, listed by the `sloptimizer` marketplace in
   plugin's `version` changes only in a release.
 - Run a check that calls models only when the user asks. A build request
   with a criterion that needs one counts as asking, and so does a request for a
-  release, which runs the full eval.
+  release, which runs the full eval unless the user says to skip it.
 - A rule that governs what happens in a project using a plugin must be encoded
   where that project gets it: the skill, agent or reference under `plugins/`.
   `docs/` explains a rule; it never enforces one, because a project using the

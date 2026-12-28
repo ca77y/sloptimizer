@@ -4,12 +4,12 @@ How work moves through git and the forge in this project.
 
 ## Repository
 
-- Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only story branches, only to `origin`.
-- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch.
+- Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only to `origin`.
+- Default branch: `master`, unprotected. The root `AGENTS.md` says which work happens on it directly, in the root checkout. Every PR targets it, and GitHub merges by squash and deletes the remote branch.
 
 ## Workspace
 
-Every run that changes the repo works in a worktree of its own, branched from the latest `master`, so runs go on in parallel.
+Every run whose work ends in a PR works in a worktree of its own, branched from the latest `master`, so runs go on in parallel.
 
 - Branch name: `<commit type>/<lowercase card id>-<slug>`, for example `feat/smr-412-trigger-evals`; without a card, `<commit type>/<slug>`. The slug is lowercase kebab-case.
 - Assigned branches: a session that is handed a branch of its own, such as a cloud thread's `claude/project-thread-<id>`, uses the branch name above for card work instead, and has the user's explicit permission to create and push it. The card id in the branch name is what links the PR to its Linear card.
@@ -23,7 +23,7 @@ Every run that changes the repo works in a worktree of its own, branched from th
 
 What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above, and what a run writes under `.tmp/` and `.eval/` goes with it. The `cleanup` skill looks for these and nothing else.
 
-- Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>`, its merged commit being that PR's `head.sha`. GitHub deletes most of them at the merge.
+- Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>`, its merged commit being that PR's `head.sha`. GitHub deletes most of them at the merge. A branch with no PR is finished when, after a fetch, `git rev-list --count origin/master..origin/<branch>` prints `0`; otherwise it is only reported.
 - Spike prototypes, as named above: listed by `git branch --list 'spike/*'` and `git worktree list`; one is finished when `git ls-tree --name-only origin/master docs/spikes/<name>.md`, after a fetch, prints that file, whatever the prototype still holds, since it is thrown away by design; removed by `git worktree remove --force .worktrees/spike/<name>` and `git branch -D spike/<name>`.
 - Run folders of `make smoke`: listed by `ls -d ~/.ev/*`; all are finished when no smoke run is in progress, which `pgrep -f '[c]laude plugin eval'` printing nothing shows; removed by `chmod -R u+rwX <folder>` and `rm -rf <folder>`.
 - Containers of `make eval`: listed by `docker ps -a --filter name=swepro-`; all are finished when no eval is in progress, which `pgrep -f '[e]val/swepro/main.ts'` printing nothing shows; removed by `docker rm -f <name>`.
