@@ -9,7 +9,7 @@ Work whose pull request merged is finished; what it leaves behind still uses the
 
 These docs decide what you look for: every kind of thing they say a run creates, and nothing else. Run to the end on your own: the run may be scheduled with no one there, and a removal command in the docs is the user's authorisation to use it on everything of that kind that finished work made, its local data included.
 
-Work is finished when a pull request of it merged and none is open. For a workspace, and for anything a run left, that work is its own branch, even when the card has another branch still open; for a card, it is every pull request of the card. Look each pull request up on the forge once, as `docs/GIT.md` says, with the commit its branch was at when it merged, and use the answer for everything below. Whatever holds something the pull request didn't take, a later commit or an uncommitted change, stays.
+Work is finished when a pull request of it merged and none is open. For a workspace, and for anything a run left, that work is its own branch, even when the card has another branch still open; for a card, it is every pull request of the card. Look each pull request up on the forge once, as `docs/GIT.md` says, with the commit its branch was at when it merged, and use the answer for everything below. Whatever holds something the pull request didn't take, a later commit or an uncommitted change, stays. An entry in the docs that says for itself when one of its kind is finished replaces all of this for that kind.
 
 ## Workspaces
 
@@ -23,7 +23,7 @@ Remove it whole, by the commands in the "Removing it" entry of `docs/GIT.md`. Wh
 
 ## What else runs left
 
-Then go through every kind under "What runs leave behind" in `docs/GIT.md`. List all there is of it now, and find whose each one is, both as its entry says, so that you also find what workspaces removed long ago left. Remove one, by its entry's command, when it belongs to exactly one piece of work, that work is finished, and its workspace is gone. Everything else stays, and so does every one of a kind the entry says is only reported.
+Then go through every kind under "What runs leave behind" in `docs/GIT.md`. List all there is of it now, and find whose each one is, both as its entry says, so that you also find what workspaces removed long ago left. Remove one, by its entry's command, when it belongs to exactly one piece of work, that work is finished, and its workspace is gone; or, when its entry says for itself when one is finished, as soon as that holds, checked right before the removal. Everything else stays, and so does every one of a kind the entry says is only reported.
 
 ## Cards
 
@@ -34,7 +34,7 @@ For each card at a status `docs/BOARD.md` calls unfinished, take every pull requ
 End with a report that needs no answer:
 
 - each workspace removed, then each kept, with why: its pull request is still open, it has no pull request, it has uncommitted changes, its branch has commits its pull request didn't merge, or its removal had no commands or one failed;
-- for each other kind, what you removed and how many, then by name each one that stayed, with why: whose it is, that nothing ties it to finished work, that it is only reported, or how its removal failed;
+- for each other kind, what you removed and how many, then by name each one that stayed, with why: whose it is, that nothing ties it to finished work, that it isn't finished by its entry's own rule, that it is only reported, or how its removal failed;
 - each card you moved, with its pull request.
 
 When `docs/GIT.md` has no "What runs leave behind" section, or `docs/BOARD.md` doesn't say which statuses mean unfinished and merged, leave that part out and say that `bootstrap` adds it.

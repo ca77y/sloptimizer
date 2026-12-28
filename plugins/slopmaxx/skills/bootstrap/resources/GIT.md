@@ -22,7 +22,7 @@ How each run's work is isolated, so runs go on in parallel. Every skill that cha
 
 Everything a run creates that can outlast its workspace, one line per kind, or "Nothing" when there is none. The workspace itself is covered by **Removing it** above. `cleanup` looks for these and nothing else.
 
-- <Kind, for example the volumes of the app stack>: listed by <the command that prints every one there is now, whichever workspace made it>; each belongs to <how to read from it the branch, card or pull request it was made for, for example a label or a name built from the branch, so that one work's never passes for another's>; removed by <the command that removes one, or "only reported" and why>.
+- <Kind, for example the volumes of the app stack>: listed by <the command that prints every one there is now, whichever workspace made it>; each belongs to <how to read from it the branch, card or pull request it was made for, for example a label or a name built from the branch, so that one work's never passes for another's>, or, for a kind no pull request can vouch for, is finished when <a check that shows nothing needs it any more, for example that no test run is in progress>; removed by <the command that removes one, or "only reported" and why>.
 
 ## Commits and push
 

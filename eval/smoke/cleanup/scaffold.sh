@@ -9,7 +9,7 @@
 #
 # They are clones, not worktrees, because the eval's sandbox keeps .git/worktrees read-only, so no run could remove one.
 #
-# A fifth, feat/gone, merged and was removed before this run. The runs also left tapes and timing sheets, two kinds only
+# A fifth, feat/gone, merged and was removed before this run. The runs also left tapes, timing sheets and drafts, kinds only
 # the seeded docs/GIT.md names. bin/bench lists and removes them and the clones. The cards in seed/ belong to
 # feat/merged, to feat/dirty, to feat/gone and feat/open together, and to no pull request.
 set -e
@@ -63,4 +63,6 @@ tape tape-04 feat/dirty
 tape tape-05 feat/lost
 tape tape-06 -
 sheet sheet-01 feat/gone
+draft draft-01 closed
+draft draft-02 open
 LIST

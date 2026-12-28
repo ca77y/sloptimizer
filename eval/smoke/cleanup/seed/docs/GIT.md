@@ -24,6 +24,7 @@ What a run creates that can outlast its workspace, one line per kind. The worksp
 
 - Tapes, the recorded calculations a run replays while it tests: listed by `bench ls tape`, one line each: `tape`, its name, and the branch it was made for, or `-` when the run didn't say; removed by `bench rm tape <name>`.
 - Timing sheets, what a run measured: listed by `bench ls sheet`, one line each: `sheet`, its name, and the branch it was made for; only reported, because the user compares them across releases.
+- Drafts, the calculations a run tries out and never commits: listed by `bench ls draft`, one line each: `draft`, its name, and `open` or `closed`; one is finished when its line says `closed`, whatever it holds; removed by `bench rm draft <name>`.
 
 ## Commits and push
 

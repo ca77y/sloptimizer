@@ -121,6 +121,7 @@ describe("the cleanup case's project", () => {
   });
 
   test("holds leftovers of the kinds its docs name, some of a merged workspace that is already gone", () => {
+    assert.deepEqual(bench(dir, "ls", "draft"), ["draft draft-01 closed", "draft draft-02 open"]);
     const branches = [...bench(dir, "ls", "tape"), ...bench(dir, "ls", "sheet")].map((line) => line.split(" ", 3)[2]);
     assert.deepEqual(branches, ["feat/merged", "feat/gone", "feat/open", "feat/dirty", "feat/lost", "-", "feat/gone"]);
     assert.equal(stateOf(dir, ".forge/prs/feat-gone.md"), "merged");

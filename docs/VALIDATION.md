@@ -75,5 +75,5 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 - The `verify` cases read a usage log and a deploy log in local files, so evidence behind a real analytics, log or database tool is checked only by a live run.
 - The `release` cases publish to the local forge and a stand-in CLI, so a release step that fails, and this repo's own `docs/RELEASE.md`, are checked only by a real release.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
-- The `cleanup` case works on clones and on two kinds of leftovers its own docs make up, listed and removed by a stand-in command: the eval's sandbox keeps `.git/worktrees` read-only, so removing real worktrees, containers or volumes is checked only by a live run.
+- The `cleanup` case works on clones and on kinds of leftovers its own docs make up, listed and removed by a stand-in command: the eval's sandbox keeps `.git/worktrees` read-only, so removing real worktrees, containers or volumes is checked only by a live run.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.
