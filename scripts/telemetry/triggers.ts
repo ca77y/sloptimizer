@@ -1,0 +1,35 @@
+// Wording rules over what the user typed: which skill a plain request should have started, and which prompts read as a
+// correction. They are cheap and approximate on purpose. A match is a candidate to read in its session, not a finding.
+
+/** For each skill the model can start by itself, the plain wording that should start it. */
+const REQUESTS: Record<string, RegExp> = {
+  "gslop:agy-review": /\b(?:agy|antigravity|gemini)\s.{0,40}\breview|\breview\s.{0,40}\b(?:agy|antigravity|gemini)\b/i,
+  "slopmaxx:ask": /\b(?:ask|check|search) (?:our |the )?library\b|\blibrary says?\b/i,
+  "slopmaxx:bugfix": /\bfix\s.{0,40}\bbugs?\b/i,
+  "slopmaxx:cleanup": /\bclean(?: ?up)?\s.{0,40}\b(?:branch|workspace|worktree)/i,
+  "slopmaxx:debrief":
+    /\bdebrief\b|\b(?:go|walk me) through\s.{0,40}\b(?:needs you|not done|open points|pr|pull request)\b/i,
+  "slopmaxx:deliver": /\b(?:build|deliver|implement)\s.{0,40}\b(?:card|issue|story|ticket|[a-z]{2,5}-\d+)\b/i,
+  "slopmaxx:research": /^(?:can you |let'?s |please )?research\b/i,
+  "slopmaxx:shape": /\b(?:add|create|file|open|reshape|write)\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i,
+  "slopmaxx:spike": /(?:^|\b(?:do|run|start) (?:a|the|this) )spike\b/i,
+  "slopmaxx:split": /\bsplit\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i,
+};
+
+export const EXPECTED_SKILLS = Object.keys(REQUESTS);
+
+const CORRECTIONS = [
+  /^(?:no|nope|stop|wrong)\b/i,
+  /\bno,? (?:it|that|this|you)\b/i,
+  /\b(?:it'?s|that'?s|this is) (?:not (?:right|what)|wrong)\b/i,
+  /\bi (?:already )?(?:asked|meant|said|told)\b/i,
+  /\b(?:redo|revert|undo)\b/i,
+  /\bwhy (?:are|did|didn'?t) you\b/i,
+  /\byou (?:didn'?t|forgot|missed|should have|were supposed)\b/i,
+];
+
+/** The skills whose wording a prompt matches. */
+export const expectedSkills = (prompt: string): string[] =>
+  EXPECTED_SKILLS.filter((skill) => REQUESTS[skill]?.test(prompt));
+
+export const readsAsCorrection = (prompt: string): boolean => CORRECTIONS.some((wording) => wording.test(prompt));

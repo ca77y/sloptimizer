@@ -6,8 +6,8 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { test } from "node:test";
 
-import type { Facts } from "../scripts/telemetry/facts.ts";
 import { EXPECTED_SKILLS } from "../scripts/telemetry/triggers.ts";
+import type { Facts } from "../scripts/telemetry/types.ts";
 import { frontmatter, plugins, read, ROOT, skills } from "./repo.ts";
 
 const run = (...args: string[]) =>
@@ -17,7 +17,7 @@ const FIXTURES = path.join(ROOT, "test/fixtures/telemetry");
 const WINDOW = ["--from", "2026-03-02T00:00:00Z", "--to", "2026-03-09T00:00:00Z"];
 
 const first = run(FIXTURES, ...WINDOW);
-assert.equal(first.status, 0, first.stderr);
+if (first.status !== 0) throw new Error(first.stderr);
 const facts = JSON.parse(first.stdout) as Facts;
 
 const BUILD = "bbbb-build";
@@ -218,8 +218,10 @@ test("a folder that isn't there, or a window that isn't one, is refused", () => 
 test("every skill the model can start has a missed-trigger rule", () => {
   const startable = plugins().flatMap((p) =>
     skills(p)
-      .filter((s) => frontmatter(read(`plugins/${p}/skills/${s}/SKILL.md`)).front["disable-model-invocation"] !== "true")
+      .filter(
+        (s) => frontmatter(read(`plugins/${p}/skills/${s}/SKILL.md`)).front["disable-model-invocation"] !== "true",
+      )
       .map((s) => `${p}:${s}`),
   );
-  assert.deepEqual([...EXPECTED_SKILLS].toSorted(), startable.toSorted());
+  assert.deepEqual(new Set(EXPECTED_SKILLS), new Set(startable));
 });
