@@ -13,8 +13,6 @@ A skill does the work and hands the result back for review. It doesn't stop to a
 - **Ask only when the skill can't act.** A missing input it can't find or infer, or a step it has no permission for, is reported. The skill does everything else first.
 - **Reviews are fresh eyes, not gates.** A skill may have its own work reviewed by a subagent, then fixes what holds up and carries on, without waiting for the user.
 
-Hard limits stay: what `docs/BOARD.md` reserves for the user, such as status transitions, stays with the user.
-
 Three skills are the exception, because the user's answers are their purpose:
 
 - `bootstrap` writes the rules every other skill then acts on without asking, so it works through each file with the user: the repo shows the facts, and the user makes the choices.

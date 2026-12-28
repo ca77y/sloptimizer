@@ -28,7 +28,6 @@ How this project's board is reached and what may be written to it. An operation 
 
 - Statuses: Backlog, Todo, In Progress, In Review, Done.
 - Moves agents make: to In Progress when work starts, and to In Review when the PR opens.
-- Moves that belong to the user: to Todo, Done or Canceled.
 
 ## Other conditions
 

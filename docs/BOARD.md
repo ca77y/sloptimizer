@@ -37,7 +37,7 @@ Linear rewrites `-` bullets to `*` and wraps bare URLs in `<…>` on save; that 
 ## Statuses
 
 - Statuses: `Backlog` · `Todo` · `In Progress` · `In Review` · `Done` · `Canceled` · `Duplicate`. A status lives only in Linear, never in the repo or a commit.
-- User-owned decisions: `Backlog` → `Todo` (the card is refined and ready), `In Review` → `Done` (the PR is merged), and any move to `Canceled` or `Duplicate`. Agents never make these transitions. One exception: the scheduled RSI analysis run may move a card labelled `RSI-Cancel` to `Canceled` once its decision is recorded in the Linear document "Self-improvement decisions".
+- What they say: `Todo`, the card is refined and ready; `In Progress`, work has started; `In Review`, its PR is open; `Done`, its PR has merged; `Canceled` or `Duplicate`, it is dropped.
 - Proven in production: `Done` says the work is merged, and a label says whether it is proven in real use. A merged card with a production check carries `Unverified` until the `verify` skill finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
 
 ## Other conditions

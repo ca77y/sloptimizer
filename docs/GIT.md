@@ -52,7 +52,6 @@ Every run that changes the repo works in a worktree of its own, branched from th
 Agents never do these unless the user asks:
 
 - Commit to or push `master`.
-- Merge a PR, enable auto-merge, or close one. A request to deliver a PR asks for its merge.
 - Force-push, amend or rebase pushed history, or delete a branch, tag or remote ref, apart from the cleanup after a merge.
 - Remove a worktree, apart from the cleanup after a merge.
 - Cut a release, add a remote, or touch another repository. A request for a release asks for what `docs/RELEASE.md` has it do: its commit on `master`, the push, the tags and the GitHub releases.

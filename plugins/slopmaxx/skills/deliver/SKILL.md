@@ -67,7 +67,7 @@ Deploy the merged code by the Deploy section of `docs/GIT.md`, and leave to the 
 
 Wait until the check that section names shows this code live and healthy; call it deployed only then. When the deploy fails or leaves production unhealthy, roll back as the section says, confirm production is healthy again, and report what failed with its output.
 
-Then remove the pull request's workspace as `docs/GIT.md` says, when it holds nothing the merge didn't take. The card moves `docs/BOARD.md` reserves for the user stay with them.
+Then remove the pull request's workspace as `docs/GIT.md` says, when it holds nothing the merge didn't take.
 
 ## Report
 

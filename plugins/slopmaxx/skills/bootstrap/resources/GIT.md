@@ -43,4 +43,4 @@ How merged code reaches production. A request to deliver a PR authorises this to
 
 ## Restrictions
 
-- <What agents never do without the user asking: for example, commit to or push the default branch, merge or deploy outside a request to deliver, force-push, rewrite pushed history, tag, release, delete remote branches.>
+- <What agents never do without the user asking: for example, commit to or push the default branch, deploy outside a request to deliver, force-push, rewrite pushed history, tag, release, delete remote branches.>
