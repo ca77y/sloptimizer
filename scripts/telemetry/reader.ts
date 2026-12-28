@@ -39,6 +39,8 @@ interface Row {
   origin?: { kind?: string };
   attributionSkill?: string;
   attributionAgent?: string;
+  /** On the result of a call that was refused or cut short. Older Claude Code versions leave it out. */
+  toolDenialKind?: string;
   message?: { id?: string; content: string | Block[] };
   /** On a `derived-from` record. */
   sessions?: { id: string | null; via: string }[];
@@ -94,8 +96,30 @@ const textOf = (content: string | Block[]): string =>
 
 const blocksOf = (row: Row): Block[] => (Array.isArray(row.message?.content) ? row.message.content : []);
 
-const DENIED = /^Permission for this (?:action|command) was denied/;
-const REJECTED = "The user doesn't want to proceed with this tool use";
+/** Why a call has no result of its own: a rule or check denied it, the user rejected it, or a stop cut it short. */
+type Refusal = "denied" | "rejected" | "cut short";
+
+const REFUSALS = new Map<string | undefined, Refusal>([
+  ["automode-blocked", "denied"],
+  ["automode-parsing-error", "denied"],
+  ["automode-unavailable", "denied"],
+  ["permission-rule", "denied"],
+  ["user-rejected", "rejected"],
+  ["cancelled", "cut short"],
+  ["interrupted", "cut short"],
+]);
+
+/** The same by the result's text, for a transcript that doesn't record the kind. */
+const REFUSAL_TEXTS: [RegExp, Refusal][] = [
+  [/^Permission for this (?:action|command) was denied/, "denied"],
+  [/^Permission to .+ has been denied/s, "denied"],
+  [/^The user doesn't want to proceed with this tool use/, "rejected"],
+  [/^The user doesn't want to take this action right now/, "cut short"],
+];
+
+const refusalOf = (kind: string | undefined, text: string): Refusal | undefined =>
+  REFUSALS.get(kind) ?? REFUSAL_TEXTS.find(([wording]) => wording.test(text))?.[1];
+
 const STOPPED = "[Request interrupted by user";
 const COMMAND = /^<command-message>.*?<command-name>\/([^<]+)<\/command-name>/s;
 
@@ -239,7 +263,7 @@ export class Reader {
   }
 
   #user(row: Row, event: Event, conversation: Conversation): void {
-    for (const block of blocksOf(row)) if (block.is_error) this.#error(block, event, conversation);
+    for (const block of blocksOf(row)) if (block.is_error) this.#error(block, row.toolDenialKind, event, conversation);
     if (conversation.sub) return;
     if (row.type === "user" && !row.origin && textOf(row.message?.content ?? "").startsWith(STOPPED)) {
       // Rejecting a tool also stops the turn; that is one interruption.
@@ -252,18 +276,21 @@ export class Reader {
     if (prompt !== null) this.#prompt(prompt, event, conversation);
   }
 
-  #error(block: Block, event: Event, conversation: Conversation): void {
+  #error(block: Block, kind: string | undefined, event: Event, conversation: Conversation): void {
     const call = this.calls.get(block.tool_use_id ?? "");
     const tool = call?.tool ?? "unknown";
     const text = typeof block.content === "string" ? block.content : textOf((block.content ?? []) as Block[]);
     const { agent, skill } = conversation;
-    if (text.startsWith(REJECTED)) {
+    const refusal = refusalOf(kind, text);
+    // The user's stop has a record of its own, which counts it once however many calls it cut short.
+    if (refusal === "cut short") return;
+    if (refusal === "rejected") {
       this.interruptions.push({ ...event, skill, kind: "rejected tool", tool });
       conversation.interrupted = true;
       conversation.rejected = true;
       return;
     }
-    const denied = DENIED.test(text);
+    const denied = refusal === "denied";
     const error: ToolError = { ...event, agent, skill, tool, denied, retry: null, text: excerpt(text) };
     this.toolErrors.push(error);
     conversation.failed.push({ error, call });

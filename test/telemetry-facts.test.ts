@@ -269,12 +269,14 @@ test("a call of the same response is no retry, even when it is written after the
   assert.deepEqual(retriesIn([...siblings, call("03T10:00:03", "third", "a")]), ["same input"]);
 });
 
+/** What a call whose result is this refusal is counted as. */
+const refused = (content: string, toolDenialKind?: string) => {
+  const refusal = { ...failure("03T10:00:01", "first", content), toolDenialKind };
+  const { tools, interruptions } = factsOf([call("03T10:00:00", "first", "a"), refusal]);
+  return [...tools.errors.map((e) => (e.denied ? "denied" : "failed")), ...interruptions.map((i) => i.kind)];
+};
+
 test("a refusal is told from a failure by the kind Claude Code records, or by its text where it records none", () => {
-  const refused = (content: string, toolDenialKind?: string) => {
-    const refusal = { ...failure("03T10:00:01", "first", content), toolDenialKind };
-    const { tools, interruptions } = factsOf([call("03T10:00:00", "first", "a"), refusal]);
-    return [...tools.errors.map((e) => (e.denied ? "denied" : "failed")), ...interruptions.map((i) => i.kind)];
-  };
   for (const kind of ["automode-blocked", "automode-parsing-error", "automode-unavailable", "permission-rule"])
     assert.deepEqual(refused("No.", kind), ["denied"], kind);
   assert.deepEqual(refused("No.", "user-rejected"), ["rejected tool"]);
