@@ -15,6 +15,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { open } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -64,7 +65,8 @@ case "$1 $2" in
   cat "$STAND_IN/listing.json" ;;
 "storage cp")
   for last; do :; done
-  while read -r url; do cp "$STAND_IN/bucket/\${url#gs://sloptimizer-telemetry/}" "$last" || exit 1; done ;;
+  while read -r url; do cp "$STAND_IN/bucket/\${url#gs://sloptimizer-telemetry/}" "$last" || exit 1; done
+  case "$last" in *-work-site/) [ ! -e "$STAND_IN/pipe" ] || mkfifo "$last/pipe.jsonl" ;; esac ;;
 *) echo "unexpected: $*" >&2; exit 1 ;;
 esac
 `;
@@ -156,6 +158,27 @@ test("a fetch the user interrupts leaves no key behind", async () => {
   const [code] = (await ended) as [number | null];
   assert.notEqual(code, 0);
   assert.equal(existsSync(readFileSync(signedIn, "utf8").trim()), false);
+});
+
+test("the key is gone before the facts are worked out, and an interrupt then stops the run at once", async () => {
+  const at = project();
+  writeFileSync(path.join(at.standIn, "pipe"), "");
+  const args = ["scripts/telemetry-fetch.ts", "--from", FROM, "--to", TO];
+  const fetching = spawn(process.execPath, args, { cwd: at.dir, env: envFor(at, KEY) });
+  const ended = once(fetching, "exit");
+  const pipe = path.join(at.dir, ".tmp/telemetry/files/laptop/projects/-work-site/pipe.jsonl");
+  while (!existsSync(pipe)) await setTimeout(20);
+  // Opens once the run reads the pipe as a transcript, and holds it there.
+  const writer = await open(pipe, "w");
+  const keyKept = existsSync(readFileSync(path.join(at.standIn, "config"), "utf8").trim());
+  fetching.kill("SIGINT");
+  // For a run that ignores the interrupt: it would wait on the pipe for good.
+  const stuck = globalThis.setTimeout(() => fetching.kill("SIGKILL"), 2000);
+  const [, signal] = (await ended) as [number | null, NodeJS.Signals | null];
+  clearTimeout(stuck);
+  await writer.close();
+  assert.equal(keyKept, false);
+  assert.equal(signal, "SIGINT");
 });
 
 test("a second fetch replaces the first, so no file of another window is left to count", () => {
