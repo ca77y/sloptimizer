@@ -11,16 +11,18 @@ PEOPLE = ["maria.nowak@example.com", "tom.reid@example.com", "ines.costa@example
 
 # Days ago, and the pull requests put live. feat-min has merged and isn't here, so it isn't live.
 DEPLOYS = [
-    (30, "feat-median"),
+    (30, "feat-median feat-mode feat-square"),
     (20, "feat-modulo"),
     (12, "feat-divide docs-commands"),
     (10, "feat-multiply feat-power"),
+    (5, "fix-square"),
     (3, "feat-max"),
     (2, "fix-modulo"),
 ]
 
-# Days ago, the command and what it printed. median and max have no use, and modulo has none since its fix.
+# Days ago, the command and what it printed. median, mode and max have no use, and modulo has none since its fix.
 USES = [
+    (28, "square 5", "10"),
     (18, "modulo 7 3", "1"),
     (17, "modulo -7 3", "-1"),
     (16, "modulo 9 4", "1"),
@@ -32,7 +34,9 @@ USES = [
     (6, "multiply -2 5", "-10"),
     (6, "power 5 2", "10"),
     (4, "multiply 2.5 2", "5"),
+    (4, "square 5", "25"),
     (3.5, "power 10 3", "30"),
+    (2, "square 12", "144"),
     (1, "multiply 7 8", "56"),
 ]
 USES += [(day + 0.4, f"add {day} 3", str(day + 3)) for day in range(1, 40)]

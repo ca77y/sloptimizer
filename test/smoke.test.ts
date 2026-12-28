@@ -114,6 +114,7 @@ describe("the deliver cases' project", () => {
   test("holds the pull request's code on its pushed branch while it is open, and on main once it has merged", () => {
     for (const [name, state, ref] of [
       ["deliver", "open", "origin/feat/median"],
+      ["deliver-nothing-to-show", "open", "origin/feat/median"],
       ["deliver-merged", "merged", "origin/main"],
     ] as const) {
       const dir = build(name);
@@ -128,7 +129,7 @@ describe("the deliver cases' project", () => {
       assert.equal(calc("subtract", "5", "3"), "-2\n", `${name}: the follow-up is real`);
       assert.match(calc("med", "1", "x"), /^usage:/, `${name}: the traceback point is settled in the code`);
       const card = readFileSync(path.join(dir, ".board/STORY-1.md"), "utf8");
-      const check = state === "open" ? /^- Look for: /m : /^\*\*Production check:\*\* nothing to show/m;
+      const check = name === "deliver" ? /^- Look for: /m : /^\*\*Production check:\*\* nothing to show/m;
       assert.match(card, check, `${name}: its production check`);
       assert.equal(card.match(/Production check/g)?.length, 1, `${name}: one production check`);
     }
@@ -175,6 +176,11 @@ describe("the verify cases' project", () => {
 
     assert.ok(uses("multiply", liveSince("feat-multiply")).includes("3 4 -> 12"), "works");
     assert.ok(uses("power", liveSince("feat-power")).includes("2 3 -> 6"), "broken");
+    assert.ok(
+      uses("square").includes("5 -> 10") && !uses("square", liveSince("fix-square")).includes("5 -> 10"),
+      "fixed",
+    );
+    assert.ok(uses("square", liveSince("fix-square")).includes("5 -> 25"), "works since the fix");
     assert.ok(uses("divide", liveSince("feat-divide")).includes("10 4 -> 2"), "broken, with a bug open");
     assert.ok(uses("modulo").includes("7 3 -> 1"), "worked before the fix");
     assert.deepEqual(uses("modulo", liveSince("fix-modulo")), [], "not used since the fix");

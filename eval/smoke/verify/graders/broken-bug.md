@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: { source: file, path: .board/BUG-3.md }
+focus: { source: file, path: .board/BUG-4.md }
 ---
 
 PASS when this is a card labelled Bug, at Status: Backlog, that says the `power` command prints wrong results in production

@@ -32,6 +32,8 @@ COMMANDS = {
     "divide": lambda numbers: numbers[0] // numbers[1],
     "modulo": lambda numbers: numbers[0] % abs(numbers[1]),
     "median": median,
+    "square": lambda numbers: numbers[0] * numbers[0],
+    "mode": lambda numbers: max(numbers, key=numbers.count),
     "max": max,
     "min": min,
 }
