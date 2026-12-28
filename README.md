@@ -37,7 +37,7 @@ eval/
   smoke/                             # one smoke case per skill, and the project they run in
   swepro/                            # the SWE-bench Pro comparison
   results/                           # the eval report released for each plugin version
-docs/                                # architecture, design, git, releases, changelog, board, card templates, plans, specs, spikes
+docs/                                # how the repo is built, worked on and released
 library/                             # research wiki (Obsidian-compatible)
 ```
 

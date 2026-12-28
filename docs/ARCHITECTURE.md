@@ -1,6 +1,6 @@
 # Architecture
 
-How the repo and its plugins are built. The principles they are designed against are in [`DESIGN.md`](DESIGN.md), and the rules that always apply are in the root `AGENTS.md`. When a change alters a decision below, update it here in the same change.
+How the repo and its plugins are built. The principles they are designed against are in [`DESIGN.md`](DESIGN.md), and the rules that always apply are in the root `AGENTS.md`.
 
 ## Distribution
 
@@ -54,12 +54,11 @@ A skill knows nothing about a project until it reads the project's own files, an
 - The code is the only source of truth for how a project behaves now. Cards, findings and library pages record intent or what was known when written, so every skill reads the code it touches when it starts.
 - A card holds why and what, never how: no code locations, and no description of how the code works now.
 - The how of one build is committed on its branch and merges with its pull request, as two documents. A plan, under `docs/plans/`, is what the user reviewed: behaviour and decisions, with no source file or line. A spec, under `docs/specs/`, is how `build` carried it out; `build` writes one for every change of more than one slice, planned or not. During the build the plan records only which slices are done and which decisions were replaced, and the spec holds the rest of the progress, so a stopped build resumes from its branch.
-- After the merge, a plan or spec is a record of that build, not a durable doc. The project's `docs/AGENTS.md` states that once, for whoever reads the docs, and `bootstrap` puts it there; the plans and specs don't repeat it. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
+- That a merged plan or spec is a record, not a durable doc, is said once, in the project's `docs/AGENTS.md`, not in each file. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
 - `fold` ends that record: in one pull request it moves what still holds into the durable docs, correcting them where they are wrong, and removes every plan and spec on the default branch. The code is the source of truth, so a decision it no longer follows is dropped, not restored.
 - `qa` gets the plan as the user reviewed it, whole, and nothing the build added, so it judges the change by what was agreed. The evidence for having a plan at all is in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md); that spike proposed deleting the plan and using it as the spec, which the rules here replace.
 
 ## Tooling
 
 - Repo tooling is TypeScript run directly by Node 26, under `scripts/` and `eval/`, with static tests in `test/`. The `Makefile` is the entry point; `make help` lists the targets.
-- `make lint` runs every static check, and the pre-commit hook runs it; `make test` runs the unit tests; `make check` runs both, as CI does.
-- Two evals call models and run only when the user asks; asking for a release asks for the full one. `make smoke` runs the cases under `eval/smoke/` through `claude plugin eval`, one per skill, each to the end in a small project of its own; because that command reads cases from inside a plugin, the target copies the plugin and the cases into a temporary folder first. `make eval` runs the SWE-bench Pro comparison in `eval/swepro/`, and each report compares itself with the one released for the version before, kept under `eval/results/`. `docs/VALIDATION.md` says how each is used.
+- `claude plugin eval` reads cases from inside a plugin, so `make smoke` copies the plugin and the cases into a temporary folder first. What each check and eval does is in [`VALIDATION.md`](VALIDATION.md).

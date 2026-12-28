@@ -19,7 +19,7 @@ Configuration does not authorize execution; the user's request does. An operatio
 ## Cards
 
 - Identity and naming: the identifier names everything that belongs to the card: the spike findings `docs/spikes/<lowercase identifier>-<slug>.md`, the plan `docs/plans/<lowercase identifier>-<slug>.md`, the spec `docs/specs/<lowercase identifier>-<slug>.md`, and the branch (`docs/GIT.md`).
-- Types: exactly one per card, each with its template in `docs/templates/`, whose frontmatter gives the type's label, summary and default priority:
+- Types: exactly one per card, each with its template in `docs/templates/`:
   - Feature, `docs/templates/feature.md`.
   - Improvement, `docs/templates/improvement.md`.
   - Bug, `docs/templates/bug.md`.
@@ -37,9 +37,9 @@ Linear rewrites `-` bullets to `*` and wraps bare URLs in `<…>` on save; that 
 ## Statuses
 
 - Statuses: `Backlog` · `Todo` · `In Progress` · `In Review` · `Done` · `Canceled` · `Duplicate`. A status lives only in Linear, never in the repo or a commit.
-- Unfinished and merged: `In Progress` and `In Review` mean the work is unfinished; `Done` means its PR has merged.
-- What they say: `Todo`, the card is refined and ready; `In Progress`, work has started; `In Review`, its PR is open; `Done`, its PR has merged; `Canceled` or `Duplicate`, it is dropped.
-- Proven in production: `Done` says the work is merged, and a label says whether it is proven in real use. A merged card with a production check carries `Unverified` until the `verify` skill finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
+- Unfinished and merged: `In Progress`, work has started, and `In Review`, its PR is open, mean unfinished work; `Done` means its PR has merged.
+- The others: `Todo`, the card is refined and ready; `Canceled` or `Duplicate`, it is dropped.
+- Proven in production: a label says whether merged work is proven in real use. A merged card with a production check carries `Unverified` until the `verify` skill finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
 
 ## Other conditions
 

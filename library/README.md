@@ -1,3 +1,3 @@
 # Library
 
-The persistent store of research and knowledge for sloptimizer: raw notes in `raw/`, one per source; synthesis in `wiki/`; conventions in `_meta/librarian.md`; everything listed in `_meta/index.md`.
+Research and knowledge for sloptimizer. Read `_meta/librarian.md` before adding to it or answering from it; `_meta/index.md` lists every page.

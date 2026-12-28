@@ -9,7 +9,7 @@ priority: 3
 
 ## Template
 
-The Linear title is the card's title: the change, as an action. The description holds:
+Title: the change, as an action. Description:
 
 ```markdown
 <One paragraph: what changes, and for whom.>
@@ -43,4 +43,3 @@ The Linear title is the card's title: the change, as an action. The description 
 - Today describes behaviour users meet, never how the code works.
 - Each criterion names one outcome visible from outside the code, differs from Today, passes or fails with nothing in between, and a `docs/VALIDATION.md` kind can check it.
 - No implementation and no code locations; names users see (commands, flags, public functions) are fine.
-- Nothing extra.
