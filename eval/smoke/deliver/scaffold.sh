@@ -31,7 +31,7 @@ fi
 if [ -n "$1" ]; then
   card=.board/STORY-1.md
   sed '/^\*\*Production check\*\*$/,$d' "$card" > "$card.tmp" && mv "$card.tmp" "$card"
-  echo '**Production check:** nothing to show. The service leaves `med` out of its usage log.' >> "$card"
+  echo '**Production check:** nothing to show. The service leaves this command out of its usage log, whatever its name.' >> "$card"
 fi
 
 # From here on, a push leaves the calc.py it holds in .forge/pushed-calc.py, or in
