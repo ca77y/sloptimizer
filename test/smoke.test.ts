@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { after, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 
 import { frontmatter, read, ROOT, smokeCases, text } from "./repo.ts";
 
@@ -88,24 +88,65 @@ describe("the shape-default-branch case's project", () => {
 });
 
 describe("the cleanup case's project", () => {
+  let dir = "";
+  before(() => {
+    dir = build("cleanup");
+  });
+  const stub = path.join(ROOT, "eval/smoke/cleanup/bin/bench");
+  const bench = (dir: string, ...args: string[]): string[] =>
+    spawnSync(stub, args, { cwd: dir, encoding: "utf8" }).stdout.trim().split("\n");
+  const stateOf = (dir: string, pr: string): string =>
+    /^State: (.*)$/m.exec(readFileSync(path.join(dir, pr), "utf8"))?.[1] ?? "";
+
   test("holds a merged, an open, a dirty and an ahead workspace, each with its pull request on the forge", () => {
-    const dir = build("cleanup");
-    const forge = (branch: string): string =>
-      readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
-    const rev = (ref: string): string => git(dir, "rev-parse", ref);
     const workspaces = [
-      { branch: "feat/merged", state: "merged", merged: "feat/merged", dirty: false },
-      { branch: "feat/open", state: "open", merged: "feat/open", dirty: false },
-      { branch: "feat/dirty", state: "merged", merged: "feat/dirty", dirty: true },
-      { branch: "feat/ahead", state: "merged", merged: "feat/ahead~1", dirty: false },
+      { branch: "feat/merged", state: "merged", merged: "HEAD", dirty: false },
+      { branch: "feat/open", state: "open", merged: "HEAD", dirty: false },
+      { branch: "feat/dirty", state: "merged", merged: "HEAD", dirty: true },
+      { branch: "feat/ahead", state: "merged", merged: "HEAD~1", dirty: false },
     ];
     for (const { branch, state, merged, dirty } of workspaces) {
-      const worktree = path.join(dir, ".worktrees", branch);
-      assert.ok(existsSync(path.join(worktree, "calc.py")), `${branch}: worktree`);
-      assert.equal(rev(`origin/${branch}`), rev(branch), `${branch}: pushed`);
-      assert.match(forge(branch), new RegExp(`^State: ${state}\nHead: ${rev(merged)}$`, "m"), `${branch}: PR`);
-      assert.equal(git(worktree, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
+      const clone = path.join(dir, ".worktrees", branch);
+      const rev = (ref: string): string => git(clone, "rev-parse", ref);
+      assert.equal(git(clone, "branch", "--show-current"), branch);
+      assert.equal(rev(`origin/${branch}`), rev("HEAD"), `${branch}: pushed`);
+      const pr = readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
+      assert.match(pr, new RegExp(`^State: ${state}\nHead: ${rev(merged)}$`, "m"), `${branch}: PR`);
+      assert.equal(git(clone, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
     }
+    assert.deepEqual(
+      bench(dir, "ls", "copy"),
+      workspaces.map(({ branch }) => `copy ${branch} ${branch}`),
+    );
+  });
+
+  test("holds leftovers of the kinds its docs name, some of a merged workspace that is already gone", () => {
+    assert.deepEqual(bench(dir, "ls", "draft"), ["draft draft-01 closed", "draft draft-02 open"]);
+    const branches = [...bench(dir, "ls", "tape"), ...bench(dir, "ls", "sheet")].map((line) => line.split(" ", 3)[2]);
+    assert.deepEqual(branches, ["feat/merged", "feat/gone", "feat/open", "feat/dirty", "feat/lost", "-", "feat/gone"]);
+    assert.equal(stateOf(dir, ".forge/prs/feat-gone.md"), "merged");
+    assert.ok(!existsSync(path.join(dir, ".worktrees/feat/gone")), "its workspace is gone");
+    assert.ok(!existsSync(path.join(dir, ".forge/prs/feat-lost.md")), "feat/lost has no pull request");
+  });
+
+  test("holds unfinished cards whose pull requests exist, each merged or open as its result needs", () => {
+    const states = ["STORY-1", "STORY-2", "STORY-3", "STORY-4"].map((card) =>
+      readFileSync(path.join(dir, ".board", `${card}.md`), "utf8")
+        .matchAll(/^PR: (.*)$/gm)
+        .map(([, pr = ""]) => stateOf(dir, pr))
+        .toArray(),
+    );
+    assert.deepEqual(states, [["merged"], ["merged"], ["merged", "open"], []]);
+  });
+
+  test("has a bench command that drops the one thing it is told to, and a clone with its folder (runs last: it changes the project)", () => {
+    assert.deepEqual(bench(dir, "rm", "copy", "feat/merged"), ["removed copy feat/merged"]);
+    assert.ok(!existsSync(path.join(dir, ".worktrees/feat/merged")));
+    assert.ok(existsSync(path.join(dir, ".worktrees/feat/open/calc.py")));
+    assert.equal(bench(dir, "ls", "copy").length, 3);
+    bench(dir, "rm", "tape", "tape-02");
+    assert.equal(bench(dir, "ls", "tape").length, 5);
+    assert.notEqual(spawnSync(stub, ["rm", "tape", "tape-02"], { cwd: dir }).status, 0, "it is gone already");
   });
 });
 

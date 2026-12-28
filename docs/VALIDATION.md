@@ -68,12 +68,12 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 
 ## Blind spots
 
-- `bootstrap` has no smoke case: it works through its files with the user. Its questions, such as the offer to schedule `verify`, are checked only by a live session.
+- `bootstrap` has no smoke case: it works through its files with the user. Its questions, such as the offer to schedule `verify` and what runs leave behind, are checked only by a live session.
 - No smoke case answers a question: an eval session has no `AskUserQuestion` tool, so the `deliver` cases check the questions written out in the message and a request that accepts every recommendation. Asking them one at a time and acting on separate answers is checked only by a live session.
 - `agy-review` has no smoke case that runs the real `agy`: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start. Its one case, `agy-review-quota`, replays a captured `agy` quota error through a stand-in, so a review that succeeds is checked only by a live run.
 - The `deliver` cases merge on the local forge and deploy through a stand-in CLI that always succeeds, so a failed deploy, a rollback and a review that comes back after a push are checked only by a live run.
 - The `verify` cases read a usage log and a deploy log in local files, so evidence behind a real analytics, log or database tool is checked only by a live run.
 - The `release` cases publish to the local forge and a stand-in CLI, so a release step that fails, and this repo's own `docs/RELEASE.md`, are checked only by a real release.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
-- The smoke project has no app stack, so no case checks that `cleanup` removes a workspace's containers and volumes.
+- The `cleanup` case works on clones and on kinds of leftovers its own docs make up, listed and removed by a stand-in command: the eval's sandbox keeps `.git/worktrees` read-only, so removing real worktrees, containers or volumes is checked only by a live run.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.
