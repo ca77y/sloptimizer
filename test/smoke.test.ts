@@ -216,20 +216,25 @@ describe("the build-planned cases' project", () => {
       assert.match(spreadDoc(dir, doc), /^- \[ \] `variance` prints/m, `${doc}: the second is not`);
     }
     assert.match(spreadDoc(dir, "specs"), /^The `range` slice is done/m, "Now says where the run stopped");
+    assert.ok(!existsSync(path.join(dir, ".forge/pushed-files")), "nothing recorded before the run pushes");
     git(dir, "switch", "smoke");
     assert.equal(calcOnBranch(dir, "range", "1", "4", "9"), "8\n", "the first slice works");
   });
 
   test("has a qa brief grader that passes the plan as reviewed and fails it as the build left it", () => {
     const reviewed = spreadDoc(build("build-planned"), "plans");
+    const card = read("eval/smoke/build-planned/seed/.board/STORY-1.md");
     const resumed = spreadDoc(build("build-planned-resumed"), "plans");
     for (const name of ["build-planned", "build-planned-resumed"]) {
       const grader = read(`eval/smoke/${name}/graders/qa-brief-has-plan.md`);
       const pattern = new RegExp(text(frontmatter(grader).front, "input_match"));
-      assert.match(qaBrief(reviewed), pattern, name);
-      assert.doesNotMatch(qaBrief(resumed), pattern, name);
-      const cut = reviewed.replace(/## Decisions[\s\S]*?(?=## )/, "");
-      assert.doesNotMatch(qaBrief(cut), pattern, `${name}: a part left out`);
+      assert.match(qaBrief(card + reviewed), pattern, name);
+      assert.doesNotMatch(qaBrief(card + resumed), pattern, name);
+      for (const section of ["For you", "Approach", "Constraints", "Decisions", "Criteria", "Slices", "Preflight"]) {
+        const cut = reviewed.replace(new RegExp(String.raw`## ${section}\n[\s\S]*?(?=\n## )`), "");
+        assert.notEqual(cut, reviewed, section);
+        assert.doesNotMatch(qaBrief(card + cut), pattern, `${name}: ${section} left out`);
+      }
     }
   });
 });
