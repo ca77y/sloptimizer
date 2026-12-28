@@ -59,7 +59,7 @@ First make sure `docs/GIT.md` says how to merge and how merged code is deployed,
 
 A pull request that has already merged needs only its card's label, below, and then the deploy. Otherwise bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
 
-Once it has merged, add the `Unverified` label to its card when a **Production check** comment there says what to look for: the work has shipped, and `verify` replaces the label once real use shows it working. A card whose check says there is nothing to show, or that has no check, gets no label, and one that is already `Verified` keeps that.
+Once it has merged, add the `Unverified` label to its card when a **Production check** comment there says what to look for, so that `verify` looks for its proof. A card whose check says there is nothing to show, or that has no check, gets no label, and one already `Verified` stays so.
 
 ## Deploy
 

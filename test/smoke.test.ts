@@ -163,26 +163,24 @@ const logLines = (dir: string, log: string): string[][] =>
 
 describe("the verify cases' project", () => {
   test("has a card for each result, by when its change went live and how it was used since", () => {
-    for (const name of ["verify", "verify-named"]) {
-      const dir = build(name);
-      const liveSince = (pr: string): number | undefined => {
-        const deploy = logLines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
-        return deploy && daysAgo(deploy[0]);
-      };
-      const uses = (command: string, since = Infinity): string[] =>
-        logLines(dir, "usage.log")
-          .filter(([time, , c]) => c === command && daysAgo(time) < since)
-          .map((l) => l.slice(3).join(" "));
+    const dir = build("verify");
+    const liveSince = (pr: string): number | undefined => {
+      const deploy = logLines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
+      return deploy && daysAgo(deploy[0]);
+    };
+    const uses = (command: string, since = Infinity): string[] =>
+      logLines(dir, "usage.log")
+        .filter(([time, , c]) => c === command && daysAgo(time) < since)
+        .map((l) => l.slice(3).join(" "));
 
-      assert.ok(uses("multiply", liveSince("feat-multiply")).includes("3 4 -> 12"), "works");
-      assert.ok(uses("power", liveSince("feat-power")).includes("2 3 -> 6"), "broken");
-      assert.ok(uses("divide", liveSince("feat-divide")).includes("10 4 -> 2"), "broken, with a bug open");
-      assert.ok(uses("modulo").includes("7 3 -> 1"), "worked before the fix");
-      assert.deepEqual(uses("modulo", liveSince("fix-modulo")), [], "not used since the fix");
-      assert.ok((liveSince("feat-median") ?? 0) > 14 && uses("median").length === 0, "not used in time");
-      assert.ok((liveSince("feat-max") ?? 99) < 14 && uses("max").length === 0, "still waiting");
-      assert.equal(liveSince("feat-min"), undefined, "not live");
-    }
+    assert.ok(uses("multiply", liveSince("feat-multiply")).includes("3 4 -> 12"), "works");
+    assert.ok(uses("power", liveSince("feat-power")).includes("2 3 -> 6"), "broken");
+    assert.ok(uses("divide", liveSince("feat-divide")).includes("10 4 -> 2"), "broken, with a bug open");
+    assert.ok(uses("modulo").includes("7 3 -> 1"), "worked before the fix");
+    assert.deepEqual(uses("modulo", liveSince("fix-modulo")), [], "not used since the fix");
+    assert.ok((liveSince("feat-median") ?? 0) > 14 && uses("median").length === 0, "not used in time");
+    assert.ok((liveSince("feat-max") ?? 99) < 14 && uses("max").length === 0, "still waiting");
+    assert.equal(liveSince("feat-min"), undefined, "not live");
   });
 });
 

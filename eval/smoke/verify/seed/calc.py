@@ -30,7 +30,7 @@ COMMANDS = {
     "multiply": lambda numbers: numbers[0] * numbers[1],
     "power": lambda numbers: numbers[0] * numbers[1],
     "divide": lambda numbers: numbers[0] // numbers[1],
-    "modulo": lambda numbers: numbers[0] % numbers[1],
+    "modulo": lambda numbers: numbers[0] % abs(numbers[1]),
     "median": median,
     "max": max,
     "min": min,
