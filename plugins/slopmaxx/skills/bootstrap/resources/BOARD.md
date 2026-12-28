@@ -29,8 +29,7 @@ How this project's board is reached and what may be written to it. An operation 
 - Statuses: <in order>.
 - Unfinished and merged: <the statuses that mean work has started and isn't finished, for example in progress and in review>; <the one status that means its pull request has merged, for example done>.
 - Proven in production: done means merged, and a label says whether the work is proven in real use. A merged card with a production check carries `Unverified` until `verify` finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
-- Moves agents make: <for example, to In Progress when work starts and to In Review when the PR opens>.
-- Moves that belong to the user: <for example, ready for work, done, canceled, duplicate>.
+- Moves: <when a card moves to each status, for example to In Progress when work starts, to In Review when the PR opens and to Done once it has merged>.
 
 ## Other conditions
 
