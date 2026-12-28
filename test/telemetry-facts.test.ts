@@ -1,0 +1,225 @@
+// The telemetry facts, computed from the made-up files under test/fixtures/telemetry/, which are laid out as the bucket
+// is. The window is one week, and the fixtures hold events just before its start and at its end that no fact may count.
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { test } from "node:test";
+
+import type { Facts } from "../scripts/telemetry/facts.ts";
+import { EXPECTED_SKILLS } from "../scripts/telemetry/triggers.ts";
+import { frontmatter, plugins, read, ROOT, skills } from "./repo.ts";
+
+const run = (...args: string[]) =>
+  spawnSync(process.execPath, [path.join(ROOT, "scripts/telemetry-facts.ts"), ...args], { encoding: "utf8" });
+
+const FIXTURES = path.join(ROOT, "test/fixtures/telemetry");
+const WINDOW = ["--from", "2026-03-02T00:00:00Z", "--to", "2026-03-09T00:00:00Z"];
+
+const first = run(FIXTURES, ...WINDOW);
+assert.equal(first.status, 0, first.stderr);
+const facts = JSON.parse(first.stdout) as Facts;
+
+const BUILD = "bbbb-build";
+const FORK = "aaaa-fork";
+const SITE = "cccc-site";
+const DELIVER = "slopmaxx:deliver";
+const SHAPE = "slopmaxx:shape";
+
+test("the facts name their window and what was read", () => {
+  assert.deepEqual(facts.window, { from: "2026-03-02T00:00:00.000Z", to: "2026-03-09T00:00:00.000Z" });
+  assert.deepEqual(facts.input, { logs: 2, metrics: 1, transcripts: 4, malformedLines: 1, copiedRecords: 3 });
+});
+
+test("skills: each start in the window, by the user or the model, and the skill it started inside", () => {
+  assert.deepEqual(facts.skills.totals, [
+    { skill: "simplify", byModel: 1, byUser: 0, sessions: 1 },
+    { skill: DELIVER, byModel: 0, byUser: 1, sessions: 1 },
+    { skill: SHAPE, byModel: 1, byUser: 1, sessions: 1 },
+  ]);
+  assert.deepEqual(facts.skills.each, [
+    { at: "2026-03-02T00:00:00.000Z", session: BUILD, skill: DELIVER, by: "user", during: null },
+    { at: "2026-03-02T10:21:00.000Z", session: BUILD, skill: "simplify", by: "model", during: DELIVER },
+    { at: "2026-03-05T08:03:00.000Z", session: SITE, skill: SHAPE, by: "user", during: null },
+    { at: "2026-03-05T08:06:00.000Z", session: SITE, skill: SHAPE, by: "model", during: null },
+  ]);
+});
+
+test("agents: each run in the window and the skill that started it", () => {
+  assert.deepEqual(facts.agents.totals, [{ agent: "slopmaxx:qa", runs: 1, sessions: 1 }]);
+  assert.deepEqual(facts.agents.each, [
+    { at: "2026-03-02T10:07:01.000Z", session: BUILD, agent: "slopmaxx:qa", during: DELIVER },
+  ]);
+});
+
+test("tools: calls, errors, denials and retries, with a tool the user rejected left to interruptions", () => {
+  assert.deepEqual(facts.tools.totals, [
+    { tool: "Agent", calls: 1, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
+    { tool: "Bash", calls: 4, errors: 3, denied: 1, retries: 2, sameInputRetries: 1 },
+    { tool: "Edit", calls: 1, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
+    { tool: "Read", calls: 2, errors: 1, denied: 0, retries: 1, sameInputRetries: 0 },
+    { tool: "Skill", calls: 2, errors: 0, denied: 0, retries: 0, sameInputRetries: 0 },
+  ]);
+  const base = { session: BUILD, agent: null, skill: DELIVER, tool: "Bash", denied: false };
+  assert.deepEqual(facts.tools.errors, [
+    { ...base, at: "2026-03-02T10:02:00.000Z", retry: "same input", text: "Exit code 1 1 test failed" },
+    { ...base, at: "2026-03-02T10:04:00.000Z", retry: "changed input", text: "Exit code 1 1 test failed" },
+    {
+      at: "2026-03-02T10:09:01.000Z",
+      session: BUILD,
+      agent: "slopmaxx:qa",
+      skill: null,
+      tool: "Read",
+      denied: false,
+      retry: "changed input",
+      text: "File does not exist.",
+    },
+    {
+      ...base,
+      at: "2026-03-02T10:22:01.000Z",
+      skill: "simplify",
+      denied: true,
+      retry: null,
+      text: "Permission for this action was denied by the Claude Code auto mode classifier.",
+    },
+  ]);
+});
+
+test("interruptions: a stopped turn and a rejected tool, each counted once", () => {
+  assert.deepEqual(facts.interruptions, [
+    { at: "2026-03-02T10:23:00.000Z", session: BUILD, skill: "simplify", kind: "stopped", tool: null },
+    { at: "2026-03-02T10:26:00.000Z", session: BUILD, skill: DELIVER, kind: "rejected tool", tool: "Edit" },
+  ]);
+});
+
+test("corrections: a prompt that follows an interruption or is worded as one, typed mid-turn included", () => {
+  const base = { session: BUILD, skill: DELIVER };
+  assert.deepEqual(facts.corrections, [
+    {
+      ...base,
+      at: "2026-03-02T10:24:00.000Z",
+      skill: "simplify",
+      afterInterruption: true,
+      worded: false,
+      text: "use the other port",
+    },
+    {
+      ...base,
+      at: "2026-03-02T10:27:00.000Z",
+      afterInterruption: true,
+      worded: true,
+      text: "No, that's wrong: keep the old file",
+    },
+    {
+      ...base,
+      at: "2026-03-02T10:29:00.000Z",
+      afterInterruption: false,
+      worded: true,
+      text: "you forgot the changelog",
+    },
+  ]);
+});
+
+test("sessions: turns, tokens, cost and active time, with a fork's copied records left to the original", () => {
+  assert.deepEqual(facts.sessions, [
+    {
+      session: FORK,
+      project: "-work-shop",
+      first: "2026-03-03T09:00:00.000Z",
+      last: "2026-03-03T09:01:00.000Z",
+      plugins: [],
+      prompts: 1,
+      turns: 1,
+      subagentTurns: 0,
+      requests: 0,
+      tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      costUsd: 0,
+      activeSeconds: { claude: 0, user: 0 },
+    },
+    {
+      session: BUILD,
+      project: "-work-shop",
+      first: "2026-03-02T00:00:00.000Z",
+      last: "2026-03-02T10:29:30.000Z",
+      plugins: ["slopmaxx"],
+      prompts: 4,
+      turns: 8,
+      subagentTurns: 2,
+      requests: 2,
+      tokens: { input: 15, output: 120, cacheRead: 1300, cacheWrite: 50 },
+      costUsd: 0.3,
+      activeSeconds: { claude: 70, user: 12 },
+    },
+    {
+      session: SITE,
+      project: "-work-site",
+      first: "2026-03-05T08:00:00.000Z",
+      last: "2026-03-08T23:59:59.999Z",
+      plugins: ["slopmaxx"],
+      prompts: 5,
+      turns: 3,
+      subagentTurns: 0,
+      requests: 1,
+      tokens: { input: 7, output: 30, cacheRead: 0, cacheWrite: 400 },
+      costUsd: 0.05,
+      activeSeconds: { claude: 0, user: 0 },
+    },
+  ]);
+});
+
+test("skill cost: tokens and cost under each skill, and outside any", () => {
+  assert.deepEqual(facts.skillCost, [
+    {
+      skill: null,
+      source: "main",
+      tokens: { input: 0, output: 30, cacheRead: 0, cacheWrite: 0 },
+      costUsd: 0.05,
+    },
+    {
+      skill: DELIVER,
+      source: "main",
+      tokens: { input: 10, output: 120, cacheRead: 1000, cacheWrite: 50 },
+      costUsd: 0.3,
+    },
+  ]);
+});
+
+test("missed triggers: a plain request a skill covers that started none, and whether the user then started it", () => {
+  assert.deepEqual(facts.missedTriggers, [
+    {
+      at: "2026-03-05T08:01:00.000Z",
+      session: SITE,
+      expected: [SHAPE],
+      during: null,
+      startedByHand: true,
+      text: "please create a card for the broken footer",
+    },
+    {
+      at: "2026-03-08T23:59:59.999Z",
+      session: SITE,
+      expected: ["slopmaxx:bugfix"],
+      during: null,
+      startedByHand: false,
+      text: "fix the bug in the menu",
+    },
+  ]);
+});
+
+test("a second run on the same input writes the same bytes", () => {
+  assert.equal(run(FIXTURES, ...WINDOW).stdout, first.stdout);
+});
+
+test("a folder that isn't there, or a window that isn't one, is refused", () => {
+  assert.notEqual(run(path.join(FIXTURES, "missing"), ...WINDOW).status, 0);
+  assert.notEqual(run(FIXTURES, "--from", "2026-03-09", "--to", "2026-03-02").status, 0);
+  assert.notEqual(run(FIXTURES, "--from", "last week", "--to", "2026-03-02").status, 0);
+});
+
+test("every skill the model can start has a missed-trigger rule", () => {
+  const startable = plugins().flatMap((p) =>
+    skills(p)
+      .filter((s) => frontmatter(read(`plugins/${p}/skills/${s}/SKILL.md`)).front["disable-model-invocation"] !== "true")
+      .map((s) => `${p}:${s}`),
+  );
+  assert.deepEqual([...EXPECTED_SKILLS].toSorted(), startable.toSorted());
+});
