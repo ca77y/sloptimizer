@@ -34,7 +34,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 
 | File                 | What the skills read from it                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses, which moves are the user's, and the labels that say whether merged work is proven   |
+| `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses, when a card moves to each, and the labels that say whether merged work is proven    |
 | `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist                                            |
 | `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying, telling a change is live, and restrictions                                     |
 | `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it                                              |
