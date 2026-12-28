@@ -15,7 +15,7 @@ install: ## Once per clone: the dev tools and the pre-commit hook
 telemetry: ## Install or restart the telemetry collector and GCS sync (docs/TELEMETRY.md)
 	telemetry/install.sh
 
-# The window is the last DAYS days, 7 unless set, or starts at FROM and ends just before TO: FROM=2026-03-02 TO=2026-03-09.
+# The window is the last DAYS days, 7 unless set, or runs from FROM up to TO, in UTC: FROM=2026-03-02 TO=2026-03-09.
 telemetry-facts: ## Fetch a window of telemetry from the bucket and write its facts (docs/TELEMETRY.md)
 	node scripts/telemetry-fetch.ts $(if $(DAYS),--days '$(DAYS)') $(if $(FROM),--from '$(FROM)') $(if $(TO),--to '$(TO)')
 

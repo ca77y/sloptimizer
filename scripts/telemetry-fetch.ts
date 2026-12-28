@@ -24,6 +24,13 @@ const JOBS = 6;
 
 const run = promisify(execFile);
 
+/** Stops gcloud when the user interrupts the run, so the run fails and removes the key on its way out. */
+const interrupted = new AbortController();
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+  process.once(signal, () => {
+    interrupted.abort(new Error(`interrupted by ${signal}`));
+  });
+
 type Gcloud = (args: string[], input?: string) => Promise<string>;
 
 const ignore = (): void => {
@@ -35,7 +42,7 @@ function gcloudWith(config: Record<string, string>): Gcloud {
   const env: NodeJS.ProcessEnv = { ...process.env, ...config };
   delete env["CLOUDSDK_AUTH_ACCESS_TOKEN"];
   return async (args, input = "") => {
-    const running = run("gcloud", args, { env, maxBuffer: 2 ** 28 });
+    const running = run("gcloud", args, { env, maxBuffer: 2 ** 28, signal: interrupted.signal });
     running.child.stdin?.on("error", ignore).end(input);
     const { stdout } = await running;
     return stdout;
@@ -98,10 +105,11 @@ async function fetchFacts(window: Window, config: string): Promise<void> {
 }
 
 const { values } = parseArgs({
-  options: { days: { type: "string", default: "7" }, from: { type: "string" }, to: { type: "string" } },
+  options: { days: { type: "string" }, from: { type: "string" }, to: { type: "string" } },
 });
+if (values.days && values.from) throw new Error("set DAYS or FROM, not both");
 const to = values.to ?? new Date().toISOString();
-const window = values.from ? toWindow(values.from, to) : lastDays(values.days, to);
+const window = values.from ? toWindow(values.from, to) : lastDays(values.days ?? "7", to);
 
 const config = mkdtempSync(path.join(os.tmpdir(), "telemetry-gcloud-"));
 try {

@@ -2,14 +2,19 @@
 
 import type { Window } from "./types.ts";
 
+const TIME = /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?)?$/;
+
+/** Reads a time, in UTC unless it names a zone, so a command gives the same window on every machine. */
 function toDate(text: string): Date {
-  const date = new Date(text);
+  const parts = TIME.exec(text);
+  const zoneless = text.includes("T") && !parts?.[1];
+  const date = new Date(parts ? `${text}${zoneless ? "Z" : ""}` : NaN);
   if (Number.isNaN(date.getTime()))
     throw new TypeError(`"${text}" is not a time, such as 2026-03-02 or 2026-03-02T09:00Z`);
   return date;
 }
 
-/** The window between two times. A date alone means its midnight in UTC. */
+/** The window between two times. A date alone means its midnight. */
 export function toWindow(from: string, to: string): Window {
   const window = { from: toDate(from).toISOString(), to: toDate(to).toISOString() };
   if (window.from >= window.to) throw new Error(`the window ends (${to}) before it starts (${from})`);
