@@ -221,40 +221,51 @@ test("missed triggers: a plain request a skill covers that started none, and whe
 });
 
 /** One record of a made-up session, at a time in March 2026. */
-const row = (time: string, type: string, block: object) => ({
+const row = (time: string, type: string, message: object) => ({
   type,
   uuid: time,
   timestamp: `2026-03-${time}.000Z`,
-  sessionId: "edge",
-  message: { content: [block] },
+  sessionId: "made-up",
+  message,
 });
-
-const call = (time: string, id: string) =>
-  row(time, "assistant", { type: "tool_use", id, name: "Bash", input: { command: id } });
+const call = (time: string, id: string, command: string, response = id) =>
+  row(time, "assistant", { id: response, content: [{ type: "tool_use", id, name: "Bash", input: { command } }] });
 const failure = (time: string, id: string) =>
-  row(time, "user", { type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" });
+  row(time, "user", { content: [{ type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" }] });
 
-test("a failure already retried before the window doesn't take the retry of one inside it", () => {
+/** How each failed call in a session of these records was retried. */
+function retriesIn(rows: object[]): Facts["tools"]["errors"][number]["retry"][] {
   const folder = mkdtempSync(path.join(os.tmpdir(), "telemetry-"));
-  const rows = [
-    call("01T23:59:50", "first"),
-    failure("01T23:59:51", "first"),
-    call("01T23:59:59", "second"),
-    failure("02T00:00:01", "second"),
-    call("02T00:00:02", "third"),
-  ];
   try {
     mkdirSync(path.join(folder, "laptop/projects/-work"), { recursive: true });
     const lines = rows.map((r) => JSON.stringify(r)).join("\n");
-    writeFileSync(path.join(folder, "laptop/projects/-work/edge.jsonl"), lines);
+    writeFileSync(path.join(folder, "laptop/projects/-work/made-up.jsonl"), lines);
     const { tools } = JSON.parse(run(folder, ...WINDOW).stdout) as Facts;
-    assert.deepEqual(
-      tools.errors.map((e) => e.retry),
-      ["changed input"],
-    );
+    return tools.errors.map((e) => e.retry);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+}
+
+test("a failure already retried before the window doesn't take the retry of one inside it", () => {
+  const rows = [
+    call("01T23:59:50", "first", "a"),
+    failure("01T23:59:51", "first"),
+    call("01T23:59:59", "second", "b"),
+    failure("02T00:00:01", "second"),
+    call("02T00:00:02", "third", "c"),
+  ];
+  assert.deepEqual(retriesIn(rows), ["changed input"]);
+});
+
+test("a call of the same response is no retry, even when it is written after the failure", () => {
+  const siblings = [
+    call("03T10:00:00", "first", "a", "one response"),
+    failure("03T10:00:01", "first"),
+    call("03T10:00:02", "second", "b", "one response"),
+  ];
+  assert.deepEqual(retriesIn(siblings), [null]);
+  assert.deepEqual(retriesIn([...siblings, call("03T10:00:03", "third", "a")]), ["same input"]);
 });
 
 test("a time without a zone is UTC, wherever the scripts run", () => {
