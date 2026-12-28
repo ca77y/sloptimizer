@@ -220,19 +220,22 @@ test("missed triggers: a plain request a skill covers that started none, and whe
   ]);
 });
 
+/** One record of a made-up session, at a time in March 2026. */
+const row = (time: string, type: string, block: object) => ({
+  type,
+  uuid: time,
+  timestamp: `2026-03-${time}.000Z`,
+  sessionId: "edge",
+  message: { content: [block] },
+});
+
+const call = (time: string, id: string) =>
+  row(time, "assistant", { type: "tool_use", id, name: "Bash", input: { command: id } });
+const failure = (time: string, id: string) =>
+  row(time, "user", { type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" });
+
 test("a failure already retried before the window doesn't take the retry of one inside it", () => {
   const folder = mkdtempSync(path.join(os.tmpdir(), "telemetry-"));
-  const row = (time: string, type: string, block: object) => ({
-    type,
-    uuid: time,
-    timestamp: `2026-03-${time}.000Z`,
-    sessionId: "edge",
-    message: { content: [block] },
-  });
-  const call = (time: string, id: string) =>
-    row(time, "assistant", { type: "tool_use", id, name: "Bash", input: { command: id } });
-  const failure = (time: string, id: string) =>
-    row(time, "user", { type: "tool_result", tool_use_id: id, is_error: true, content: "Exit code 1" });
   const rows = [
     call("01T23:59:50", "first"),
     failure("01T23:59:51", "first"),

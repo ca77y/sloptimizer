@@ -226,7 +226,8 @@ export class Reader {
   #call(block: Block, event: Event, conversation: Conversation): void {
     const call = { ...event, tool: block.name ?? "", input: JSON.stringify(block.input) };
     this.calls.set(block.id ?? "", call);
-    if (this.inWindow(event.at)) retry(conversation, call);
+    // Calls before the window count here too, or a failure they retried would take the retry of one inside it.
+    if (event.at < this.window.to) retry(conversation, call);
     const during = conversation.skill;
     if (call.tool === "Skill" && block.input?.skill)
       this.skillStarts.push({ ...event, skill: block.input.skill, by: "model", during });
