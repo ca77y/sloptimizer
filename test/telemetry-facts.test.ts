@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { test } from "node:test";
 
-import { EXPECTED_SKILLS } from "../scripts/telemetry/triggers.ts";
+import { EXPECTED_SKILLS, expectedSkills } from "../scripts/telemetry/triggers.ts";
 import type { Facts } from "../scripts/telemetry/types.ts";
 import { frontmatter, plugins, read, ROOT, skills, text } from "./repo.ts";
 
@@ -251,6 +251,21 @@ test("the telemetry-audit skill says what each fact category answers", () => {
     categories.filter((key) => !skill.includes(`| \`${key}\``)),
     [],
   );
+});
+
+test("building a card and delivering a pull request are told apart by their wording", () => {
+  const expected = (skill: string, prompts: string[]) => {
+    for (const prompt of prompts) assert.deepEqual(expectedSkills(prompt), [skill], prompt);
+  };
+  expected("slopmaxx:build", ["build SMR-12", "please implement the footer card"]);
+  expected("slopmaxx:deliver", [
+    "deliver PR 24",
+    "merge 133",
+    "merge it and run the migration when it deploys",
+    "ship the footer pull request",
+    "go through the open points of 24",
+  ]);
+  assert.deepEqual(expectedSkills("merge master to it"), []);
 });
 
 test("every skill the model can start has a missed-trigger rule", () => {
