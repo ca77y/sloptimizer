@@ -19,6 +19,15 @@ Every run that changes the repo works in a worktree of its own, branched from th
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: a local branch `spike/<slug>` in the worktree `.worktrees/spike/<slug>`, never pushed, deleted when the spike's findings are written.
 
+## What runs leave behind
+
+What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above, and what a run writes under `.tmp/` and `.eval/` goes with it. The `cleanup` skill goes through this list, also for workspaces removed long ago, and looks for nothing that isn't on it.
+
+- Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>` when it is at the `head.sha` its PR merged. GitHub deletes most of them at the merge.
+- Spike prototypes, a branch `spike/<slug>` and its worktree: listed by `git branch --list 'spike/*'` and `git worktree list`; each belongs to the spike whose findings under `docs/spikes/` have its slug; only reported, because its commits are never pushed, so no PR shows they were taken.
+- Run folders of `make smoke`, which stay after a stopped run or one with `--keep-temp`: listed by `ls -d ~/.ev/*`; nothing ties one to its work; only reported, because a run in progress uses one too.
+- Containers of `make eval`, which stay after a killed run: listed by `docker ps -a --filter name=swepro-`; each is named after its run in `.eval/runs/`, not after a branch; only reported.
+
 ## Commits and push
 
 - Commit convention: Conventional Commits, `feat`, `fix`, `docs`, `refactor`, `test` or `chore` with an optional `(<area>)`; every commit on a story branch names the card id. Stage explicit paths.

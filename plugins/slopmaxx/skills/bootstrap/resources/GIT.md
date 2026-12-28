@@ -18,6 +18,12 @@ How each run's work is isolated, so runs go on in parallel. Every skill that cha
 - Scratch folder: <where a run keeps working files it never commits (specs, reproductions, proof, prototypes), for example `.tmp/` in each workspace, ignored by git>.
 - Spike prototypes: <local branch and worktree pattern, never pushed and deleted when done, or "none">.
 
+## What runs leave behind
+
+Everything a run creates that can outlast its workspace, one line per kind, or "Nothing" when there is none. The workspace itself is covered by **Removing it** above. `cleanup` goes through this list, also for workspaces removed long ago, and looks for nothing that isn't on it.
+
+- <Kind, for example the volumes of the app stack>: listed by <the command that prints every one there is now, whichever workspace made it>; each belongs to <how to read from it the branch, card or pull request it was made for, for example a label or a name built from the branch, so that one work's never passes for another's>; removed by <the command that removes one, or "only reported" and why>.
+
 ## Commits and push
 
 - Commit convention: <for example, Conventional Commits, naming the card id>.
