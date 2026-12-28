@@ -6,7 +6,7 @@ How the repo and its plugins are built. The principles they are designed against
 
 - The repo is the `sloptimizer` Claude Code marketplace, listed in `.claude-plugin/marketplace.json`. The plugins are written for Claude Code and installed only through it, so a skill can rely on its plugin's agents and on Claude Code's own features.
 - Each plugin is a folder under `plugins/` with its manifest in `.claude-plugin/plugin.json`, its skills in `skills/`, and its agents in `agents/`. It ships no eval cases; those live in `eval/`.
-- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `plan` writes the plan for a long build, `build` and `bugfix` open pull requests, `deliver` merges and deploys them, `release` publishes a version, `verify` checks in production that merged work does what it should. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
+- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `plan` writes the plan for a long build, `build` and `bugfix` open pull requests, `deliver` merges and deploys them, `release` publishes a version, `verify` checks in production that merged work does what it should, `fold` carries what still holds from the plans and specs of merged builds into the project's docs. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
 
 ## Skills and agents
 
@@ -16,21 +16,21 @@ How the repo and its plugins are built. The principles they are designed against
 - `agy-review`, the only skill in `gslop`, is the one skill that reaches outside Claude Code: it runs Google's Antigravity CLI, `agy`, headless, so the review comes from a different tool and model. It is a skill, not an agent, because `agy` is already the independent reviewer and judging its findings needs the main session's context. It needs `agy` installed and signed in on the user's machine, and reports when it isn't.
 - The main session does the work. An agent exists only where independence or a clean context is the point, and each skill decides when to dispatch it:
 
-| Agent       | Model  | Does                                                                                                                       | Dispatched by                     |
-| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `qa`        | opus   | reproduces a bug from the report alone, or checks a change against its card; writes only under `qa/` in the scratch folder | `build`, `bugfix`                 |
-| `reviewer`  | sonnet | reviews a draft card, plan or document against a checklist; report-only                                                    | `shape`, `split`, `plan`, `spike` |
-| `librarian` | sonnet | answers from the existing library; read-only                                                                               | `ask`, `research`, `spike`        |
-| `scout`     | sonnet | fetches sources for one sub-question and saves raw notes                                                                   | `research`, `spike`               |
-| `scribe`    | sonnet | writes and revises wiki pages from raw notes, with the index and taxonomy                                                  | `research`                        |
-| `clerk`     | sonnet | checks pages or an answer against their citations; report-only                                                             | `research`, `ask`, `spike`        |
+| Agent       | Model  | Does                                                                                                                       | Dispatched by                             |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `qa`        | opus   | reproduces a bug from the report alone, or checks a change against its card; writes only under `qa/` in the scratch folder | `build`, `bugfix`                         |
+| `reviewer`  | sonnet | reviews a draft card, plan or document against a checklist; report-only                                                    | `shape`, `split`, `plan`, `spike`, `fold` |
+| `librarian` | sonnet | answers from the existing library; read-only                                                                               | `ask`, `research`, `spike`                |
+| `scout`     | sonnet | fetches sources for one sub-question and saves raw notes                                                                   | `research`, `spike`                       |
+| `scribe`    | sonnet | writes and revises wiki pages from raw notes, with the index and taxonomy                                                  | `research`                                |
+| `clerk`     | sonnet | checks pages or an answer against their citations; report-only                                                             | `research`, `ask`, `spike`                |
 
 - Every agent but `scout` lists the tools it has. `scout` names the ones it lacks instead (edits, other agents and skills), so it can search and fetch with whatever web tools the session has, such as an MCP server's where the built-in ones are denied. That also gives it the session's other MCP tools.
 - `scout` and `clerk` hold the shell, `scout` to search the library's raw notes and append to them, `clerk` to see which files a branch changed. A shell can write anywhere, so what an agent that holds one may write, `qa` included, is limited by its instructions alone. For `scout`, which reads the open web, that is a deliberate exception to rule X2 in [`BEST_PRACTICES.md`](BEST_PRACTICES.md).
 
 ## The project contract
 
-A skill knows nothing about a project until it reads the project's own files, and treats them as ground truth. `bootstrap` writes them with the user; every other skill only reads them.
+A skill knows nothing about a project until it reads the project's own files, and treats them as ground truth. `bootstrap` writes them with the user; every other skill only reads them, except `fold`, which adds to them what still holds from old plans and specs, in a pull request the user reviews.
 
 | File                 | What the skills read from it                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,6 +53,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 - A card holds why and what, never how: no code locations, and no description of how the code works now.
 - The how of one build is committed on its branch and merges with its pull request, as two documents. A plan, under `docs/plans/`, is what the user reviewed: behaviour and decisions, with no source file or line. A spec, under `docs/specs/`, is how `build` carried it out; `build` writes one for every change of more than one slice, planned or not. During the build the plan records only which slices are done and which decisions were replaced, and the spec holds the rest of the progress, so a stopped build resumes from its branch.
 - After the merge, a plan or spec is a record of that build, not a durable doc: nobody updates it, and no skill reads it as a description of how the product works now. Each file says so at its top, so whoever opens it knows. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
+- `fold` ends that record: it moves each decision, constraint and rule that the code still follows but can't show by itself into the doc that covers it, worded as how the project is now, and removes every plan and spec on the default branch in the same pull request. Git history keeps them. A decision the code no longer follows is dropped, not restored: the code is the source of truth, and the pull request says what was dropped, so the user can object.
 - `qa` gets the plan as the user reviewed it, whole, and nothing the build added, so it judges the change by what was agreed. The evidence for having a plan at all is in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md); that spike proposed deleting the plan and using it as the spec, which the rules here replace.
 
 ## Tooling
