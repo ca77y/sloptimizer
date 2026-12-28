@@ -9,7 +9,7 @@ How work moves through git and the forge in this project.
 
 ## Workspace
 
-Nothing else runs in this checkout, so a delivery works in it directly.
+Nothing else runs in this checkout, so a run works in it directly.
 
 - Branch name: `smoke`, from `main`.
 - Where the work happens: this checkout, on the branch, switched to with `git switch -c smoke main`; no worktree.

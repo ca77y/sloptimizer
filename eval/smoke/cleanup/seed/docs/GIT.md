@@ -9,7 +9,7 @@ How work moves through git and the forge in this project.
 
 ## Workspace
 
-Every delivery works in a worktree of its own, so deliveries run in parallel.
+Every run works in a worktree of its own, so runs go on in parallel.
 
 - Branch name: `feat/<slug>`, from `main`.
 - Where the work happens: a worktree at `.worktrees/<branch>`, ignored by git, created with `git worktree add .worktrees/<branch> -b <branch> main`.

@@ -28,7 +28,7 @@ Configuration does not authorize execution; the user's request does. An operatio
 
   A request names its type; otherwise it is a Feature.
 
-- Priority: `1` Urgent · `2` High · `3` Medium · `4` Low; priority and blocking relations are the only delivery order, with no milestones or phases.
+- Priority: `1` Urgent · `2` High · `3` Medium · `4` Low; priority and blocking relations are the only build order, with no milestones or phases.
 - Dependencies: `blockedBy` / `blocks` relations. No sub-issues: one card is one issue is one PR.
 - Layout: the Linear title is the card's title; the description is the template's fenced block, filled, with empty optional sections dropped. The frontmatter goes into Linear fields, never into the description.
 
@@ -41,7 +41,7 @@ Linear rewrites `-` bullets to `*` and wraps bare URLs in `<…>` on save; that 
 
 ## Other conditions
 
-- Filing a card: an agent may file one, such as a follow-up a delivery leaves; it is created at `Backlog`.
+- Filing a card: an agent may file one, such as a follow-up a build leaves; it is created at `Backlog`.
 - Editing card content: a stale relation, a wrong label, or an answered open question may be fixed on the card. Anything that could change the card's goal is reported instead of edited.
 - Comments: progress, hazards, and the handoff summary go on the card as comments.
 

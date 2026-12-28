@@ -40,7 +40,7 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 
 ## Smoke cases
 
-- Smoke covers every skill; a case's tag names its plugin, `smoke` for slopmaxx and `gslop-smoke` for gslop. The full eval covers the skills whose work hidden tests can grade: `deliver`, `bugfix`
+- Smoke covers every skill; a case's tag names its plugin, `smoke` for slopmaxx and `gslop-smoke` for gslop. The full eval covers the skills whose work hidden tests can grade: `build`, `bugfix`
   and `shape`.
 - A case is a folder `eval/smoke/<skill>/`, or `eval/smoke/<skill>-<variant>/` for a second case of one skill, holding `case.yaml`, `prompt.md`, `scaffold.sh`, `graders/` and, when the
   skill needs a card to start from, `seed/`. A case can add `work/`, files laid over the seed commit and left uncommitted as a change in progress, and `bin/`, which `make smoke` puts on PATH for stand-ins of outside commands.
@@ -57,8 +57,8 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 
 ## Review
 
-- Who reviews: Claude Code Review (`.github/workflows/claude-code-review.yml`) on every PR, then the user, who merges.
-  Before the PR opens, only the deliver skill's own `simplify` and `qa` steps review the change, so a delivery runs the
+- Who reviews: Claude Code Review (`.github/workflows/claude-code-review.yml`) on every PR, then the user, who merges it or asks for it to be delivered.
+  Before the PR opens, only the build skill's own `simplify` and `qa` steps review the change, so a build runs the
   same in a cloud session as on the user's machine.
 - How a review is requested and its findings read: the steps under Pull request in `docs/GIT.md`.
 - What a review checks: the change does what was asked, `make check` passes, and every rule a project using the
@@ -68,8 +68,9 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 ## Blind spots
 
 - `bootstrap` has no smoke case: it works through its files with the user.
-- No smoke case answers a question: an eval session has no `AskUserQuestion` tool, so the `debrief` cases check the questions written out in the message and a request that accepts every recommendation. Asking them one at a time and acting on separate answers is checked only by a live session.
+- No smoke case answers a question: an eval session has no `AskUserQuestion` tool, so the `deliver` cases check the questions written out in the message and a request that accepts every recommendation. Asking them one at a time and acting on separate answers is checked only by a live session.
 - `agy-review` has no smoke case that runs the real `agy`: `claude plugin eval` runs shell commands in a sandbox that can't read the home folder or open a local port, and `agy` needs both to sign in and start. Its one case, `agy-review-quota`, replays a captured `agy` quota error through a stand-in, so a review that succeeds is checked only by a live run.
+- The `deliver` cases merge on the local forge and deploy through a stand-in CLI that always succeeds, so a failed deploy, a rollback and a review that comes back after a push are checked only by a live run.
 - Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
 - The smoke project has no app stack, so no case checks that `cleanup` removes a workspace's containers and volumes.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.
