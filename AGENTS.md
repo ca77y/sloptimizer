@@ -22,11 +22,11 @@ runs; `make smoke` and `make eval` call models.
   only when the user asks. Only a request for work that ends in a PR, such as a
   build or a bug fix, creates a branch in its own worktree.
 - Write TypeScript, not JavaScript, wherever the runtime allows it.
-- Change a plugin's `version` only when the user asks for that bump. A release
-  is that bump committed and pushed to `master`, with no git tag; make it with
-  `make release VERSIONS="<plugin>=<x.y.z> ..."`.
+- Release only when the user asks, by the steps in `docs/RELEASE.md`. A
+  plugin's `version` changes only in a release.
 - Run a check that calls models only when the user asks. A build request
-  with a criterion that needs one counts as asking.
+  with a criterion that needs one counts as asking, and so does a request for a
+  release, which runs the full eval.
 - A rule that governs what happens in a project using a plugin must be encoded
   where that project gets it: the skill, agent or reference under `plugins/`.
   `docs/` explains a rule; it never enforces one, because a project using the
@@ -47,6 +47,9 @@ Read a file when the task reaches what it covers:
   the bindings, card types and which moves belong to the user.
 - `docs/templates/<type>.md` — before writing a card of that type: its fields,
   layout and checklist.
+- `docs/RELEASE.md` — before releasing a plugin: the steps, what waits for the
+  user, and what a failure leaves. `docs/CHANGELOG.md` holds each version's
+  changes; only a release writes to it.
 - `docs/VALIDATION.md` — before calling a change done, or when adding an eval case:
   the checks, how each kind of change is validated and proven, and review.
 - `docs/ARCHITECTURE.md` — when changing how plugins, skills or agents are built,

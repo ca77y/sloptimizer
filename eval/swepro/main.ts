@@ -3,7 +3,7 @@
 //   node eval/swepro/main.ts run [--tasks <terms>] [--arms slopmaxx,plain,slopmaxx@<git ref>] [--model <model>]
 //     [--runs <n>] [--jobs <n>] [--resume <run dir>] [--keep]
 //   node eval/swepro/main.ts grader [--tasks <terms>] [--jobs <n>]
-//   node eval/swepro/main.ts release [--from <run dir>,<run dir>] [--note <text>]
+//   node eval/swepro/main.ts release [--from <run dir>,<run dir>] [--version <x.y.z>] [--note <text>]
 // Everything it downloads or writes stays under .eval/, which git ignores, except a release, which goes to
 // eval/results/. See eval/swepro/README.md.
 //
@@ -723,8 +723,8 @@ const runDirs = (): string[] =>
     : [];
 
 /**
- * Releases the report for the plugin's version: the results of the runs named, or of the newest run, with every
- * figure, and a report that compares them with the release before. A task and arm that several of the runs hold
+ * Releases the report for the plugin's version, or for the one named, such as the next: the results of the
+ * runs named, or of the newest run, with every figure, and a report that compares them with the release before. A task and arm that several of the runs hold
  * keeps every run, numbered in the order given.
  */
 function release(): void {
@@ -739,7 +739,8 @@ function release(): void {
       return { ...r, run };
     }),
   );
-  const version = pluginVersion();
+  const version = option("--version") ?? process.env["VERSION"] ?? pluginVersion();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`"${version}" is not a version, x.y.z`);
   const before = releases().findLast((r) => !(r.plugin === PLUGIN && r.version === version));
   const note = option("--note") ?? process.env["NOTE"];
   const released: Release = { plugin: PLUGIN, version, released: new Date().toISOString(), results };

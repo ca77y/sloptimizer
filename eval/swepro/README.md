@@ -5,8 +5,8 @@ task's hidden tests, and reports, per task, arm and run, whether it resolved the
 wall time, agent count, the size of its patch, and how the run ended. A report is compared with the one released for
 the version before, so the main question it answers is whether the plugin got better or worse.
 
-It calls models through your own Claude Code login and runs the tasks in Docker, so it runs only when you ask: no CI
-job, `make check`, `make test` or `make smoke` runs it.
+It calls models through your own Claude Code login and runs the tasks in Docker, so it runs only when you ask, which asking for
+a release does ([`docs/RELEASE.md`](../../docs/RELEASE.md)): no CI job, `make check`, `make test` or `make smoke` runs it.
 
 ## Requirements
 
@@ -51,7 +51,8 @@ eval-release` keeps its results in the repository, under `eval/results/<plugin>-
 - `results.json`: every run's full result, with each invocation's cost, agents, time and ending.
 - `report.md`: the totals, the comparison with the release before, and one row per run.
 
-It takes the newest run, or the runs `RUN=<run dir>,<run dir>` names, and `NOTE=<text>` adds a line to the report. A
+It takes the newest run, or the runs `RUN=<run dir>,<run dir>` names, and `NOTE=<text>` adds a line to the report.
+`VERSION=<x.y.z>` names the version about to be released, whose number the manifest doesn't have yet. A
 task and arm that several of those runs hold keeps every run. Every later report, of a run or of a release, compares
 itself with the newest release: the plugin's arm with the plugin's and plain with plain, on the tasks both hold.
 

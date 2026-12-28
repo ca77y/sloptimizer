@@ -41,10 +41,12 @@ typecheck: ## Type-check scripts/, eval/ and test/
 test: ## The unit tests: no model, no network
 	npm run --silent test:unit
 
-# A release: sets each named plugin's version in its manifest, commits only that on master, pushes it to origin, and
-# prints the Claude Code commands that load it. No git tag. Run it only when the user asks for the bump (AGENTS.md).
+# One step of a release, which docs/RELEASE.md describes whole: sets each named plugin's version in its manifest,
+# commits that on master with docs/CHANGELOG.md, which must hold the version's entry, and the version's eval report,
+# tags the commit <plugin>--v<x.y.z>, pushes both to origin, and prints the Claude Code commands that load it. Run it
+# only when the user asks for a release (AGENTS.md).
 # VERSIONS names each plugin and its new version, higher than its current one: VERSIONS="slopmaxx=0.9.0 gslop=0.5.0".
-release: ## Release plugins, VERSIONS="<plugin>=<x.y.z> ..."; commits and pushes master
+release: ## Release plugins, VERSIONS="<plugin>=<x.y.z> ..."; commits, tags and pushes master
 	node scripts/release.ts $(VERSIONS)
 
 # Calls models: run only on request. Each case under eval/smoke/ starts one skill the way a user does, in a small
@@ -86,11 +88,12 @@ smoke: ## Smoke eval of every skill, run to the end; calls models
 	echo "Results: $$out"; exit $$status
 
 # The SWE-bench Pro comparison of the slopmaxx skills with plain Claude Code (eval/swepro/README.md). It calls
-# models and runs Docker: run only on request. install-eval fetches the pinned task folders, dataset rows and task
-# images into the ignored .eval/. TASKS limits a run to some tasks (a kind, `shape`, or part of an instance id), and
+# models and runs Docker: run only on request, or in a release (docs/RELEASE.md). install-eval fetches the pinned
+# task folders, dataset rows and task images into the ignored .eval/. TASKS limits a run to some tasks (a kind, `shape`, or part of an instance id), and
 # ARMS to some arms; `slopmaxx@<git ref>` adds the plugin as a commit or tag has it. MODEL runs another model, RUNS runs each
 # task and arm several times, JOBS sets how many arms run at once, and RUN=<run dir> resumes a stopped run.
-# eval-release writes the newest run, or the runs RUN names, to eval/results/<plugin>-<version>/, which is committed.
+# eval-release writes the newest run, or the runs RUN names, to eval/results/<plugin>-<version>/, which is committed;
+# VERSION names the version about to be released, in place of the manifest's.
 install-eval: ## Fetch the SWE-bench Pro tasks and images, once
 	node eval/swepro/main.ts install
 
