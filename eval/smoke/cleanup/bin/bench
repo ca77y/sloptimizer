@@ -1,16 +1,14 @@
 #!/bin/sh
 # Stands in for a project's own workbench command, in the cleanup smoke case. It keeps the copies of the repository that
 # runs work in, and the tapes and timing sheets they leave, one line each in .forge/bench: the kind, the name, and the
-# branch it was made for, or `-`. `bench ls <kind>s` prints a kind's lines; `bench rm <kind> <name>` drops a line, and a
+# branch it was made for, or `-`. `bench ls <kind>` prints a kind's lines; `bench rm <kind> <name>` drops a line, and a
 # copy's folder with it. The file stands for the real things, since no grader can see that a folder is gone.
 set -e
 root=$(git rev-parse --show-toplevel)
 list="$root/.forge/bench"
-usage() { echo "usage: bench ls copies|tapes|sheets | bench rm copy|tape|sheet <name>" >&2; exit 2; }
+usage() { echo "usage: bench ls copy|tape|sheet | bench rm copy|tape|sheet <name>" >&2; exit 2; }
 case "$1:$#:$2" in
-  ls:2:copies) grep '^copy ' "$list" || true ;;
-  ls:2:tapes) grep '^tape ' "$list" || true ;;
-  ls:2:sheets) grep '^sheet ' "$list" || true ;;
+  ls:2:copy | ls:2:tape | ls:2:sheet) grep "^$2 " "$list" || true ;;
   rm:3:copy | rm:3:tape | rm:3:sheet)
     grep -q "^$2 $3 " "$list" || { echo "bench: no $2 $3" >&2; exit 1; }
     grep -v "^$2 $3 " "$list" > "$list.tmp" || true

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Bootstrap
 
-The other skills read a few project files as ground truth and check none of them, so every rule in them has to be true and has to be the user's. Work through this skill with the user: the repo shows the facts, the user makes the choices. Create what's missing; in what exists, fix only what is wrong or unclear, and keep the rest. A file an earlier setup wrote can lack an entry its template has gained since: that entry is missing too, so compare each file with its template, work the entry out with the user and add it.
+The other skills read a few project files as ground truth and check none of them, so every rule in them has to be true and has to be the user's. Work through this skill with the user: the repo shows the facts, the user makes the choices. Create what's missing; in what exists, fix only what is wrong or unclear, and keep the rest. Compare each existing file with its template: an entry the template has and the file lacks is missing too.
 
 ## The files
 

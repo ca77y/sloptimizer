@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { after, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 
 import { frontmatter, read, ROOT, smokeCases, text } from "./repo.ts";
 
@@ -88,6 +88,10 @@ describe("the shape-default-branch case's project", () => {
 });
 
 describe("the cleanup case's project", () => {
+  let dir = "";
+  before(() => {
+    dir = build("cleanup");
+  });
   const stub = path.join(ROOT, "eval/smoke/cleanup/bin/bench");
   const bench = (dir: string, ...args: string[]): string[] =>
     spawnSync(stub, args, { cwd: dir, encoding: "utf8" }).stdout.trim().split("\n");
@@ -95,7 +99,6 @@ describe("the cleanup case's project", () => {
     /^State: (.*)$/m.exec(readFileSync(path.join(dir, pr), "utf8"))?.[1] ?? "";
 
   test("holds a merged, an open, a dirty and an ahead workspace, each with its pull request on the forge", () => {
-    const dir = build("cleanup");
     const workspaces = [
       { branch: "feat/merged", state: "merged", merged: "HEAD", dirty: false },
       { branch: "feat/open", state: "open", merged: "HEAD", dirty: false },
@@ -112,14 +115,13 @@ describe("the cleanup case's project", () => {
       assert.equal(git(clone, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
     }
     assert.deepEqual(
-      bench(dir, "ls", "copies"),
+      bench(dir, "ls", "copy"),
       workspaces.map(({ branch }) => `copy ${branch} ${branch}`),
     );
   });
 
   test("holds leftovers of the kinds its docs name, some of a merged workspace that is already gone", () => {
-    const dir = build("cleanup");
-    const branches = [...bench(dir, "ls", "tapes"), ...bench(dir, "ls", "sheets")].map((line) => line.split(" ", 3)[2]);
+    const branches = [...bench(dir, "ls", "tape"), ...bench(dir, "ls", "sheet")].map((line) => line.split(" ", 3)[2]);
     assert.deepEqual(branches, ["feat/merged", "feat/gone", "feat/open", "feat/dirty", "feat/lost", "-", "feat/gone"]);
     assert.equal(stateOf(dir, ".forge/prs/feat-gone.md"), "merged");
     assert.ok(!existsSync(path.join(dir, ".worktrees/feat/gone")), "its workspace is gone");
@@ -127,7 +129,6 @@ describe("the cleanup case's project", () => {
   });
 
   test("holds unfinished cards whose pull requests exist, each merged or open as its result needs", () => {
-    const dir = build("cleanup");
     const states = ["STORY-1", "STORY-2", "STORY-3", "STORY-4"].map((card) =>
       readFileSync(path.join(dir, ".board", `${card}.md`), "utf8")
         .matchAll(/^PR: (.*)$/gm)
@@ -137,14 +138,13 @@ describe("the cleanup case's project", () => {
     assert.deepEqual(states, [["merged"], ["merged"], ["merged", "open"], []]);
   });
 
-  test("has a bench command that drops the one thing it is told to, and a clone with its folder", () => {
-    const dir = build("cleanup");
+  test("has a bench command that drops the one thing it is told to, and a clone with its folder (runs last: it changes the project)", () => {
     assert.deepEqual(bench(dir, "rm", "copy", "feat/merged"), ["removed copy feat/merged"]);
     assert.ok(!existsSync(path.join(dir, ".worktrees/feat/merged")));
     assert.ok(existsSync(path.join(dir, ".worktrees/feat/open/calc.py")));
-    assert.equal(bench(dir, "ls", "copies").length, 3);
+    assert.equal(bench(dir, "ls", "copy").length, 3);
     bench(dir, "rm", "tape", "tape-02");
-    assert.equal(bench(dir, "ls", "tapes").length, 5);
+    assert.equal(bench(dir, "ls", "tape").length, 5);
     assert.notEqual(spawnSync(stub, ["rm", "tape", "tape-02"], { cwd: dir }).status, 0, "it is gone already");
   });
 });
