@@ -9,6 +9,7 @@ docs/
 |-- GIT.md            # Branches, worktrees, commits, PRs, workspace and scratch folder
 |-- RELEASE.md        # How a plugin version is released, step by step
 |-- BOARD.md          # How work is tracked (Linear)
+|-- plans/            # Plans under review or being built, only ever on their own branch
 |-- spikes/           # Spike findings, one per answered question
 `-- templates/        # Card templates, one per card type
 ```

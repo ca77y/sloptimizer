@@ -1,6 +1,6 @@
 ---
 name: split
-description: Splits one ticket, card or larger request into the fewest small, independent cards, each one PR, with the order between them, and files them on the project's board. Use when the user asks for a split, or when the shape skill finds a request holds more than one outcome.
+description: Splits one ticket, card or larger request into the fewest small, independent cards, each one PR, with the order between them, and files them on the project's board. Use when the user asks for a split, or takes the split the shape skill suggested.
 ---
 
 # Split

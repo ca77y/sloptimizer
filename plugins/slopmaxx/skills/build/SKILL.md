@@ -11,6 +11,8 @@ The card says why and what; you decide how, and your output is a pull request a 
 
 Read the card with its comments, or take the change from the request. Start the card on the board as `docs/BOARD.md` says.
 
+Look for a plan the user has reviewed: fetch, then look under `docs/plans/` on the branch that carries the card's id, on the one the card's comments link, or on the one the user names. When there is one, build from it by `references/planned.md`, on its branch; it replaces the slice count and the spec below.
+
 Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it sets the branch, where the work happens, and how that place is prepared. Do everything from here on inside that workspace: every command, every file, every subagent brief, which names it as the project root.
 
 Where the card is ambiguous or leaves a choice open, take the most reasonable reading, carry on, and list it under **Needs you**. Read the code the change touches and its tests before writing any.

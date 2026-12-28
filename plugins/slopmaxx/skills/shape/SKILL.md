@@ -26,7 +26,12 @@ For a named card, read it with its comments and apply the answers they give to i
 
 When a card already holds the same outcome for the same people, return that card and stop. A partial overlap becomes a relation.
 
-When the request holds more than one outcome that could ship on its own, one card is the wrong shape for it: call the Skill tool with `slopmaxx:split` on the request, and the cards the `split` skill files are your output.
+When the request is complex, how it is cut is the user's choice, and yours is to suggest. It is complex when it holds more than one outcome that could ship on its own, or when it needs several slices and a wrong decision early on would waste most of the build. File it as one card that covers all of it, whatever bar on size the template sets, and recommend one of two ways on, with the reason and what the other would give:
+
+- the `split` skill, when parts are worth having alone, or the user would want to review or stop between them: several cards, each its own pull request;
+- the `plan` skill, when the parts lean on each other or are worth little apart: one plan to review, then one build and one pull request.
+
+Put the recommendation in your report, with the command that starts each, and in a comment on the card, so it is there when someone picks the card up. When the request already makes the choice, follow it: asked to split, call the Skill tool with `slopmaxx:split` on the request, and the cards it files are your output; asked to keep the work whole, file the one card and name `plan` as the next step.
 
 ## Write it
 
@@ -45,4 +50,4 @@ Fix what holds up, preferring a cut to an addition. What can't be settled become
 
 Create or update the card through the bindings in `docs/BOARD.md`: the status it gives new cards, the label from the type's template frontmatter, its priority as the template sets it (the frontmatter default, adjusted by any rule the template gives), the template's filled block as the description, and a relation to each card it overlaps or depends on. A spike blocks each card whose question it answers, including a card that only assumes the answer, so the board shows what waits on it. The link is the whole change to a blocked card until the spike has answered. Leave the transitions it reserves for the user to the user.
 
-Report the card's link, its assumptions and its open questions. Open questions are answered on the card, and shape then runs on it again.
+Report the card's link, its assumptions, its open questions, and for a complex request the way on you recommend. Open questions are answered on the card, and shape then runs on it again.
