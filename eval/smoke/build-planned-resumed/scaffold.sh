@@ -23,4 +23,5 @@ for doc in "$plan" "$spec"; do
 done
 git commit -qam "feat: print the range"
 git push -q origin smoke
+rm -f .forge/pushed-* # what the scaffold pushed, so the graders see only the run's own push
 git switch -q main
