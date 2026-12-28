@@ -50,4 +50,4 @@ Out of scope: <what a reader might expect here but this build leaves out.>
 - Every criterion starts unticked. Tick it only after you've seen its proof. If a criterion is wrong, raise it under Open; its wording stays as the card gives it.
 - When a decision changes, strike the old one through and add the new one with the reason.
 - Name behaviour and parts of the product; leave code, file lists and schemas to the code. Keep it to a page or two.
-- Before the pull request opens, set the status to done and say under Now what is left, if anything. Every entry under Decisions goes under **Needs you** in the PR, and every unticked criterion under **Not done**.
+- Before the pull request opens, set the status to done and say under Now what is left, if anything. Every entry under Decisions that a reviewed plan doesn't already hold goes under **Needs you** in the PR, and every unticked criterion under **Not done**.
