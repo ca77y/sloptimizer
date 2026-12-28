@@ -17,14 +17,16 @@ Fill each template in `resources/` one line per rule, stating the rule and the b
 - **`docs/RELEASE.md`** from `resources/RELEASE.md`, when the project publishes versions. The `release` skill holds no steps of its own, so write every step the user wants. With it goes the changelog the steps write to: keep the one the project has, or start `docs/CHANGELOG.md` with an entry for the current version only.
 - **`docs/templates/`**: one template per type of card the board has, written with the user and listed in `docs/BOARD.md`. Each opens with frontmatter that sets the tracker fields a new card of the type gets: `type`, `label`, `summary` (what the type is for, in one line) and `priority` (the default, on the board's scale). The body holds the card's layout, with a line on what goes in each section, inside one fenced block that becomes the card's description; how to set priority when the default doesn't fit, if the type needs that; the bar a card must clear before it's written; and the checklist a reviewer judges it against. Draft from the tracker's existing cards where it has them.
 - **`docs/VALIDATION.md`** from `resources/VALIDATION.md`.
-- **`docs/AGENTS.md`** from `resources/AGENTS.md`. Check an existing one for the rule that plans, specs and spike findings are records, and add it when it is missing.
+- **`docs/AGENTS.md`** from `resources/AGENTS.md`, with its `CLAUDE.md`. Check an existing one for the rule that plans, specs and spike findings are records, and add it when it is missing.
 - **`library/`** from `resources/library/`: copy the tree, and fill the project name.
 
 Give each fact one place, and point to it from anywhere else that needs it. In files that already exist, look for the same rule or description said twice, between these files, the root `AGENTS.md` or `CLAUDE.md` and the `README.md` too: keep it where its subject lives, and propose removing the rest.
 
 Every one of these files lives under `docs/`, except the library and a changelog the project already keeps elsewhere. Move one an earlier setup left elsewhere or under an older name, such as a root `VALIDATION.md` or a `docs/TESTING.md`, to its place in `docs/` under the name above, and update what points to it.
 
-Then point the root `AGENTS.md` or `CLAUDE.md` to each of these files in a line or two, and ignore the scratch folder and the worktree folder in git. Check that the tools `docs/VALIDATION.md` runs (linters, test runners, type checkers) skip the worktree folder too, and propose the exclusion where one would scan it.
+Beside each `AGENTS.md`, in the root and in `docs/`, write a `CLAUDE.md` that holds the one line `@AGENTS.md`, which makes Claude Code load it. A `CLAUDE.md` with content of its own keeps that content and gets the line at its top. When the root has only a `CLAUDE.md`, propose moving its content to an `AGENTS.md` first.
+
+Then point the root `AGENTS.md` to each of the other files in a line or two. Every `AGENTS.md` is loaded automatically, so each stands on its own: remove a line in one that points to another. Ignore the scratch folder and the worktree folder in git. Check that the tools `docs/VALIDATION.md` runs (linters, test runners, type checkers) skip the worktree folder too, and propose the exclusion where one would scan it.
 
 ## Work through it with the user
 
