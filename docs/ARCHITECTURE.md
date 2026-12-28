@@ -36,7 +36,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses, when a card moves to each, and the labels that say whether merged work is proven    |
 | `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist                                            |
-| `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying, telling a change is live, and restrictions                                     |
+| `docs/GIT.md`        | how each run's work is isolated, what runs leave behind, branches, commits, pushes, PRs, merging, deploying, telling a change is live, and restrictions             |
 | `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it                                              |
 | `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, review, where production use can be seen and how often `verify` runs |
 | `docs/AGENTS.md`     | which docs say how the product works now, and which are records of one build or question                                                                            |
@@ -44,6 +44,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                                                                  |
 
 - What production should show travels on the card, because the run that built the change is gone by the time anyone uses it: `build` and `bugfix` comment a production check, `deliver` labels the merged card `Unverified`, and `verify` replaces that with `Verified` or files a bug. The labels sit beside the status, so `Done` keeps meaning merged.
+- `cleanup` names no kind of thing to clean up: projects differ in what their runs create, so `docs/GIT.md` lists each kind with how to find it, tell whose it is and remove it, and `bootstrap` works that list out with the user. What the list leaves out is neither removed nor reported.
 - `shape` reads the project's docs, library and code as they stand on the default branch, whatever branch the checkout is on, because a card is built from there.
 - The plugin carries no project rules, no card templates and no defaults of its own. Every skill but `bootstrap` runs in a project `bootstrap` has set up, and takes these files as given.
 - Because the rules live in the project's files, an eval's scaffold can declare its own: the smoke cases and the SWE-bench setup have runs work on a branch in the checkout, without a worktree.
