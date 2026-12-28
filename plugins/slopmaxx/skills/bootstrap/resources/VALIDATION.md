@@ -33,6 +33,14 @@ A criterion no kind covers, or one that couldn't be checked, is listed under **N
 - What a review checks: <for example, every criterion met with its proof, tests that would catch a regression, nothing changed outside the card, the project's coding standards>.
 - Ready for review when: <for example, checks pass, and every criterion has its proof or is listed under Not done>.
 
+## In production
+
+How to tell that merged work is really used and works. `build` and `bugfix` write each card's production check from this section, and `verify` looks for the proof.
+
+- Seeing it used: <where real use shows, for example analytics events, request logs or a database table; the read-only command, query or tool that reads it, authenticated as whom; and what never shows there. Or "production use can't be seen", and no card gets a production check>.
+- Kept for: <how long that evidence stays readable; a production check waits less than this>.
+- Running `verify`: <how often, and where its schedule lives; or "by hand">.
+
 ## Blind spots
 
 <What these checks can't see, or "none".>

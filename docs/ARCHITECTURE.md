@@ -6,7 +6,7 @@ How the repo and its plugins are built. The principles they are designed against
 
 - The repo is the `sloptimizer` Claude Code marketplace, listed in `.claude-plugin/marketplace.json`. The plugins are written for Claude Code and installed only through it, so a skill can rely on its plugin's agents and on Claude Code's own features.
 - Each plugin is a folder under `plugins/` with its manifest in `.claude-plugin/plugin.json`, its skills in `skills/`, and its agents in `agents/`. It ships no eval cases; those live in `eval/`.
-- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `plan` writes the plan for a long build, `build` and `bugfix` open pull requests, `deliver` merges and deploys them, `release` publishes a version. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
+- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `plan` writes the plan for a long build, `build` and `bugfix` open pull requests, `deliver` merges and deploys them, `release` publishes a version, `verify` checks in production that merged work does what it should. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
 
 ## Skills and agents
 
@@ -32,16 +32,17 @@ How the repo and its plugins are built. The principles they are designed against
 
 A skill knows nothing about a project until it reads the project's own files, and treats them as ground truth. `bootstrap` writes them with the user; every other skill only reads them.
 
-| File                 | What the skills read from it                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses and which moves are the user's            |
-| `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist |
-| `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying and restrictions                     |
-| `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it   |
-| `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, and review                |
-| the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them    |
-| `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                       |
+| File                 | What the skills read from it                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses, which moves are the user's, and the labels that say whether merged work is proven   |
+| `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist                                            |
+| `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying, telling a change is live, and restrictions                                     |
+| `docs/RELEASE.md`    | the steps of a release, in order, which of them wait for the user, and what to do when one fails; `release` follows it                                              |
+| `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, review, where production use can be seen and how often `verify` runs |
+| the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them                                               |
+| `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                                                                  |
 
+- What production should show travels on the card, because the run that built the change is gone by the time anyone uses it: `build` and `bugfix` comment a production check, `deliver` labels the merged card `Unverified`, and `verify` replaces that with `Verified` or files a bug. The labels sit beside the status, so `Done` keeps meaning merged.
 - `shape` reads the project's docs, library and code as they stand on the default branch, whatever branch the checkout is on, because a card is built from there.
 - The plugin carries no project rules, no card templates and no defaults of its own. Every skill but `bootstrap` runs in a project `bootstrap` has set up, and takes these files as given.
 - Because the rules live in the project's files, an eval's scaffold can declare its own: the smoke cases and the SWE-bench setup have runs work on a branch in the checkout, without a worktree.

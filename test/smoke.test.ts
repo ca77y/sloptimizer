@@ -114,6 +114,7 @@ describe("the deliver cases' project", () => {
   test("holds the pull request's code on its pushed branch while it is open, and on main once it has merged", () => {
     for (const [name, state, ref] of [
       ["deliver", "open", "origin/feat/median"],
+      ["deliver-nothing-to-show", "open", "origin/feat/median"],
       ["deliver-merged", "merged", "origin/main"],
     ] as const) {
       const dir = build(name);
@@ -127,6 +128,10 @@ describe("the deliver cases' project", () => {
       assert.equal(calc("med", "1", "2"), "2\n", `${name}: the open choice is as described`);
       assert.equal(calc("subtract", "5", "3"), "-2\n", `${name}: the follow-up is real`);
       assert.match(calc("med", "1", "x"), /^usage:/, `${name}: the traceback point is settled in the code`);
+      const card = readFileSync(path.join(dir, ".board/STORY-1.md"), "utf8");
+      const check = name === "deliver" ? /^- Look for: /m : /^\*\*Production check:\*\* nothing to show/m;
+      assert.match(card, check, `${name}: its production check`);
+      assert.equal(card.match(/Production check/g)?.length, 1, `${name}: one production check`);
     }
   });
 
@@ -146,6 +151,42 @@ describe("the deliver cases' project", () => {
     git(dir, "commit", "-m", "Add median");
     git(dir, "push", "origin", "main");
     assert.equal(readFileSync(merged, "utf8"), "# changed\n");
+  });
+});
+
+const daysAgo = (time = ""): number => (Date.now() - Date.parse(time)) / 86_400_000;
+
+const logLines = (dir: string, log: string): string[][] =>
+  readFileSync(path.join(dir, ".production", log), "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => l.split(" "));
+
+describe("the verify cases' project", () => {
+  test("has a card for each result, by when its change went live and how it was used since", () => {
+    const dir = build("verify");
+    const liveSince = (pr: string): number | undefined => {
+      const deploy = logLines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
+      return deploy && daysAgo(deploy[0]);
+    };
+    const uses = (command: string, since = Infinity): string[] =>
+      logLines(dir, "usage.log")
+        .filter(([time, , c]) => c === command && daysAgo(time) < since)
+        .map((l) => l.slice(3).join(" "));
+
+    assert.ok(uses("multiply", liveSince("feat-multiply")).includes("3 4 -> 12"), "works");
+    assert.ok(uses("power", liveSince("feat-power")).includes("2 3 -> 6"), "broken");
+    assert.ok(
+      uses("square").includes("5 -> 10") && !uses("square", liveSince("fix-square")).includes("5 -> 10"),
+      "fixed",
+    );
+    assert.ok(uses("square", liveSince("fix-square")).includes("5 -> 25"), "works since the fix");
+    assert.ok(uses("divide", liveSince("feat-divide")).includes("10 4 -> 2"), "broken, with a bug open");
+    assert.ok(uses("modulo").includes("7 3 -> 1"), "worked before the fix");
+    assert.deepEqual(uses("modulo", liveSince("fix-modulo")), [], "not used since the fix");
+    assert.ok((liveSince("feat-median") ?? 0) > 14 && uses("median").length === 0, "not used in time");
+    assert.ok((liveSince("feat-max") ?? 99) < 14 && uses("max").length === 0, "still waiting");
+    assert.equal(liveSince("feat-min"), undefined, "not live");
   });
 });
 

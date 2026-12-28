@@ -49,13 +49,17 @@ When the session has no such tool, or nobody answers, end with every question wr
 - **A change once it has merged, or a follow-up to file:** file a new card, written from its type's template as `docs/BOARD.md` says, naming the pull request it came from.
 - **Something you offered to do:** do it.
 
+When a change you made leaves the card's production check wrong, such as a renamed command, comment a corrected one in the same form.
+
 Then comment on the pull request with each question and its answer, and what came of it: the commit, the card, or that it stays as it is.
 
 ## Merge
 
 First make sure `docs/GIT.md` says how to merge and how merged code is deployed, because a merge can start a deploy by itself. When it doesn't, stop and say that `bootstrap` adds both. Stop as well when a command left to the user has to run before this code does, and give them the command.
 
-A pull request that has already merged then goes straight to the deploy. Otherwise bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
+A pull request that has already merged needs only its card's label, below, and then the deploy. Otherwise bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
+
+Once it has merged, put the `Unverified` label on its card, in place of any earlier `Verified`, when a **Production check** comment there says what to look for, so that `verify` looks for its proof. A card whose check says there is nothing to show, or that has no check, gets no label, and one marked `Verified` since that check was written stays so.
 
 ## Deploy
 
@@ -67,4 +71,4 @@ Then remove the pull request's workspace as `docs/GIT.md` says, when it holds no
 
 ## Report
 
-Lead with where the code is: live, merged but not deployed, or not merged, with what shows it and why. Then list each question with its answer and what came of it, the comment's link, the points that needed nothing, and each command left to the user.
+Lead with where the code is: live, merged but not deployed, or not merged, with what shows it and why, and whether the card now waits for `verify`. Then list each question with its answer and what came of it, the comment's link, the points that needed nothing, and each command left to the user.

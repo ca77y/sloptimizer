@@ -2,4 +2,5 @@
 /.tmp/
 /.forge/
 /.board/
+/.production/
 __pycache__/

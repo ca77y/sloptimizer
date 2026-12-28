@@ -9,7 +9,7 @@ How this project's board is reached and what may be written to it. An operation 
 
 ## Operations
 
-- Find, read, search: <how a card is read by id or URL, with its comments and relations; how cards are searched>.
+- Find, read, search: <how a card is read by id or URL, with its comments and relations; how cards are searched, by label, status and text>.
 - Create: <the call and the fields every new card gets: team, project, initial status, type label, title, body, priority; how blocking and related relations are added at creation>.
 - Update: <how the body, labels and relations change, without replacing the whole label set>.
 - Move: <how a card's status changes>. Read the card back a few seconds after the move, and send the move once more if it isn't at its new status.
@@ -27,6 +27,7 @@ How this project's board is reached and what may be written to it. An operation 
 ## Statuses
 
 - Statuses: <in order>.
+- Proven in production: done means merged, and a label says whether the work is proven in real use. A merged card with a production check carries `Unverified` until `verify` finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
 - Moves agents make: <for example, to In Progress when work starts and to In Review when the PR opens>.
 - Moves that belong to the user: <for example, ready for work, done, canceled, duplicate>.
 

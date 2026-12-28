@@ -46,4 +46,18 @@ Bring in the latest default branch so the PR merges cleanly, then push and open 
 - **Why trust it:** the reproduction failing before the fix and passing after, with its command and output, the proof `docs/VALIDATION.md` names, attached as it says, then the checks.
 - **Not done:** follow-ups with their cards, and known gaps. Leave it out when empty.
 
-Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own. Then read the card back from the board a few seconds later, because the tracker's own automation can still move it once the PR opens: when it isn't at its new status, send the move once more and read it back again, and report the status that last read shows. Leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
+Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written.
+
+Once the pull request is open, comment a production check on the card, so that `verify` can later tell from real use whether the fix works. Work it out from the bug's steps and the In production section of `docs/VALIDATION.md`, in this form:
+
+```markdown
+**Production check**
+
+- Look for: <what real use shows when the fix works, and what it shows when it doesn't>
+- Where: <the place that section names, and how to find this fix's use in it>
+- Wait: <n> days after it goes live
+```
+
+Set the wait by how often people are likely to use it, and keep it shorter than that evidence is kept. When production would show nothing of the fix, such as for docs or a refactor, comment `**Production check:** nothing to show` and why. Leave the comment out when there is no card, or when that section is missing or says production use can't be seen.
+
+Move the card as `docs/BOARD.md` says, in a call of its own. Then read the card back from the board a few seconds later, because the tracker's own automation can still move it once the PR opens: when it isn't at its new status, send the move once more and read it back again, and report the status that last read shows. Leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.

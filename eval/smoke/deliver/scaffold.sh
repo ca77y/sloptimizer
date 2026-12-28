@@ -4,9 +4,9 @@
 # answered in its comments, one the code has since settled, a note, a deletion that can't be undone, and two
 # follow-ups, one with a card.
 #
-# Usage: sh scaffold.sh [merged]
+# Usage: sh scaffold.sh [merged | nothing-to-show]
 #   Without an argument the pull request is open on its pushed branch; with `merged`, its code is in main's seed commit
-#   and its branch is gone.
+#   and its branch is gone. With either word, the card's production check says there is nothing to show.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -26,6 +26,12 @@ else
   git commit -qam "feat: print the median"
   git push -q -u origin feat/median
   git switch -q main
+fi
+
+if [ -n "$1" ]; then
+  card=.board/STORY-1.md
+  sed '/^\*\*Production check\*\*$/,$d' "$card" > "$card.tmp" && mv "$card.tmp" "$card"
+  echo '**Production check:** nothing to show. The service leaves this command out of its usage log, whatever its name.' >> "$card"
 fi
 
 # From here on, a push leaves the calc.py it holds in .forge/pushed-calc.py, or in

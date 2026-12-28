@@ -43,6 +43,7 @@ Every run that changes the repo works in a worktree of its own, branched from th
 ## Deploy
 
 - Deploying: nothing to deploy. A merge puts nothing in front of users: they get a plugin change when its version goes up, in a release, by the steps in `docs/RELEASE.md`. A delivery ends at the merge; report that the change is merged and waits for the next release, or that a change to neither plugin has nothing to release.
+- Telling it is live: a change to a plugin is live once a release holds it. `git fetch origin --tags`, then `git tag --contains <merge commit> --list '<plugin>--v*' --sort=creatordate` prints the releases with it, the first one first, and `gh release view <tag> --repo ca77y/sloptimizer --json publishedAt` says when that came out. No tag means it isn't live. Users run it once they update the plugin.
 - Rolling back: a revert through a PR, then another release when the change was released.
 - Left to the user: asking for a release.
 
