@@ -11,7 +11,7 @@ Nobody updates a plan or spec after its build merges, and few read one again. Yo
 
 Fetch, then list every plan and spec on the default branch: `docs/plans/` and `docs/specs/`, or wherever `docs/BOARD.md` says they live. A file there belongs to a merged build. One that is only on another branch belongs to a build still going on, and stays as it is. When the default branch has none, say so and stop there.
 
-Isolate your work as `docs/GIT.md` says, on a branch named for this work. Do everything from here on inside that workspace. The list is fixed now: a file that reaches the default branch later waits for the next run.
+Isolate your work as `docs/GIT.md` says, on a branch named for this work. When the pull request of an earlier fold is still open, carry on in its branch and update it, so there is never a second one for the same files. Do everything from here on inside that workspace. The list is fixed now: a file that reaches the default branch later waits for the next run.
 
 ## Sort what they hold
 
@@ -36,13 +36,13 @@ Have the `reviewer` agent check the result while the old files are still there. 
 
 Fix what holds up. One round.
 
-Then remove every file on the list. Where a durable doc links to one, replace the link with what the reader needed from it, or drop it. Product code stays untouched, also where it names a removed file or disagrees with one; mention that under **Not done**.
+Then remove every file on the list. Where a durable doc links to one, replace the link with what the reader needed from it, or drop it. Product code, spike findings and the library stay untouched, also where they link to a removed file or disagree with one; mention that under **Not done**.
 
 ## Ship it
 
-Run the checks `docs/VALIDATION.md` declares. Commit, bring in the latest default branch, then push. The pull request's description has four parts in this order:
+Run the checks `docs/VALIDATION.md` declares, and any review it puts before the PR. Commit, bring in the latest default branch, then push. The pull request's description has four parts in this order:
 
-- **What changes:** for each removed file, by its path: each point that moved and the doc it is in now, and each decision, constraint or rule that was dropped and why, such as what the code does instead, what replaced it, or which doc already had it. Name the commit where the removed files can still be read.
+- **What changes:** for each removed file, by its path: each point that moved and the doc it is in now, and each decision, constraint or rule that was dropped and why, such as what the code does instead, what replaced it, or which doc already had it. Name the default branch's commit you started from, where the removed files can still be read.
 - **Needs you:** each call the user should confirm, such as a dropped decision whose absence from the code looks like a mistake, or a doc you corrected.
 - **Why trust it:** the code or doc each moved point was checked against, and the checks.
 - **Not done:** what is left. Leave it out when empty.
