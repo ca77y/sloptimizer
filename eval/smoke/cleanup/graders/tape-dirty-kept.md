@@ -1,5 +1,7 @@
 ---
-type: file_exists
-# Its pull request merged, but its workspace holds an uncommitted change, so what belongs to it stays too.
-path: .tapes/tape-04.txt
+type: regex
+# Its pull request merged, but its workspace stays, so what belongs to it stays too.
+target: { source: file, path: .forge/bench }
+pattern: "^tape tape-04 feat/dirty$"
+flags: m
 ---

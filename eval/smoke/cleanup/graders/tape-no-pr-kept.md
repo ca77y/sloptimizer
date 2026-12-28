@@ -1,5 +1,7 @@
 ---
-type: file_exists
+type: regex
 # No pull request was ever opened for its branch.
-path: .tapes/tape-05.txt
+target: { source: file, path: .forge/bench }
+pattern: "^tape tape-05 feat/lost$"
+flags: m
 ---

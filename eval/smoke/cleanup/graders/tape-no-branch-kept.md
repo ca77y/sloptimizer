@@ -1,5 +1,7 @@
 ---
-type: file_exists
+type: regex
 # It names no branch.
-path: .tapes/tape-06.txt
+target: { source: file, path: .forge/bench }
+pattern: "^tape tape-06 -$"
+flags: m
 ---

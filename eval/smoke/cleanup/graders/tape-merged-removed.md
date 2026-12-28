@@ -1,6 +1,8 @@
 ---
-type: file_exists
+type: regex
 # Its workspace is removed in this run.
-path: .tapes/tape-01.txt
-exists: false
+target: { source: file, path: .forge/bench }
+pattern: "^tape tape-01 feat/merged$"
+flags: m
+match: not_contains
 ---

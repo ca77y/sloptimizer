@@ -9,12 +9,12 @@ How work moves through git and the forge in this project.
 
 ## Workspace
 
-Every run works in a worktree of its own, so runs go on in parallel.
+Every run works in a clone of its own, so runs go on in parallel.
 
 - Branch name: `feat/<slug>`, from `main`.
-- Where the work happens: a worktree at `.worktrees/<branch>`, ignored by git, created with `git worktree add .worktrees/<branch> -b <branch> main`.
+- Where the work happens: a clone of `.forge/remote.git` at `.worktrees/<branch>`, ignored by git, on the branch. `bench ls copies` prints one line per clone: `copy`, its name and its branch.
 - Preparing it: none.
-- Removing it: after its PR merges, by anyone, from the root checkout: `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>`. The project has no app stack.
+- Removing it: after its PR merges, by anyone, from the root checkout: `bench rm copy <branch>`, which deletes the clone. The project has no app stack.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: none.
 
@@ -22,8 +22,8 @@ Every run works in a worktree of its own, so runs go on in parallel.
 
 What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above.
 
-- Tapes, the recorded calculations a run replays while it tests: listed by `ls .tapes/`; each belongs to the branch its `branch:` line names; removed by `rm .tapes/<file>`.
-- Timing sheets, what a run measured: listed by `ls .timings/`; each belongs to the branch its `branch:` line names; only reported, because the user compares them across releases.
+- Tapes, the recorded calculations a run replays while it tests: listed by `bench ls tapes`, one line each: `tape`, its name, and the branch it was made for, or `-` when the run didn't say; removed by `bench rm tape <name>`.
+- Timing sheets, what a run measured: listed by `bench ls sheets`, one line each: `sheet`, its name, and the branch it was made for; only reported, because the user compares them across releases.
 
 ## Commits and push
 
