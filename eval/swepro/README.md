@@ -29,8 +29,8 @@ make eval-release                  # keep the newest run as this version's repor
 - `TASKS` limits a run to some tasks: a kind (`story`, `bugfix`, `trivial`), `shape` for the shape → story tasks, or
   any part of an instance id, separated by commas. A term that names no task stops the run.
 - `ARMS` is `slopmaxx`, `plain`, or both (the default). `slopmaxx@<git ref>` adds the plugin as a commit or tag has
-  it, for a version no release holds results for. Up to 0.10.0 the `build` skill was called `deliver`; the eval starts
-  whichever name that version has.
+  it, for a version no release holds results for. The `build` skill used to be called `deliver`; the eval starts whichever
+  name that version has.
 - `MODEL` sets the model of every arm's main session (default `claude-opus-5-5`). A model the price list in `lib.ts`
   doesn't know is costed by Claude Code's own figure.
 - `RUNS` runs each task and arm that many times (default 1).

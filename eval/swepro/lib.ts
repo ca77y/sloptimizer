@@ -136,7 +136,7 @@ export interface Phase {
   prompt: string;
 }
 
-/** `skill` is what the arm's plugin calls its build skill: versions up to 0.10.0 named it `deliver`. */
+/** `skill` is what the arm's plugin calls its build skill: versions from before the rename call it `deliver`. */
 export function phases(task: Task, row: Row, arm: Arm, storyId = "STORY-1", skill = "build"): Phase[] {
   const text = workItem(row, { requirements: !task.shape });
   if (arm === "plain")

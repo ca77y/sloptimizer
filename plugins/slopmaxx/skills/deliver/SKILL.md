@@ -53,11 +53,9 @@ Then comment on the pull request with each question and its answer, and what cam
 
 ## Merge
 
-A pull request that has already merged goes straight to the deploy.
+First make sure `docs/GIT.md` says how to merge and how merged code is deployed, because a merge can start a deploy by itself. When it doesn't, stop and say that `bootstrap` adds both. Stop as well when a command left to the user has to run before this code does, and give them the command.
 
-Before merging, make sure `docs/GIT.md` says how to merge and how merged code is deployed, because a merge can start a deploy by itself. When it doesn't, stop and say that `bootstrap` adds both. Stop as well when a command left to the user has to run before this code does, and give them the command.
-
-Bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
+A pull request that has already merged then goes straight to the deploy. Otherwise bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
 
 ## Deploy
 
