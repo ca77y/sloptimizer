@@ -1,9 +1,9 @@
 ---
 tags: [smoke]
-allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Agent, Skill]
-max_turns: 200
-timeout_seconds: 3600
+allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion]
+max_turns: 100
+timeout_seconds: 1800
 runs: 1
 ---
 
-Please deliver card STORY-1.
+/slopmaxx:deliver 1

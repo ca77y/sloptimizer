@@ -1,5 +1,0 @@
-#!/bin/sh
-# The forge's hook: leaves the calc.py of the last pushed commit in .forge/pushed-calc.py.
-while read -r _ new _; do
-  case $new in *[!0]*) git show "$new:calc.py" > ../pushed-calc.py ;; esac
-done

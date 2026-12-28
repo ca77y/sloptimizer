@@ -1,50 +1,72 @@
 ---
 name: deliver
-description: Takes a story card, or a described change, to a reviewed pull request — tests first, validated by running the app, with a PR description written for the reviewer. Use when asked to deliver, build or implement a card or a change through to a pull request.
+description: Takes one pull request to production — settles with the user what it leaves open, then merges it and deploys the code. Use when asked to deliver, ship, merge or deploy a pull request, or to go through its open points.
 ---
 
 # Deliver
 
-The card says why and what; you decide how, and your output is a pull request a reviewer can trust. Read the project's `docs/BOARD.md` (the board), `docs/GIT.md` (work isolation, branches, commits, PRs) and `docs/VALIDATION.md` (checks and how to validate) first. Carry the work through to the pull request in one go: work through an ordinary obstacle, such as a failing command or a timeout, put a choice only the user can make under **Needs you** and carry on, and stop early only when you can't go on without the user.
+Your output is a pull request's code running in production, with every point it left open settled first. Its **Needs you** and **Not done** sections mix real decisions with notes that need nothing: the user answers only what is still theirs to decide, and you do the rest. Read the project's `docs/BOARD.md` (the board), `docs/GIT.md` (work isolation, commits, pushes, PRs, merging, deploying) and `docs/VALIDATION.md` (checks) first.
 
-## Start
+Until the user has answered every question, only read: the repo, the board and the pull request stay as they are. A request that already accepts every recommendation has given the answers, so carry them out without asking.
 
-Read the card with its comments, or take the change from the request. Start the card on the board as `docs/BOARD.md` says.
+The request to deliver is the user's word to merge and deploy, so neither is asked about again. When the user asks only to go through the open points, carry out the answers, then report without merging. When they ask to hold the deploy, report after the merge, unless merging deploys by itself: then hold the merge too.
 
-Isolate your work as `docs/GIT.md` says, so other runs can go on in parallel: it sets the branch, where the work happens, and how that place is prepared. Do everything from here on inside that workspace: every command, every file, every subagent brief, which names it as the project root.
+## Find what is still open
 
-Where the card is ambiguous or leaves a choice open, take the most reasonable reading, carry on, and list it under **Needs you**. Read the code the change touches and its tests before writing any.
+Find the pull request from what the user gives:
 
-Then count the vertical slices the change needs. Start with the test that proves the most of the change and picture the least code that passes it; count another slice only for behaviour that code would still get wrong. Criteria, examples and edge cases the same code satisfies are cases of that one test, however many the card lists or files the code touches.
+- a pull request's link or number, such as `PR#12`;
+- a card's id, such as `ABC-123`, or a bare number, such as `123`, which is a card's number under the board's own prefix: take the pull request linked to that card, the open one when it has several, otherwise the last one merged;
+- nothing: the current branch's pull request.
 
-Build a change of one slice straight from the card, without a spec. With more than one slice, write a spec by `references/spec.md` to `spec.md` in the scratch folder `docs/GIT.md` names before the first test, with the slices in build order, and build from it. It is the plan and the status in one place: keep it current as you work, so a restarted session reads it first and carries on. It is never committed; what the reviewer needs from it goes into the PR description.
+When that finds none, or only one closed without merging, reject the request: say what you looked up and that there is no pull request to deliver, and stop there, with nothing built, filed or changed. Otherwise name the pull request you took in the overview or the report, and read its description, its comments and reviews, its card with the card's comments, and the code as it is now: on the pull request's branch while it is open, on the default branch once it has merged.
 
-## Build
+Set aside each point in the two sections that any of these already settles. Sort the rest:
 
-- Build one slice at a time: its one failing test with all its cases, then the least code that passes it, then the next. Commit each failing test before the code that makes it pass.
-- Test behaviour through public interfaces, with expected values from an independent source, so the tests survive a refactor.
-- Every acceptance criterion gets a test or a validation step that would fail without the change.
-- Run the checks `docs/VALIDATION.md` declares as you go, and all of them at the end.
-- Change only what the card asks for. Something worth fixing outside it goes under **Not done** as a follow-up.
-- Make each change outside the repo that the card needs and that can be rolled back or has a backup, production included, without asking. Leave each one that can't, such as deleting a domain or data with no backup, to the user under **Needs you** with the exact commands that make it, so the run reaches the PR with nobody there to approve it.
+- **A decision** becomes a question.
+- **Something for the user to do** becomes a question that offers to do it for them. When only they can do it, or it can't be undone, such as deleting data with no backup, give them the exact command to run instead, even when they accept every recommendation.
+- **A follow-up** is shown with the card that covers it, after a search of the board. When no card does, it becomes a question that offers to file one.
+- **A note that needs nothing** gets one line.
 
-## Validate and review
+## Ask
 
-Once every slice is built and the checks pass, run the `simplify` skill on the whole branch, with its arguments set to the diff it reviews: `Review git diff <base>...HEAD`, where `<base>` is the base branch `docs/GIT.md` names, such as `origin/master`. Then run the checks again and commit what it changed. Everything after this, validation and review alike, sees the simplified code.
+With no question to ask, go on to the next section. Otherwise open with a short overview: that you merge and deploy once the questions are answered, how many there are, the notes, the follow-ups that have cards, the commands left to the user, and that answering "accept all" to any question takes the recommendation for it and for every one after it.
 
-Validate each acceptance criterion in the running app the way `docs/VALIDATION.md` says for its kind of change, on the port or device it gives this workspace, and capture the proof it names for that kind: screenshots, traces, responses, logs.
+Then ask one question at a time with the session's tool for multiple-choice questions, `AskUserQuestion` in Claude Code: the one that matters most first, each in a call of its own, made once the one before is answered. Each question stands on its own, for a reader who hasn't opened the pull request. It says:
 
-Before the PR, always have the `qa` agent check the change: brief it with the card's full text and its comments, or the request as the user wrote it, pasted into the brief, since the brief is the only context `qa` is sure to have; then the base branch, the workspace and its scratch folder. Keep your reasoning out. Fix what holds up. One round. Then run any review `docs/VALIDATION.md` puts before the PR. A criterion still not met, or without its proof, goes under **Not done**, with why. Then stop what the validation left running, so nothing outlives the run, as `docs/VALIDATION.md` says: close each browser page you opened, stop the app's processes and containers along with anything `qa` reported still running, and run its confirm command. Call the app stopped only when that command shows nothing left; name anything still running under **Not done**.
+- what was chosen;
+- why it matters, as what a user or maintainer would notice;
+- the alternative;
+- what changing it would cost.
 
-## Ship it
+Give it two or three answers to pick from, each with what happens if it is picked. When one is better, put it first, mark it "(Recommended)" and say why. The last answer is always the user's own to type: `AskUserQuestion` adds it itself, and with another tool the question says they can.
 
-File each follow-up on the board as `docs/BOARD.md` says, as a card of its own written from its type's template, unless an open card already covers it; either way, its **Not done** entry links that card.
+When the session has no such tool, or nobody answers, end with every question written out in the message, numbered, with the same parts and the recommended answer, and carry on from the user's reply.
 
-Bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description for the reviewer, in four parts in this order:
+## Carry it out
 
-- **What changes:** the behaviour before and after, in the card's terms.
-- **Needs you:** each reading or choice you made that the user should confirm, and each change you left to the user.
-- **Why trust it:** each criterion with its proof, attached as `docs/VALIDATION.md` says, then the tests and checks.
-- **Not done:** criteria you couldn't check, follow-ups with their cards, known gaps. Leave it out when empty.
+- **A change, while the pull request is open:** make it on the pull request's branch, in a workspace `docs/GIT.md` describes, with a test for any behaviour it changes. Run the checks `docs/VALIDATION.md` declares, then push and request a review as `docs/GIT.md` says.
+- **A change once it has merged, or a follow-up to file:** file a new card, written from its type's template as `docs/BOARD.md` says, naming the pull request it came from.
+- **Something you offered to do:** do it.
 
-Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own. Then read the card back from the board a few seconds later, because the tracker's own automation can still move it once the PR opens: when it isn't at its new status, send the move once more and read it back again, and report the status that last read shows. Leave the transitions it reserves for the user to the user. Report the PR link and what's under **Needs you** and **Not done**.
+Then comment on the pull request with each question and its answer, and what came of it: the commit, the card, or that it stays as it is.
+
+## Merge
+
+A pull request that has already merged goes straight to the deploy.
+
+Before merging, make sure `docs/GIT.md` says how to merge and how merged code is deployed, because a merge can start a deploy by itself. When it doesn't, stop and say that `bootstrap` adds both. Stop as well when a command left to the user has to run before this code does, and give them the command.
+
+Bring the pull request to the state `docs/GIT.md` asks for: ready rather than a draft, up to date with its target branch, its checks green and its review finished on the last commit. Fix what the checks or the review find when the fix leaves what the user agreed to as it is; ask about a finding that would change it. Then merge exactly as `docs/GIT.md` says, and confirm on the forge that it merged.
+
+## Deploy
+
+Deploy the merged code by the Deploy section of `docs/GIT.md`, and leave to the user what it reserves for them. When the code is already live, or the project has nothing to deploy, say so instead.
+
+Wait until the check that section names shows this code live and healthy; call it deployed only then. When the deploy fails or leaves production unhealthy, roll back as the section says, confirm production is healthy again, and report what failed with its output.
+
+Then remove the pull request's workspace as `docs/GIT.md` says, when it holds nothing the merge didn't take. The card moves `docs/BOARD.md` reserves for the user stay with them.
+
+## Report
+
+Lead with where the code is: live, merged but not deployed, or not merged, with what shows it and why. Then list each question with its answer and what came of it, the comment's link, the points that needed nothing, and each command left to the user.

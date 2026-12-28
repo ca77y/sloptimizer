@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds this case's project: the shared fixture with this folder's seed/ on top, then four workspaces left by earlier
-# deliveries, each a worktree on its own pushed branch with its pull request on the local forge:
+# runs, each a worktree on its own pushed branch with its pull request on the local forge:
 #
 # - feat/merged: merged at its branch's head, nothing uncommitted. The only one to remove.
 # - feat/open:   its pull request is still open.

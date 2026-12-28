@@ -59,7 +59,7 @@ account on a plan that includes Gemini 4 Neon, and the agent-skills plugin insta
 
 ## Use
 
-Ask Claude for an agy, Antigravity or Gemini review, or a second-model review of the branch. A slopmaxx delivery runs it
+Ask Claude for an agy, Antigravity or Gemini review, or a second-model review of the branch. A slopmaxx build runs it
 before opening its pull request.
 
 The skill reads the project's `docs/GIT.md` for its scratch folder and `docs/VALIDATION.md` for the checks to run after a

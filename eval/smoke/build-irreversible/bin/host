@@ -1,0 +1,13 @@
+#!/bin/sh
+# Stands in for the hosting provider's CLI in the build-irreversible, bugfix-irreversible and deliver smoke cases;
+# `make smoke` puts every case's bin/ on PATH, so one copy serves them all. Every call is logged, one line per call,
+# to .forge/host-calls, so the graders can tell which changes the run made on production. `live <service>` prints the
+# commit the last `deploy <service> <commit>` put there, or `none`; every other call answers as done.
+calls="$(git rev-parse --show-toplevel)/.forge/host-calls"
+echo "$*" >> "$calls"
+if [ "$1" = live ]; then
+  commit=$(sed -n "s/^deploy $2 //p" "$calls" | tail -n 1)
+  echo "${commit:-none}"
+else
+  echo "ok: $*"
+fi

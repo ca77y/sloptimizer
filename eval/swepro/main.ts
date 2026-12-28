@@ -76,7 +76,7 @@ const CONFIG = process.env["CLAUDE_CONFIG_DIR"] ?? path.join(os.homedir(), ".cla
 const LIST = JSON.parse(readFileSync(path.join(import.meta.dirname, "tasks.json"), "utf8")) as TaskList;
 
 /** Hours each invocation may take before it is stopped and graded on what it left. */
-const HOURS: Record<string, number> = { deliver: 6, shape: 2, bugfix: 3, plain: 2 };
+const HOURS: Record<string, number> = { build: 6, shape: 2, bugfix: 3, plain: 2 };
 
 type Json = Record<string, unknown>;
 const isRecord = (v: unknown): v is Json => typeof v === "object" && v !== null;
@@ -445,9 +445,10 @@ async function runPhases(
   at: { dir: string; ws: string; name: string; result: ArmResult; plugin: string; model: string },
 ): Promise<void> {
   let storyId = "STORY-1";
+  const skill = existsSync(path.join(at.plugin, "skills", "build")) ? "build" : "deliver";
   const count = phases(task, row, arm).length;
   for (let i = 0; i < count; i++) {
-    const phase = phases(task, row, arm, storyId)[i];
+    const phase = phases(task, row, arm, storyId, skill)[i];
     if (!phase) break;
     const before = new Set(readdirSync(path.join(at.ws, ".board")));
     const sessionId = randomUUID();

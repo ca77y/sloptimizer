@@ -6,11 +6,11 @@ How the repo and its plugins are built. The principles they are designed against
 
 - The repo is the `sloptimizer` Claude Code marketplace, listed in `.claude-plugin/marketplace.json`. The plugins are written for Claude Code and installed only through it, so a skill can rely on its plugin's agents and on Claude Code's own features.
 - Each plugin is a folder under `plugins/` with its manifest in `.claude-plugin/plugin.json`, its skills in `skills/`, and its agents in `agents/`. It ships no eval cases; those live in `eval/`.
-- `slopmaxx` takes work from an idea to a pull request. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
+- `slopmaxx` takes work from an idea to production: `shape` and `split` write cards, `build` and `bugfix` open pull requests, `deliver` merges and deploys them. `gslop` holds `agy-review` on its own, so a project installs the Antigravity dependency only when it wants that review.
 
 ## Skills and agents
 
-- A skill is an entry point: `skills/<name>/SKILL.md`, with `name` equal to the folder and a `description` that says when to use it. Its `references/` hold what only the skill needs, such as `split`'s plan bar or `deliver`'s spec template, and `resources/` hold files it copies into a project, such as `bootstrap`'s templates for project files.
+- A skill is an entry point: `skills/<name>/SKILL.md`, with `name` equal to the folder and a `description` that says when to use it. Its `references/` hold what only the skill needs, such as `split`'s plan bar or `build`'s spec template, and `resources/` hold files it copies into a project, such as `bootstrap`'s templates for project files.
 - The model starts a skill when a request matches its description, and the user can start it by typing its name, so a person asking in plain words and an autonomous session with no one to type a command get the same skill. `bootstrap` is the exception: it sets `disable-model-invocation`, so only the user starts it, because it sets a project up together with the user.
 - A skill may name another skill for the user to run next, as `split` names `shape`. No agent holds the `Skill` or `Agent` tool, so an agent starts neither.
 - `agy-review`, the only skill in `gslop`, is the one skill that reaches outside Claude Code: it runs Google's Antigravity CLI, `agy`, headless, so the review comes from a different tool and model. It is a skill, not an agent, because `agy` is already the independent reviewer and judging its findings needs the main session's context. It needs `agy` installed and signed in on the user's machine, and reports when it isn't.
@@ -18,7 +18,7 @@ How the repo and its plugins are built. The principles they are designed against
 
 | Agent       | Model  | Does                                                                                                                       | Dispatched by              |
 | ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `qa`        | opus   | reproduces a bug from the report alone, or checks a change against its card; writes only under `qa/` in the scratch folder | `deliver`, `bugfix`        |
+| `qa`        | opus   | reproduces a bug from the report alone, or checks a change against its card; writes only under `qa/` in the scratch folder | `build`, `bugfix`          |
 | `reviewer`  | sonnet | reviews a draft card, plan or document against a checklist; report-only                                                    | `shape`, `split`, `spike`  |
 | `librarian` | sonnet | answers from the existing library; read-only                                                                               | `ask`, `research`, `spike` |
 | `scout`     | sonnet | fetches sources for one sub-question and saves raw notes                                                                   | `research`, `spike`        |
@@ -36,14 +36,14 @@ A skill knows nothing about a project until it reads the project's own files, an
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `docs/BOARD.md`      | how the tracker is reached, each operation's binding, the card types, statuses and which moves are the user's            |
 | `docs/templates/`    | one template per card type: tracker fields in frontmatter, the description layout, the bar before writing, the checklist |
-| `docs/GIT.md`        | how each delivery's work is isolated, branches, commits, pushes, PRs and restrictions                                    |
+| `docs/GIT.md`        | how each run's work is isolated, branches, commits, pushes, PRs, merging, deploying and restrictions                     |
 | `docs/VALIDATION.md` | the checks, how to run the app per workspace, how each kind of change is validated and proven, and review                |
 | the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them    |
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                       |
 
-- `shape` reads the project's docs, library and code as they stand on the default branch, whatever branch the checkout is on, because a card is delivered from there.
+- `shape` reads the project's docs, library and code as they stand on the default branch, whatever branch the checkout is on, because a card is built from there.
 - The plugin carries no project rules, no card templates and no defaults of its own. Every skill but `bootstrap` runs in a project `bootstrap` has set up, and takes these files as given.
-- Because the rules live in the project's files, an eval's scaffold can declare its own: the smoke cases and the SWE-bench setup have deliveries work on a branch in the checkout, without a worktree.
+- Because the rules live in the project's files, an eval's scaffold can declare its own: the smoke cases and the SWE-bench setup have runs work on a branch in the checkout, without a worktree.
 
 ## Source of truth
 

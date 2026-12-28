@@ -29,7 +29,8 @@ make eval-release                  # keep the newest run as this version's repor
 - `TASKS` limits a run to some tasks: a kind (`story`, `bugfix`, `trivial`), `shape` for the shape → story tasks, or
   any part of an instance id, separated by commas. A term that names no task stops the run.
 - `ARMS` is `slopmaxx`, `plain`, or both (the default). `slopmaxx@<git ref>` adds the plugin as a commit or tag has
-  it, for a version no release holds results for.
+  it, for a version no release holds results for. Up to 0.10.0 the `build` skill was called `deliver`; the eval starts
+  whichever name that version has.
 - `MODEL` sets the model of every arm's main session (default `claude-opus-5-5`). A model the price list in `lib.ts`
   doesn't know is costed by Claude Code's own figure.
 - `RUNS` runs each task and arm that many times (default 1).
@@ -39,7 +40,7 @@ make eval-release                  # keep the newest run as this version's repor
 - `SWEPRO_WORK=<dir>` moves the arms' repositories out of the system temp folder; on Docker Desktop, it must be a
   folder Docker can share.
 
-A story delivery can take hours; a plain run of the same task takes minutes. Start with one task per kind, for example
+A story build can take hours; a plain run of the same task takes minutes. Start with one task per kind, for example
 `make eval TASKS=96b997802e,a02e22e902,7cbfb812ef`.
 
 ## Releases
@@ -69,9 +70,9 @@ For each task and arm:
    servers, so your own plugins, hooks, and settings stay out of both arms, and without WebFetch or WebSearch, so
    neither arm can look up the upstream fix. Its Bash tool runs in bash on every machine (`SHELL=/bin/bash`):
    - slopmaxx: a copy of `plugins/slopmaxx` in the temp folder, and
-     `/slopmaxx:deliver` with the task text, `/slopmaxx:bugfix` with the task text, or `/slopmaxx:deliver STORY-1`,
+     `/slopmaxx:build` with the task text, `/slopmaxx:bugfix` with the task text, or `/slopmaxx:build STORY-1`,
      each working as the setup's `docs/GIT.md` says: on the branch `swepro` in the checkout. A shape → story
-     task first runs `/slopmaxx:shape` on the problem statement and interface, then deliver on the card shape filed.
+     task first runs `/slopmaxx:shape` on the problem statement and interface, then build on the card shape filed.
    - plain: the task text and a pointer to `docs/VALIDATION.md`.
 4. Takes the arm's final code as a patch on the seed, leaving out the setup files.
 5. Grades the patch in a fresh container of the task's published image with the task's own verifier, which applies
@@ -79,7 +80,7 @@ For each task and arm:
    reported as a regression.
 
 Each task's text is its problem statement, requirements, and interface. The shape → story tasks withhold the
-requirements from shape and from plain Claude Code, so shape and the delivery decide them.
+requirements from shape and from plain Claude Code, so shape and the build decide them.
 
 The local forge runs no review after the PR opens, so review rounds a real forge would trigger are neither run nor
 costed. The plugin arm is graded on the code it leaves either way.

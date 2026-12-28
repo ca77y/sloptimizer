@@ -5,17 +5,17 @@ How work moves through git and the forge in this project.
 ## Repository
 
 - Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only story branches, only to `origin`.
-- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch. Work outside a delivery happens on `master` in the root checkout, committed only when the user asks.
+- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch. Work outside a branch of its own happens on `master` in the root checkout, committed only when the user asks.
 
 ## Workspace
 
-Every delivery runs in a worktree of its own, branched from the latest `master`, so deliveries run in parallel.
+Every run that changes the repo works in a worktree of its own, branched from the latest `master`, so runs go on in parallel.
 
 - Branch name: `<commit type>/<lowercase card id>-<slug>`, for example `feat/smr-412-trigger-evals`; without a card, `<commit type>/<slug>`. The slug is lowercase kebab-case.
 - Assigned branches: a session that is handed a branch of its own, such as a cloud thread's `claude/project-thread-<id>`, uses the branch name above for card work instead, and has the user's explicit permission to create and push it. The card id in the branch name is what links the PR to its Linear card.
 - Where the work happens: a worktree at `.worktrees/<branch>` in the root checkout, ignored by git, created with `git fetch origin master` then `git worktree add .worktrees/<branch> -b <branch> origin/master`; for an existing branch, `git worktree add .worktrees/<branch> <branch>`.
 - Preparing it: `npm ci` from its root.
-- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge authorizes this.
+- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge or deliver the PR authorizes this.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
 - Spike prototypes: a local branch `spike/<slug>` in the worktree `.worktrees/spike/<slug>`, never pushed, deleted when the spike's findings are written.
 
@@ -35,16 +35,26 @@ Every delivery runs in a worktree of its own, branched from the latest `master`,
   5. Once its findings are handled, turn the PR into a draft with `gh pr ready <number> --undo` when a question only the user can answer still blocks merging, and put that question first under **Needs you**. A call the user only needs to confirm leaves the PR ready. The card stays in `In Review`.
   6. When the user has answered and the change is pushed, mark the PR ready with `gh pr ready <number>` before requesting the review in step 2, so the review doesn't skip it as a draft.
 - Update the body with `gh pr edit <number> --body-file <file>`; read it with `gh pr view <number> --json title,body,url,comments,reviews` and `gh pr diff <number>`; comment with `gh pr comment <number> --body <text>`.
+- Merging: when the required checks are green on the PR's head commit, the review of that commit is finished with its findings handled, and the PR isn't a draft and has no conflict: `gh api -X PUT repos/ca77y/sloptimizer/pulls/<number>/merge -f merge_method=squash -f sha=<head commit>`. It has merged when the answer says `"merged": true`. A request to deliver a PR authorizes this.
 - Title: an imperative sentence naming the outcome.
 - Description: four parts in this order: **What changes**, **Needs you**, **Why trust it**, **Not done**.
 - Required checks: the `Check` workflow's `lint` and `test` jobs.
+
+## Deploy
+
+Users get a plugin change when its version goes up, so the nearest thing to a deploy here is a release: `make release VERSIONS="<plugin>=<x.y.z> ..."` from the root checkout on an up-to-date `master`.
+
+- Deploying: only when the request asks for a release. Otherwise a delivery ends at the merge; report that the change is merged and waits for the next release. A change to neither plugin has nothing to release.
+- Telling it is live: `git fetch origin master`, then `git show origin/master:plugins/<plugin>/.claude-plugin/plugin.json` shows the new version.
+- Rolling back: a revert through a PR, then another release. A version is never lowered.
+- Left to the user: choosing to release, and the new version.
 
 ## Restrictions
 
 Agents never do these unless the user asks:
 
 - Commit to or push `master`.
-- Merge a PR, enable auto-merge, or close one.
+- Merge a PR, enable auto-merge, or close one. A request to deliver a PR asks for its merge.
 - Force-push, amend or rebase pushed history, or delete a branch, tag or remote ref, apart from the cleanup after a merge.
 - Remove a worktree, apart from the cleanup after a merge.
 - Cut a release, add a remote, or touch another repository. A release is the plugin's `version` bump committed and pushed to `master`; the repo uses no git tags.

@@ -15,7 +15,7 @@ install: ## Once per clone: the dev tools and the pre-commit hook
 telemetry: ## Install or restart the telemetry collector and GCS sync (docs/TELEMETRY.md)
 	telemetry/install.sh
 
-# What the pre-commit hook runs. It leaves the tests out, so a delivery can commit a failing test before its fix.
+# What the pre-commit hook runs. It leaves the tests out, so a build can commit a failing test before its fix.
 lint: typecheck ## Every static check except the tests
 	npm run --silent lint:format
 	npm run --silent lint:md

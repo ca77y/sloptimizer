@@ -19,7 +19,7 @@ const role = (arm: Arm): "plugin" | "plain" => (arm === "plain" ? "plain" : "plu
 export interface Task {
   id: string;
   kind: Kind;
-  /** A story whose card shape writes from the problem statement and interface, before deliver runs on it. */
+  /** A story whose card shape writes from the problem statement and interface, before build runs on it. */
   shape: boolean;
   size: string;
   note: string;
@@ -91,7 +91,7 @@ const section = (heading: string, body: string): string => `## ${heading}\n\n${b
 
 /**
  * The task text an arm is given: the problem statement, then the requirements, then the interface. A shape → story
- * task withholds the requirements, so shape and the delivery decide them.
+ * task withholds the requirements, so shape and the build decide them.
  */
 export function workItem(row: Row, opts: { requirements: boolean }): string {
   return [
@@ -117,7 +117,7 @@ export function titleOf(problem: string): string {
   return (line ?? "Untitled task").slice(0, 120);
 }
 
-/** The story card deliver runs on, in the local board's layout. */
+/** The story card build runs on, in the local board's layout. */
 export function storyCard(row: Row): string {
   return [
     `# ${titleOf(row.problem_statement)}`,
@@ -136,13 +136,14 @@ export interface Phase {
   prompt: string;
 }
 
-export function phases(task: Task, row: Row, arm: Arm, storyId = "STORY-1"): Phase[] {
+/** `skill` is what the arm's plugin calls its build skill: versions up to 0.10.0 named it `deliver`. */
+export function phases(task: Task, row: Row, arm: Arm, storyId = "STORY-1", skill = "build"): Phase[] {
   const text = workItem(row, { requirements: !task.shape });
   if (arm === "plain")
     return [{ name: "plain", prompt: `${text}\n\nVALIDATION.md says how to run code and the checks.` }];
   if (task.kind === "bugfix") return [{ name: "bugfix", prompt: `/${PLUGIN}:bugfix ${text}` }];
-  if (task.kind === "trivial") return [{ name: "deliver", prompt: `/${PLUGIN}:deliver ${text}` }];
-  const story = { name: "deliver", prompt: `/${PLUGIN}:deliver ${storyId}` };
+  if (task.kind === "trivial") return [{ name: "build", prompt: `/${PLUGIN}:${skill} ${text}` }];
+  const story = { name: "build", prompt: `/${PLUGIN}:${skill} ${storyId}` };
   return task.shape ? [{ name: "shape", prompt: `/${PLUGIN}:shape ${text}` }, story] : [story];
 }
 
@@ -338,7 +339,7 @@ How work moves through git and the forge in this project.
 
 ## Workspace
 
-How each delivery's work is isolated. Nothing else runs in this checkout, and the task container mounts only it.
+How each run's work is isolated. Nothing else runs in this checkout, and the task container mounts only it.
 
 - Branch name: \`${BRANCH}\`, from \`main\`.
 - Where the work happens: this checkout, on the branch, switched to with \`git switch -c ${BRANCH} main\`, or \`git switch ${BRANCH}\` when it exists; no worktree.

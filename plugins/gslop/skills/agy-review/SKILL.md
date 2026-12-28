@@ -9,9 +9,9 @@ A second model reviews the branch before it is pushed: Google's Antigravity CLI,
 
 ## Run
 
-The review covers the current state of the workspace the change is in, against its base: committed, uncommitted and untracked changes since it last matched the base, whether on a branch or on the default branch itself. The workspace is the delivery's worktree inside a delivery, as `docs/GIT.md` sets it, and otherwise the checkout the user is working in. The base is `origin/HEAD` (the default branch when there is no remote), or the one the user names.
+The review covers the current state of the workspace the change is in, against its base: committed, uncommitted and untracked changes since it last matched the base, whether on a branch or on the default branch itself. The workspace is the run's worktree inside a build or bug fix, as `docs/GIT.md` sets it, and otherwise the checkout the user is working in. The base is `origin/HEAD` (the default branch when there is no remote), or the one the user names.
 
-The reviewer judges the change against what was asked for, so write that to `<scratch>/agy-review/request.md` first: the card with its acceptance criteria inside a delivery, and otherwise the change as the user described it.
+The reviewer judges the change against what was asked for, so write that to `<scratch>/agy-review/request.md` first: the card with its acceptance criteria inside a build or bug fix, and otherwise the change as the user described it.
 
 `agy` reviews the folder it starts in, so start it in that workspace. It has no read-only mode, so note the workspace's `git status --porcelain` and `git diff HEAD | git hash-object --stdin` before it runs, to tell afterwards whether it changed anything. Then, with the workspace's absolute path as `<workspace>`, this skill's folder as `<skill>` and the base as `<base>`:
 
@@ -32,7 +32,7 @@ agy -p "Base: <base>. Request: <scratch>/agy-review/request.md. $(cat <skill>/re
 
   > No agy review ran: agy's usage quota is reached. It resets in RESET. Rerun the review after that.
 
-  When `agy` gave no reset time, the second sentence is "agy gave no reset time." The caller then knows the change went unreviewed: inside a delivery, the review goes under Not done.
+  When `agy` gave no reset time, the second sentence is "agy gave no reset time." The caller then knows the change went unreviewed: inside a build or bug fix, the review goes under Not done.
 
 - Any other stop, a missing `agy` or empty output among them: report the error `agy` gave and the fix it points to.
 
@@ -47,7 +47,7 @@ The findings come from a reviewer without your context: weigh each as advice, an
 - Settle each doubt the reviewer lists the same way: it is a finding once the code shows it, and dropped otherwise.
 - One round: the fixes are not sent back for another review.
 
-Inside a delivery, commit the fixes as `docs/GIT.md` says; otherwise leave them uncommitted for the user.
+Inside a build or bug fix, commit the fixes as `docs/GIT.md` says; otherwise leave them uncommitted for the user.
 
 ## Report
 

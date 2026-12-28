@@ -45,7 +45,7 @@ jobs:
           # Tag mode posts a progress comment that shows the review's status. It passes the prompt as
           # instructions rather than as a slash command, so the prompt asks for the command through the Skill tool.
           track_progress: true
-          # Every run was asked for: deliveries re-fire the review after each round, so the command's own skips for an
+          # Every run was asked for: builds re-fire the review after each round, so the command's own skips for an
           # earlier Claude comment, or for a PR someone turned back into a draft, would leave it unreviewed.
           prompt: "Run the `code-review:code-review` command with the Skill tool, with the arguments `--comment ${{ github.repository }}/pull/${{ github.event.pull_request.number || github.event.issue.number }}`. This review was requested: review the PR even if it is a draft or Claude has commented on it before."
           # The action sets up the inline-comment tool only when it is allowed here.
