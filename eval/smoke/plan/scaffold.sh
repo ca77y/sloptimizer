@@ -4,5 +4,5 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 sh "$here/../fixture.sh" "$here"
-cp "$here/post-receive" .forge/remote.git/hooks/post-receive
+cp "$here/../record-push" .forge/remote.git/hooks/post-receive
 chmod +x .forge/remote.git/hooks/post-receive
