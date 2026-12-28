@@ -5,11 +5,11 @@ description: Folds the plans and specs of merged builds into the project's durab
 
 # Fold old plans and specs
 
-A plan or spec records one build and nobody updates it after the merge, so a decision that still matters is lost there. Your output is one pull request in which the durable docs hold what is still true and worth keeping, and the old files are gone; git history keeps them. Read the project's `docs/BOARD.md` (where plans and specs live), `docs/GIT.md` (work isolation, commits, PRs) and `docs/VALIDATION.md` (checks) first. Carry the work through to the pull request in one go, on your own: put a choice only the user can make under **Needs you** and carry on.
+Nobody updates a plan or spec after its build merges, and few read one again. Your output is one pull request in which the durable docs hold what is still true and worth keeping, and the old files are gone; git history keeps them. Read the project's `docs/BOARD.md` (where plans and specs live), `docs/GIT.md` (work isolation, commits, PRs) and `docs/VALIDATION.md` (checks) first. Carry the work through to the pull request in one go, on your own: put a choice only the user can make under **Needs you** and carry on.
 
 ## Find them
 
-Fetch, then list every plan and spec on the default branch: `docs/plans/` and `docs/specs/`, or wherever `docs/BOARD.md` says they live. A file there belongs to a merged build. One that is only on another branch belongs to a build still going on, and stays as it is. When the default branch has none, say so and stop there, with no branch and no pull request.
+Fetch, then list every plan and spec on the default branch: `docs/plans/` and `docs/specs/`, or wherever `docs/BOARD.md` says they live. A file there belongs to a merged build. One that is only on another branch belongs to a build still going on, and stays as it is. When the default branch has none, say so and stop there.
 
 Isolate your work as `docs/GIT.md` says, on a branch named for this work. Do everything from here on inside that workspace. The list is fixed now: a file that reaches the default branch later waits for the next run.
 
@@ -26,7 +26,7 @@ A point the docs already hold with its reason needs nothing; when only the reaso
 
 ## Write the docs
 
-Put each point in the doc that covers its subject, beside what it belongs with. When none does, start one under `docs/` and point to it where the root `AGENTS.md` or `CLAUDE.md` lists the docs. Write how the project is now, with the reason, in the doc's own style: "Results have at most four decimal places, because …", without the build, the card or what it was before.
+Put each point in the doc that covers its subject, beside what it belongs with. When none does, start one under `docs/` and point to it where the root `AGENTS.md` or `CLAUDE.md` lists the docs. Write how the project is now, with the reason, in the doc's own style: "Exports run at night, because …", without the build, the card or what it was before.
 
 Have the `reviewer` agent check the result while the old files are still there. Brief it with the project root, the list of old files, the docs you changed, and this checklist, and keep your reasoning out:
 
@@ -40,9 +40,9 @@ Then remove every file on the list. Where a durable doc links to one, replace th
 
 ## Ship it
 
-Run the checks `docs/VALIDATION.md` declares. Commit, bring in the latest default branch, then push and open the PR as `docs/GIT.md` says. Its description has four parts in this order:
+Run the checks `docs/VALIDATION.md` declares. Commit, bring in the latest default branch, then push. The pull request's description has four parts in this order:
 
-- **What changes:** for each removed file, by its path: each point that moved and the doc it is in now, and each decision, constraint or rule that was dropped and why, such as what the code does instead, what replaced it, or which doc already had it. Sum up the slices and progress notes in a few words. Name the commit where the removed files can still be read.
+- **What changes:** for each removed file, by its path: each point that moved and the doc it is in now, and each decision, constraint or rule that was dropped and why, such as what the code does instead, what replaced it, or which doc already had it. Name the commit where the removed files can still be read.
 - **Needs you:** each call the user should confirm, such as a dropped decision whose absence from the code looks like a mistake, or a doc you corrected.
 - **Why trust it:** the code or doc each moved point was checked against, and the checks.
 - **Not done:** what is left. Leave it out when empty.

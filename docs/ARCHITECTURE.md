@@ -30,7 +30,7 @@ How the repo and its plugins are built. The principles they are designed against
 
 ## The project contract
 
-A skill knows nothing about a project until it reads the project's own files, and treats them as ground truth. `bootstrap` writes them with the user; every other skill only reads them, except `fold`, which adds to them what still holds from old plans and specs, in a pull request the user reviews.
+A skill knows nothing about a project until it reads the project's own files, and treats them as ground truth. `bootstrap` writes them with the user; every other skill only reads them, except `fold`, which may edit them, like any durable doc, in a pull request the user reviews.
 
 | File                 | What the skills read from it                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 - A card holds why and what, never how: no code locations, and no description of how the code works now.
 - The how of one build is committed on its branch and merges with its pull request, as two documents. A plan, under `docs/plans/`, is what the user reviewed: behaviour and decisions, with no source file or line. A spec, under `docs/specs/`, is how `build` carried it out; `build` writes one for every change of more than one slice, planned or not. During the build the plan records only which slices are done and which decisions were replaced, and the spec holds the rest of the progress, so a stopped build resumes from its branch.
 - After the merge, a plan or spec is a record of that build, not a durable doc: nobody updates it, and no skill reads it as a description of how the product works now. Each file says so at its top, so whoever opens it knows. One that is on the default branch belongs to a merged build, so `plan` and `build` never take it for the one to work on.
-- `fold` ends that record: it moves each decision, constraint and rule that the code still follows but can't show by itself into the doc that covers it, worded as how the project is now, and removes every plan and spec on the default branch in the same pull request. Git history keeps them. A decision the code no longer follows is dropped, not restored: the code is the source of truth, and the pull request says what was dropped, so the user can object.
+- `fold` ends that record: in one pull request it moves what still holds into the durable docs, correcting them where they are wrong, and removes every plan and spec on the default branch. The code is the source of truth, so a decision it no longer follows is dropped, not restored.
 - `qa` gets the plan as the user reviewed it, whole, and nothing the build added, so it judges the change by what was agreed. The evidence for having a plan at all is in [`spikes/smr-507-plan-skill-for-long-tasks.md`](spikes/smr-507-plan-skill-for-long-tasks.md); that spike proposed deleting the plan and using it as the spec, which the rules here replace.
 
 ## Tooling

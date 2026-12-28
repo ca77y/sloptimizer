@@ -16,4 +16,4 @@ docs/
 ```
 
 - Docs explain a rule; the skill, agent or reference under `plugins/` enforces it.
-- Update a doc in the same change that alters what it describes. Plans, specs and spike findings are records and stay as they were merged.
+- Update a doc in the same change that alters what it describes. Plans, specs and spike findings are records and stay as they were merged, until the `fold` skill moves what still holds from the plans and specs into the docs and removes them.
