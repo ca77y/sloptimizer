@@ -15,6 +15,11 @@ const REQUESTS: Record<string, RegExp[]> = {
     /\b(?:deliver|deploy|merge|ship)\s.{0,40}\b(?:pr|pull request|[a-z]{2,5}-\d+)\b/i,
     /\b(?:go|walk me) through\s.{0,40}\b(?:needs you|not done|open points|pr|pull request)\b/i,
   ],
+  "slopmaxx:release": [
+    /^(?:can you |let'?s |please )?release\b/i,
+    /\b(?:cut|do|make|publish|ship)\s.{0,20}\b(?:release|version)\b/i,
+    /\bship (?:what|everything)\b/i,
+  ],
   "slopmaxx:research": [/^(?:can you |let'?s |please )?research\b/i],
   "slopmaxx:shape": [/\b(?:add|create|file|open|reshape|write)\s.{0,40}\b(?:cards?|issues?|tickets?)\b/i],
   "slopmaxx:spike": [/(?:^|\b(?:do|run|start) (?:a|the|this) )spike\b/i],

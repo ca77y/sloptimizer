@@ -253,7 +253,7 @@ test("the telemetry-audit skill says what each fact category answers", () => {
   );
 });
 
-test("building a card and delivering a pull request are told apart by their wording", () => {
+test("building a card, delivering a pull request and releasing are told apart by their wording", () => {
   const expected = (skill: string, prompts: string[]) => {
     for (const prompt of prompts) assert.deepEqual(expectedSkills(prompt), [skill], prompt);
   };
@@ -265,7 +265,9 @@ test("building a card and delivering a pull request are told apart by their word
     "ship the footer pull request",
     "go through the open points of 24",
   ]);
+  expected("slopmaxx:release", ["release slopmaxx 0.11.0", "cut a release", "ship what has merged since the last one"]);
   assert.deepEqual(expectedSkills("merge master to it"), []);
+  assert.deepEqual(expectedSkills("what did the last release change?"), []);
 });
 
 test("every skill the model can start has a missed-trigger rule", () => {
