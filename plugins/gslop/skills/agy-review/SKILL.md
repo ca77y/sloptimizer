@@ -9,24 +9,28 @@ A second model reviews the branch before it is pushed: Google's Antigravity CLI,
 
 ## Run
 
-The review covers the current state of the workspace the change is in, against its base: committed, uncommitted and untracked changes since it last matched the base, whether on a branch or on the default branch itself. The workspace is the run's worktree inside a build or bug fix, as `docs/GIT.md` sets it, and otherwise the checkout the user is working in. The base is `origin/HEAD` (the default branch when there is no remote), or the one the user names.
+The review covers the workspace the change is in as it stands when the copy below is made, against its base: committed, uncommitted and untracked changes since it last matched the base, whether on a branch or on the default branch itself. The workspace is the run's worktree inside a build or bug fix, as `docs/GIT.md` sets it, and otherwise the checkout the user is working in. The base is `origin/HEAD` (the default branch when there is no remote), or the one the user names.
 
 The reviewer judges the change against what was asked for, so write that to `<scratch>/agy-review/request.md` first: the card with its acceptance criteria inside a build or bug fix, and otherwise the change as the user described it.
 
-`agy` reviews the folder it starts in, so start it in that workspace. It has no read-only mode, so note the workspace's `git status --porcelain` and `git diff HEAD | git hash-object --stdin` before it runs, to tell afterwards whether it changed anything. Then, with the workspace's absolute path as `<workspace>`, this skill's folder as `<skill>` and the base as `<base>`:
+`agy` has no read-only mode, so it reviews a copy of the workspace. Make the copy, with this skill's folder as `<skill>` and the base as `<base>`; the command prints the copy's folder:
 
 ```sh
 cd <workspace>
-mkdir -p <scratch>/agy-review
-agy -p "Base: <base>. Request: <scratch>/agy-review/request.md. $(cat <skill>/references/brief.md)" \
-  --model gemini-4-neon-high \
-  --output-format json \
-  --json-schema <skill>/references/findings.schema.json \
-  --print-timeout 20m > <scratch>/agy-review/review.json 2> <scratch>/agy-review/review.err
+sh <skill>/scripts/review.sh copy <base>
 ```
 
-- Gemini 4 Neon is the reviewer. Use another model only when the user names one; `agy models` lists the slugs.
-- A review takes minutes; run it in the background and wait for it to finish.
+Then review it in the background, with that folder as `<copy>`. The copy leaves out what git ignores, so install the project's dependencies in it first, the way `docs/GIT.md` prepares a workspace, for the reviewer to run its checks; leave `<install>` out when there are none:
+
+```sh
+cd <workspace>
+(cd <copy> && <install>) > <scratch>/agy-review/install.log 2>&1
+sh <skill>/scripts/review.sh review <copy> <scratch>/agy-review
+```
+
+The workspace is yours to edit from the moment the copy exists: carry on with any other work, such as fixes from another review. A review takes minutes; judge it once it has finished. The script briefs `agy` with `references/brief.md`, for an answer in the shape of `references/findings.schema.json`; it leaves `review.json`, `review.err` and `reviewer.diff` in `<scratch>/agy-review` and removes the copy.
+
+- Gemini 4 Neon is the reviewer. Use another model only when the user names one, as a last argument to `review`; `agy models` lists the slugs.
 - The result is one JSON object in `review.json`: `status` is `SUCCESS` and the review is in `structured_output`. Anything else means no review happened. Tell which stop it was from the object's `error` and from `review.err`, then answer as below and end the skill there. One `agy` run is the whole review: a rerun is the caller's, once its cause is fixed.
 - `agy` stopped on its usage quota when its `error` says the quota is reached, or `review.err` shows `RESOURCE_EXHAUSTED` or code 429. Answer with exactly this, with RESET the reset time as `agy` wrote it, such as `2h2m36s`:
 
@@ -35,12 +39,11 @@ agy -p "Base: <base>. Request: <scratch>/agy-review/request.md. $(cat <skill>/re
   When `agy` gave no reset time, the second sentence is "agy gave no reset time." The caller then knows the change went unreviewed: inside a build or bug fix, the review goes under Not done.
 
 - Any other stop, a missing `agy` or empty output among them: report the error `agy` gave and the fix it points to.
-
-When the status or diff hash changed, the reviewer touched the checkout: show the user what changed, and leave it for them to keep or discard.
+- `reviewer.diff` holds what the reviewer changed in its copy, none of it in the workspace. It is usually empty.
 
 ## Judge
 
-The findings come from a reviewer without your context: weigh each as advice, and decide by the code. For each one, read the code it points at and the code around it, repeat its evidence where that is a command or test, and decide whether it holds up.
+The findings come from a reviewer without your context: weigh each as advice, and decide by the code. The review describes the change as it stood when the copy was made, so judge it by the workspace's code now: a finding your own edits have since settled needs only a line saying so. For each one, read the code it points at and the code around it, repeat its evidence where that is a command or test, and decide whether it holds up.
 
 - Fix what holds up, with a failing test first when it is a behaviour bug, and run the checks `docs/VALIDATION.md` declares.
 - Leave what doesn't, with one line on why.
@@ -51,4 +54,4 @@ Inside a build or bug fix, commit the fixes as `docs/GIT.md` says; otherwise lea
 
 ## Report
 
-Report the model that reviewed, the reviewer's summary, each finding with its category and severity, and each doubt, with what you did about it (fixed, or left and why), and anything the review didn't cover.
+Report the model that reviewed, the reviewer's summary, each finding with its category and severity, and each doubt, with what you did about it (fixed, or left and why), and anything the review didn't cover. When `reviewer.diff` isn't empty, name each file the reviewer changed, and say that its changes stayed out of the workspace and are in that file.
