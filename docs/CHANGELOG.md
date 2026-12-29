@@ -2,6 +2,11 @@
 
 What each released plugin version changed, newest first. The changelog starts at the versions below; for anything older, see the git history.
 
+## slopmaxx 0.13.0 (2026-12-29)
+
+- `research` can now run as `ephemeral`: it answers in the conversation, from new sources and checked by a clerk, and leaves no file, branch, pull request or board change. Start it with `/slopmaxx:research ephemeral <question or card>`, or ask in plain words for research that saves nothing. The default, `persistent`, works as before ([#35](https://github.com/ca77y/sloptimizer/pull/35)).
+- Released without the full eval, at the maintainer's request.
+
 ## slopmaxx 0.12.0 (2026-12-28)
 
 - `bootstrap` writes a `CLAUDE.md` holding `@AGENTS.md` beside each `AGENTS.md`, so Claude Code loads it, and no longer points one `AGENTS.md` to another. Run it again in projects that are already set up ([d88a334](https://github.com/ca77y/sloptimizer/commit/d88a334)).
