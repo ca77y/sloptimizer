@@ -17,10 +17,10 @@ const files = (rel: string): string[] =>
     .filter((f) => f.isFile())
     .map((f) => path.relative(path.join(ROOT, rel), path.join(f.parentPath, f.name)));
 
-/** The paths under `references/` or `resources/` that a text names, in prose or inside a command. */
+/** The paths under `references/`, `resources/` or `scripts/` that a text names, in prose or inside a command. */
 const namedPaths = (md: string): string[] =>
   md
-    .matchAll(/\b((?:references|resources)\/[\w./-]*\w)/g)
+    .matchAll(/\b((?:references|resources|scripts)\/[\w./-]*\w)/g)
     .map((m) => m[1] ?? "")
     .toArray();
 
