@@ -14,7 +14,15 @@ tree_of() (
   tmp=$(mktemp -d)
   cp -p "$(git rev-parse --git-path index)" "$tmp/index"
   export GIT_INDEX_FILE="$tmp/index"
-  git add -A
+  git add -u
+  # Untracked files and links only: Claude Code's sandbox also shows device files in the workspace, and git refuses those.
+  git ls-files -z --others --exclude-standard | xargs -0 sh -c '
+    for f do
+      shift
+      if [ -f "$f" ] || [ -L "$f" ]; then set -- "$@" "$f"; fi
+    done
+    [ $# -eq 0 ] || git --literal-pathspecs add -- "$@"
+  ' sh
   git write-tree
   rm -rf "$tmp"
 )
