@@ -20,18 +20,18 @@ cd <workspace>
 sh <skill>/scripts/review.sh copy <base>
 ```
 
-Then review it in the background, with that folder as `<copy>`. The copy leaves out what git ignores, so install the project's dependencies in it first, the way `docs/GIT.md` prepares a workspace, for the reviewer to run its checks; leave `<install>` out when there are none:
+Then start the review in the background, with that folder as `<copy>`. The copy leaves out what git ignores, so when the project's checks need installed dependencies, the same background command first installs them in `<copy>`, the way `docs/GIT.md` prepares a workspace:
 
 ```sh
 cd <workspace>
-(cd <copy> && <install>) > <scratch>/agy-review/install.log 2>&1
 sh <skill>/scripts/review.sh review <copy> <scratch>/agy-review
 ```
 
-The workspace is yours to edit from the moment the copy exists: carry on with any other work, such as fixes from another review. A review takes minutes; judge it once it has finished. The script briefs `agy` with `references/brief.md`, for an answer in the shape of `references/findings.schema.json`; it leaves `review.json`, `review.err` and `reviewer.diff` in `<scratch>/agy-review` and removes the copy.
+The workspace is yours to edit from the moment the copy exists: carry on with any other work, such as fixes from another review. A review takes minutes; judge it once it has finished. It leaves `review.json`, `review.err` and `reviewer.diff` in `<scratch>/agy-review` and removes the copy.
 
+- `agy` gets `references/brief.md` as its brief.
 - Gemini 4 Neon is the reviewer. Use another model only when the user names one, as a last argument to `review`; `agy models` lists the slugs.
-- The result is one JSON object in `review.json`: `status` is `SUCCESS` and the review is in `structured_output`. Anything else means no review happened. Tell which stop it was from the object's `error` and from `review.err`, then answer as below and end the skill there. One `agy` run is the whole review: a rerun is the caller's, once its cause is fixed.
+- The result is one JSON object in `review.json`: `status` is `SUCCESS` and the review is in `structured_output`, in the shape of `references/findings.schema.json`. Anything else means no review happened. Tell which stop it was from the object's `error` and from `review.err`, then answer as below and end the skill there. One `agy` run is the whole review: a rerun is the caller's, once its cause is fixed.
 - `agy` stopped on its usage quota when its `error` says the quota is reached, or `review.err` shows `RESOURCE_EXHAUSTED` or code 429. Answer with exactly this, with RESET the reset time as `agy` wrote it, such as `2h2m36s`:
 
   > No agy review ran: agy's usage quota is reached. It resets in RESET. Rerun the review after that.
@@ -39,11 +39,10 @@ The workspace is yours to edit from the moment the copy exists: carry on with an
   When `agy` gave no reset time, the second sentence is "agy gave no reset time." The caller then knows the change went unreviewed: inside a build or bug fix, the review goes under Not done.
 
 - Any other stop, a missing `agy` or empty output among them: report the error `agy` gave and the fix it points to.
-- `reviewer.diff` holds what the reviewer changed in its copy, none of it in the workspace. It is usually empty.
 
 ## Judge
 
-The findings come from a reviewer without your context: weigh each as advice, and decide by the code. The review describes the change as it stood when the copy was made, so judge it by the workspace's code now: a finding your own edits have since settled needs only a line saying so. For each one, read the code it points at and the code around it, repeat its evidence where that is a command or test, and decide whether it holds up.
+The findings come from a reviewer without your context: weigh each as advice, and decide by the code. Judge by the workspace's code as it is now: a finding your own edits have since settled needs only a line saying so. For each one, read the code it points at and the code around it, repeat its evidence where that is a command or test, and decide whether it holds up.
 
 - Fix what holds up, with a failing test first when it is a behaviour bug, and run the checks `docs/VALIDATION.md` declares.
 - Leave what doesn't, with one line on why.
@@ -54,4 +53,4 @@ Inside a build or bug fix, commit the fixes as `docs/GIT.md` says; otherwise lea
 
 ## Report
 
-Report the model that reviewed, the reviewer's summary, each finding with its category and severity, and each doubt, with what you did about it (fixed, or left and why), and anything the review didn't cover. When `reviewer.diff` isn't empty, name each file the reviewer changed, and say that its changes stayed out of the workspace and are in that file.
+Report the model that reviewed, the reviewer's summary, each finding with its category and severity, and each doubt, with what you did about it (fixed, or left and why), and anything the review didn't cover. When `reviewer.diff`, what the reviewer changed in its copy, isn't empty, name each file in it, and say that those changes stayed out of the workspace and are kept there.

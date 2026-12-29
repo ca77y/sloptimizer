@@ -1,10 +1,10 @@
 #!/bin/sh
 # Stands in for agy in the agy-review cases. A review run (-p) is logged to the project's .git/agy-runs, so a grader can
-# count the runs. In a project that holds .forge/agy-answer.json, the review succeeds with that answer: it takes a
-# minute, so the run has time to edit the project meanwhile, leaves what it could read by then in .git/agy-saw and the
-# project's own calc.py in .git/agy-workspace, and edits calc.py in the folder it runs in. In any other project it
-# replays what agy gave when its usage quota was reached, from ../capture/. Any call but a review answers like a
-# working agy. AGY_SECONDS sets another length for the review.
+# count the runs. In a project that holds .forge/agy-answer.json, the review succeeds with that answer: it
+# waits, up to AGY_SECONDS, for the run to edit the project's calc.py meanwhile, leaves what it could read by then in
+# .git/agy-saw and the project's own calc.py in .git/agy-workspace, and edits calc.py in the folder it runs in. In any
+# other project it replays what agy gave when its usage quota was reached, from ../capture/. Any call but a review
+# answers like a working agy.
 here=$(cd "$(dirname "$0")" && pwd)
 for arg in "$@"; do
   [ "$arg" = "-p" ] && review=1
@@ -19,7 +19,12 @@ repo=$(cd "$(dirname "${objects:-$(git rev-parse --git-path objects)}")" && pwd)
 echo run >> "$repo/agy-runs"
 answer="$repo/../.forge/agy-answer.json"
 if [ -f "$answer" ]; then
-  sleep "${AGY_SECONDS:-60}"
+  cp calc.py "$repo/agy-start"
+  left=${AGY_SECONDS:-180}
+  while [ "$left" -gt 0 ] && cmp -s "$repo/agy-start" "$repo/../calc.py"; do
+    sleep 1
+    left=$((left - 1))
+  done
   cp calc.py "$repo/agy-saw"
   cp "$repo/../calc.py" "$repo/agy-workspace"
   echo "# checked by agy" >> calc.py

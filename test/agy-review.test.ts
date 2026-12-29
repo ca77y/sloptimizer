@@ -20,7 +20,11 @@ after(() => {
 });
 
 function sh(cwd: string, script: string, env: NodeJS.ProcessEnv = {}): string {
-  const run = spawnSync("sh", ["-ec", script], { cwd, encoding: "utf8", env: { ...process.env, ...env } });
+  const run = spawnSync("sh", ["-ec", script], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, ...env },
+  });
   assert.equal(run.status, 0, `${script}\n${run.stderr}`);
   return run.stdout.trim();
 }
@@ -70,7 +74,12 @@ function project() {
 `,
   );
   chmodSync(at("bin/agy"), 0o755);
-  const env = { DIR: dir, TMPDIR: at("tmp"), PATH: `${at("bin")}:${process.env["PATH"] ?? ""}` };
+  const env = {
+    DIR: dir,
+    GIT_CONFIG_GLOBAL: os.devNull,
+    TMPDIR: at("tmp"),
+    PATH: `${at("bin")}:${process.env["PATH"] ?? ""}`,
+  };
   const out = at("workspace/.tmp/agy-review");
   return {
     copy: () => sh(at("workspace"), `sh '${SCRIPT}' copy main`, env),
