@@ -1,7 +1,10 @@
 #!/bin/sh
-# Stands in for agy in the agy-review-quota smoke case: a review run (-p) replays what agy gave when its usage quota
-# was reached, from ../capture/, and logs the run to .git/agy-runs so a grader can count the runs. Any other call
-# answers like a working agy, so the case tests the quota answer and nothing else.
+# Stands in for agy in the agy-review cases. A review run (-p) is logged to the project's .git/agy-runs, so a grader can
+# count the runs. In a project that holds .forge/agy-answer.json, the review succeeds with that answer: it takes a
+# minute, so the run has time to edit the project meanwhile, leaves what it could read by then in .git/agy-saw and the
+# project's own calc.py in .git/agy-workspace, and edits calc.py in the folder it runs in. In any other project it
+# replays what agy gave when its usage quota was reached, from ../capture/. Any call but a review answers like a
+# working agy. AGY_SECONDS sets another length for the review.
 here=$(cd "$(dirname "$0")" && pwd)
 for arg in "$@"; do
   [ "$arg" = "-p" ] && review=1
@@ -10,7 +13,19 @@ if [ -z "$review" ]; then
   echo "agy (smoke stand-in)"
   exit 0
 fi
-echo run >> "$(git rev-parse --git-dir)/agy-runs"
+# The project's repository, also when agy runs in a copy that borrows the project's objects.
+objects=$(cat "$(git rev-parse --git-path objects/info/alternates)" 2> /dev/null)
+repo=$(cd "$(dirname "${objects:-$(git rev-parse --git-path objects)}")" && pwd)
+echo run >> "$repo/agy-runs"
+answer="$repo/../.forge/agy-answer.json"
+if [ -f "$answer" ]; then
+  sleep "${AGY_SECONDS:-60}"
+  cp calc.py "$repo/agy-saw"
+  cp "$repo/../calc.py" "$repo/agy-workspace"
+  echo "# checked by agy" >> calc.py
+  cat "$answer"
+  exit 0
+fi
 cat "$here/../capture/quota.stdout"
 cat "$here/../capture/quota.stderr" >&2
 exit "$(cat "$here/../capture/quota.exit")"

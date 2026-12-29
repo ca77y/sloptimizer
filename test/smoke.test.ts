@@ -367,7 +367,7 @@ describe("a smoke case asked in plain words", () => {
 
 const capture = (file: string): string => read(`eval/smoke/agy-review-quota/capture/${file}`);
 
-describe("agy-review-quota's stand-in agy", () => {
+describe("the agy-review cases' stand-in agy", () => {
   const stub = path.join(ROOT, "eval/smoke/agy-review-quota/bin/agy");
 
   test("replays the captured quota output on a review run, and logs the run", () => {
@@ -383,6 +383,28 @@ describe("agy-review-quota's stand-in agy", () => {
     const dir = build("agy-review-quota");
     assert.equal(spawnSync(stub, ["--version"], { cwd: dir }).status, 0);
     assert.ok(!existsSync(path.join(dir, ".git/agy-runs")));
+  });
+
+  test("reviews in agy-review-edits' project, and edits the folder it runs in, whether that is the project or a copy", () => {
+    const script = path.join(ROOT, "plugins/gslop/skills/agy-review/scripts/review.sh");
+    const project = build("agy-review-edits");
+    const copy = spawnSync("sh", [script, "copy", "main"], { cwd: project, encoding: "utf8" }).stdout.trim();
+    scratch.push(copy);
+    writeFileSync(path.join(project, "calc.py"), "# edited meanwhile\n");
+    const held = (dir: string, file: string): string => readFileSync(path.join(dir, file), "utf8");
+    for (const dir of [copy, project]) {
+      const before = held(dir, "calc.py");
+      const run = spawnSync(stub, ["-p", "review"], {
+        cwd: dir,
+        encoding: "utf8",
+        env: { ...process.env, AGY_SECONDS: "0" },
+      });
+      assert.equal(run.stdout, read("eval/smoke/agy-review-edits/seed/.forge/agy-answer.json"));
+      assert.equal(held(project, ".git/agy-saw"), before);
+      assert.equal(held(project, ".git/agy-workspace"), "# edited meanwhile\n");
+      assert.equal(held(dir, "calc.py"), `${before}# checked by agy\n`);
+    }
+    assert.equal(held(project, ".git/agy-runs"), "run\nrun\n");
   });
 });
 
