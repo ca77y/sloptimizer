@@ -22,6 +22,6 @@ Always have a `clerk` check the draft before you give it: brief it with the draf
 
 ## Clean up
 
-Remove the folder you made, and the scratch folder too when this run created it and it is empty. Do this when the run stops early as well. Then check with `git status` that the project is as you found it.
+Remove the folder you made, any other file the run left, and the scratch folder too when this run created it and it is empty. Do this when the run stops early as well. Then check with `git status --ignored` that the project is as you found it.
 
 Give the answer, with each citation of a note replaced by a link to that note's source; a claim from the library cites its page.
