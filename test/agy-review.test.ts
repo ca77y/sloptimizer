@@ -52,7 +52,7 @@ function project() {
     echo changed > committed && git commit -qam change
     echo changed > staged && git add staged
     echo changed > unstaged
-    echo changed > "un tracked"
+    echo changed > ":(top) untracked"
     echo secret > .env
     mkdir -p .tmp/agy-review && echo "the request" > .tmp/agy-review/request.md`,
   );
@@ -82,7 +82,7 @@ function project() {
   };
   const out = at("workspace/.tmp/agy-review");
   return {
-    copy: () => sh(at("workspace"), `sh '${SCRIPT}' copy main`, env),
+    copy: () => sh(at("workspace"), `sh '${SCRIPT}' copy main .tmp/agy-review`, env),
     review: (copy: string, more: NodeJS.ProcessEnv = {}, ...args: string[]) =>
       spawnSync("sh", [SCRIPT, "review", copy, ".tmp/agy-review", ...args], {
         cwd: at("workspace"),
@@ -104,7 +104,7 @@ test("agy reviews the change as it stood when the copy was made, and nothing the
   p.workspace("echo edited after the copy > unstaged; echo new > after");
   assert.equal(p.review(copy).status, 0);
   assert.equal(p.seen("cwd").endsWith(path.basename(copy)), true, "agy starts in the copy");
-  assert.equal(p.seen("reviewed"), "committed\nstaged\nun tracked\nunstaged", "without what is only on the base");
+  assert.equal(p.seen("reviewed"), ":(top) untracked\ncommitted\nstaged\nunstaged", "without what is only on the base");
   assert.equal(p.seen("shared"), "base");
   assert.equal(p.seen("status"), "", "the whole change is in the copy's commit");
   assert.doesNotMatch(p.seen("files"), /^\.env$/m, "ignored files stay behind");
@@ -116,9 +116,14 @@ test("agy reviews the change as it stood when the copy was made, and nothing the
 
 test("what the reviewer changes stays out of the workspace and is named in reviewer.diff", () => {
   const p = project();
-  p.review(p.copy(), { EDITS: "1" });
+  p.review(p.copy(), {
+    EDITS: "1",
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: "diff.external",
+    GIT_CONFIG_VALUE_0: "true",
+  });
   assert.equal(p.workspace("cat shared run-only"), "run\nrun", "the run's edits stand, in the file both changed too");
-  assert.equal(p.workspace("ls"), "committed\nrun-only\nshared\nstaged\nun tracked\nunstaged");
+  assert.equal(p.workspace("LC_ALL=C ls"), ":(top) untracked\ncommitted\nrun-only\nshared\nstaged\nunstaged");
   assert.equal(p.workspace("git log --format=%s feat/x"), "change\nseed", "the reviewer's commit stays out as well");
   const named = p
     .result("reviewer.diff")
@@ -143,6 +148,14 @@ test("the script passes on the model and agy's exit code, and removes the copy w
   p.review(p.copy(), {}, "another-model");
   assert.match(p.seen("args"), /^--model\nanother-model$/m);
   assert.deepEqual(p.leftovers(), []);
+});
+
+test("a review that never reaches agy leaves no earlier result behind", () => {
+  const p = project();
+  p.review(p.copy(), { EDITS: "1" });
+  p.workspace("rm .tmp/agy-review/request.md");
+  assert.notEqual(p.review(p.copy()).status, 0);
+  assert.equal(p.workspace("ls .tmp/agy-review"), "");
 });
 
 test("the script refuses a folder that is not a copy it made", () => {

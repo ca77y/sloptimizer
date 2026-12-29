@@ -388,7 +388,7 @@ describe("the agy-review cases' stand-in agy", () => {
   test("reviews in agy-review-edits' project, and edits the folder it runs in, whether that is the project or a copy", () => {
     const script = path.join(ROOT, "plugins/gslop/skills/agy-review/scripts/review.sh");
     const project = build("agy-review-edits");
-    const copy = spawnSync("sh", [script, "copy", "main"], { cwd: project, encoding: "utf8" }).stdout.trim();
+    const copy = spawnSync("sh", [script, "copy", "main", ".tmp"], { cwd: project, encoding: "utf8" }).stdout.trim();
     scratch.push(copy);
     writeFileSync(path.join(project, "calc.py"), "# edited meanwhile\n");
     const held = (dir: string, file: string): string => readFileSync(path.join(dir, file), "utf8");

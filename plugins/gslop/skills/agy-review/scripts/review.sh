@@ -2,7 +2,8 @@
 # Runs agy on a copy of the workspace, so the review covers the change as it stood when the copy was made, and what
 # the reviewer changes never reaches the workspace.
 #
-# review.sh copy <base>                     from the workspace: makes the copy and prints its folder
+# review.sh copy <base> <out>               from the workspace: clears an earlier review's results from <out>, makes the
+#                                           copy and prints its folder
 # review.sh review <copy> <out> [<model>]   runs agy in the copy on <out>/request.md, writes review.json, review.err
 #                                           and reviewer.diff (what the reviewer changed) to <out>, removes the copy,
 #                                           and exits with agy's code
@@ -28,9 +29,10 @@ tree_of() (
 )
 
 make_copy() {
+  rm -f "$2/review.json" "$2/review.err" "$2/reviewer.diff"
   cd "$(git rev-parse --show-toplevel)"
   base=$(git merge-base "$1" HEAD)
-  commit=$(git commit-tree "$(tree_of .)" -p HEAD -m "The change under review")
+  commit=$(git -c user.name=agy-review -c user.email=agy-review@localhost commit-tree "$(tree_of .)" -p HEAD -m "The change under review")
   copy=$(mktemp -d "${TMPDIR:-/tmp}/agy-review.XXXXXX")
   # A repository of its own, which only reads the workspace's objects: no branch, stash or remote is shared.
   git init -q "$copy"
@@ -64,7 +66,7 @@ review() {
       --json-schema "$skill/references/findings.schema.json" \
       --print-timeout 20m
   ) > "$out/review.json" 2> "$out/review.err" || code=$?
-  git -C "$copy" diff "$before" "$(tree_of "$copy")" > "$out/reviewer.diff"
+  git -C "$copy" diff --no-ext-diff --no-color "$before" "$(tree_of "$copy")" > "$out/reviewer.diff"
   exit "$code"
 }
 
@@ -73,4 +75,5 @@ shift
 case "$command" in
   copy) make_copy "$@" ;;
   review) review "$@" ;;
+  *) echo "unknown command: $command" >&2; exit 2 ;;
 esac

@@ -17,10 +17,10 @@ The reviewer judges the change against what was asked for, so write that to `<sc
 
 ```sh
 cd <workspace>
-sh <skill>/scripts/review.sh copy <base>
+sh <skill>/scripts/review.sh copy <base> <scratch>/agy-review
 ```
 
-Then start the review in the background, with that folder as `<copy>`. The copy leaves out what git ignores, so when the project's checks need installed dependencies, the same background command first installs them in `<copy>`, the way `docs/GIT.md` prepares a workspace:
+Then start the review in the background, with that folder as `<copy>`. The copy leaves out what git ignores, so when the project's checks need installed dependencies, the same background command first installs them in `<copy>`, the way `docs/GIT.md` prepares a workspace, and starts the review even if that fails:
 
 ```sh
 cd <workspace>
