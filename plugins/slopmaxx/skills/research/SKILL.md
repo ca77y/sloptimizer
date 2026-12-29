@@ -1,9 +1,12 @@
 ---
 name: research
-description: Answers a question from new primary sources and adds the answer to the project's research library — raw notes per source, wiki pages that answer it — delivered as a PR. Use when asked to research a topic.
+description: Answers a question from new primary sources and adds the answer to the project's research library — raw notes per source, wiki pages that answer it — delivered as a PR; an ephemeral run gives the answer in the conversation and saves nothing. Use when asked to research a topic, with or without saving the result.
+argument-hint: "[persistent|ephemeral] <question or card>"
 ---
 
 # Research
+
+A run is `persistent` or `ephemeral`. The user says which with the first word after the command or in plain words, such as asking for research that saves nothing; when they say neither, it is `persistent`. A first word that is part of the question, as in "ephemeral ports on Linux", is not the parameter. For an `ephemeral` run, follow `references/ephemeral.md` in place of the rest of this file.
 
 The library holds evidence and synthesis; it never decides the product. Your output is wiki pages that answer the question, backed by one raw note per source, delivered as a PR. Read `library/_meta/librarian.md` (the library's conventions), `docs/BOARD.md` (the board) and `docs/GIT.md` (work isolation, branches, commits, PRs) first. Carry the work through to the pull request in one go: work through an ordinary obstacle, such as a failing command or a timeout, put a choice only the user can make under **Needs you** and carry on, and stop early only when you can't go on without the user.
 
