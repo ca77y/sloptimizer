@@ -8,11 +8,11 @@ Read `library/_meta/librarian.md` (the library's conventions). When the question
 
 ## Plan
 
-Have the `librarian` agent report what the library already holds on the question, and its gaps. Split what it can't answer into the fewest sub-questions that cover it, each answerable from a handful of sources. A narrow question stays one sub-question, with one scout: each scout is a session of its own, so a second one has to earn its cost. When the library answers all of it, go straight to the answer.
+Plan as `SKILL.md` says. When the library answers all of it, go straight to the answer.
 
 ## Gather
 
-Make a folder of this run's own, such as `research-<random suffix>/`, in the scratch folder `docs/GIT.md` names. Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question, the project root, and that folder as the only place it writes its notes.
+Make a folder of this run's own, such as `research-<random suffix>/`, in the scratch folder `docs/GIT.md` names. Dispatch the `scout` agent, one per sub-question, in parallel, each briefed with its sub-question, the project root, and that folder as the place for its notes and for any other file it writes, such as a page it downloads.
 
 ## Answer
 
@@ -24,4 +24,4 @@ Always have a `clerk` check the draft before you give it: brief it with the draf
 
 Remove the folder you made, and the scratch folder too when this run created it and it is empty. Do this when the run stops early as well. Then check with `git status` that the project is as you found it.
 
-Give the answer, with each citation of a note replaced by a link to that note's source; a claim from the library cites its page. The notes are gone, so the answer stands on its own.
+Give the answer, with each citation of a note replaced by a link to that note's source; a claim from the library cites its page.
