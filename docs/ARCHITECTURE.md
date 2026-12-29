@@ -21,7 +21,7 @@ How the repo and its plugins are built. The principles they are designed against
 | `qa`        | opus   | reproduces a bug from the report alone, or checks a change against its card; writes only under `qa/` in the scratch folder | `build`, `bugfix`                         |
 | `reviewer`  | sonnet | reviews a draft card, plan or document against a checklist; report-only                                                    | `shape`, `split`, `plan`, `spike`, `fold` |
 | `librarian` | sonnet | answers from the existing library; read-only                                                                               | `ask`, `research`, `spike`                |
-| `scout`     | sonnet | fetches sources for one sub-question and saves raw notes                                                                   | `research`, `spike`                       |
+| `scout`     | sonnet | fetches sources for one sub-question and saves raw notes, in the library or a folder its brief names                       | `research`, `spike`                       |
 | `scribe`    | sonnet | writes and revises wiki pages from raw notes, with the index and taxonomy                                                  | `research`                                |
 | `clerk`     | sonnet | checks pages or an answer against their citations; report-only                                                             | `research`, `ask`, `spike`                |
 
@@ -43,6 +43,7 @@ A skill knows nothing about a project until it reads the project's own files, an
 | the architecture doc | the rules a card must fit, wherever the root `AGENTS.md` or `CLAUDE.md` points; `shape` checks each card against them                                               |
 | `library/`           | the persistent store of research and knowledge, by the conventions in `library/_meta/librarian.md`                                                                  |
 
+- `research` saves what it finds in the library, except in an `ephemeral` run, which the user asks for and which leaves nothing behind. Its scouts still write notes, in a scratch folder, because the `clerk` needs something to check the answer against.
 - What production should show travels on the card, because the run that built the change is gone by the time anyone uses it: `build` and `bugfix` comment a production check, `deliver` labels the merged card `Unverified`, and `verify` replaces that with `Verified` or files a bug. The labels sit beside the status, so `Done` keeps meaning merged.
 - `cleanup` names no kind of thing to clean up: projects differ in what their runs create, so `docs/GIT.md` lists each kind with how to find it, tell whose it is and remove it, and `bootstrap` works that list out with the user. What the list leaves out is neither removed nor reported.
 - `shape` reads the project's docs, library and code as they stand on the default branch, whatever branch the checkout is on, because a card is built from there.
