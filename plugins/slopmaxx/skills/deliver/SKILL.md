@@ -17,9 +17,9 @@ Find the pull request from what the user gives:
 
 - a pull request's link or number, such as `PR#12`;
 - a card's id, such as `ABC-123`, or a bare number, such as `123`, which is a card's number under the board's own prefix: take the pull request linked to that card, the open one when it has several, otherwise the last one merged;
-- nothing: the current branch's pull request.
+- nothing: the pull request this conversation opened or is about, otherwise the current branch's. When the conversation leaves several that fit, ask which one, because delivering the wrong one puts it in production.
 
-When that finds none, or only one closed without merging, reject the request: say what you looked up and that there is no pull request to deliver, and stop there, with nothing built, filed or changed. Otherwise name the pull request you took in the overview or the report, and read its description, its comments and reviews, its card with the card's comments, and the code as it is now: on the pull request's branch while it is open, on the default branch once it has merged.
+When that finds none, or only one closed without merging, reject the request: say what you looked up and that there is no pull request to deliver, and stop there, with nothing built, filed or changed. Otherwise tell the user which pull request you took, by number and title, before you go on, and name it again in the report. Read its description, its comments and reviews, its card with the card's comments, and the code as it is now: on the pull request's branch while it is open, on the default branch once it has merged.
 
 Set aside each point in the two sections that any of these already settles. Sort the rest:
 

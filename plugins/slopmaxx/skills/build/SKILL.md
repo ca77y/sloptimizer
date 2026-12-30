@@ -9,7 +9,7 @@ The card says why and what; you decide how, and your output is a pull request a 
 
 ## Start
 
-Read the card with its comments, or take the change from the request. Start the card on the board as `docs/BOARD.md` says.
+Read the card with its comments, or take the change from the request. When the request names neither, build the card or change this conversation settled on, and say which one you took before you go on. When the conversation holds none, or several that fit, ask which one to build and change nothing until the user answers. Start the card on the board as `docs/BOARD.md` says.
 
 Look for a plan the user has reviewed: fetch, then look under `docs/plans/` on the branch that carries the card's id, on the one the card's comments link, or on the one the user names. A plan or spec that is already on the default branch is the record of a merged build, so it isn't the one. When there is a plan, build from it by `references/planned.md`, on its branch; it replaces the slice count below. A spec for this change under `docs/specs/` on such a branch means a build stopped halfway: carry on from it, as `references/spec.md` says.
 
