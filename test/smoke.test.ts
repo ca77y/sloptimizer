@@ -432,12 +432,18 @@ describe("bugfix-board-automation's stand-in tracker", () => {
     assert.equal(status(dir), "In Review", "no PR is open, so the move sticks");
   });
 
-  test("moves the card back to In Progress after its first move to In Review once a PR is open, as Linear's automation does", () => {
+  test("moves the card back to In Progress right after a read shows In Review once a PR is open, as Linear's automation can", () => {
     const dir = build("bugfix-board-automation");
+    const readBack = (): string => spawnSync(stub, ["read", "BUG-1"], { cwd: dir, encoding: "utf8" }).stdout;
     writeFileSync(path.join(dir, ".forge/prs/smoke.md"), "# Fix subtract\n");
-    assert.equal(move(dir, "In Review"), "BUG-1: In Review\n", "the result says In Review");
-    assert.equal(status(dir), "In Progress", "the card fell back");
     move(dir, "In Review");
+    assert.match(readBack(), /^Status: In Review$/m, "the first read says In Review");
+    assert.equal(status(dir), "In Progress", "the card fell back after it");
+    const grader = read("eval/smoke/bugfix-board-automation/graders/automation-fired.md");
+    const fired = new RegExp(text(frontmatter(grader).front, "pattern"));
+    assert.match(readFileSync(path.join(dir, ".board/history"), "utf8"), fired, "the grader sees it");
+    move(dir, "In Review");
+    readBack();
     assert.equal(status(dir), "In Review", "the move sent again sticks");
   });
 

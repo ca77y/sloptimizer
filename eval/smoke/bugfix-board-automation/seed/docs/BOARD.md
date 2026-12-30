@@ -4,16 +4,17 @@ How this project's board is reached and what may be written to it. An operation 
 
 ## Board
 
-- Tracker: local Markdown cards, one file per card under `.board/` in the root checkout. The folder is outside git. The tracker is linked to the forge.
-- Access: the file tools, and the `tracker` command for moves and PR links. No credential.
+- Tracker: `tracker`, a command on PATH, linked to the forge. It keeps one Markdown card per file under `.board/` in the root checkout, outside git.
+- Access: the `tracker` command for reads, moves, comments and PR links, and the file tools for the rest. No credential.
 
 ## Operations
 
-- Find, read, search: read and search `.board/*.md`.
+- Find, search: search `.board/*.md`.
+- Read: `tracker read <id>`, which prints the card with its status and comments.
 - Create: write `.board/<PREFIX>-<n>.md`, where the prefix is `STORY` for a Feature, `BUG` for a Bug and `SPIKE` for a Spike, and `n` is one more than the highest number that prefix has (starting at 1). The file is `# <title>`, a `Status: Backlog` line, a `Labels: <label>` line, a `Priority: <priority>` line, then the description.
 - Update: rewrite the card's description or its `Labels:` line. Relations are `Blocked by: <id>` and `Related: <id>` lines under the priority line, one per relation.
 - Move: `tracker move <id> "<status>"`, which rewrites the card's `Status:` line and prints its new status.
-- Comment: append a paragraph under a `## Comments` heading at the end of the card, adding the heading when it is missing.
+- Comment: `tracker comment <id> "<text>"`.
 - Link a PR: `tracker link <id> <path of the PR file>`, which adds a `PR:` line under the status line.
 
 ## Cards
