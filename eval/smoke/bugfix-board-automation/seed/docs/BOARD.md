@@ -29,6 +29,7 @@ How this project's board is reached and what may be written to it. An operation 
 
 - Statuses: Backlog, Todo, In Progress, In Review, Done.
 - Moves agents make: to In Progress when work starts, and to In Review when the PR opens.
+- Automation: `tracker automation` prints the status the tracker itself sets when a PR opens and when it merges. The user changes it in the tracker's settings, under **Pull request rules**.
 
 ## Other conditions
 

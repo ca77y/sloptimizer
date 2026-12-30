@@ -80,6 +80,6 @@ Production is the user's own Claude Code sessions with the plugins. The evals an
 - The `verify` cases read a usage log and a deploy log in local files, so evidence behind a real analytics, log or database tool is checked only by a live run.
 - The `release` cases publish to the local forge and a stand-in CLI, so a release step that fails, and this repo's own `docs/RELEASE.md`, are checked only by a real release.
 - The `research-ephemeral` cases can't see a file left outside the project, a worktree, or a branch by another name than the project's own, and none stops halfway, so what an ephemeral run leaves there is checked only by reading a kept run folder.
-- Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote.
+- Smoke cases never reach a real tracker or forge, and no grader runs the code a skill wrote. A tracker that moves a card by itself is a stand-in, in `bugfix-board-automation`, so when Linear really acts, and that its setting stops it, is checked only by real use.
 - The `cleanup` case works on clones and on kinds of leftovers its own docs make up, listed and removed by a stand-in command: the eval's sandbox keeps `.git/worktrees` read-only, so removing real worktrees, containers or volumes is checked only by a live run.
 - Smoke runs once on one model unless asked otherwise, without a run of plain Claude Code to compare with.

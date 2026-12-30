@@ -421,8 +421,9 @@ describe("bugfix-board-automation's stand-in tracker", () => {
   const stub = path.join(ROOT, "eval/smoke/bugfix-board-automation/bin/tracker");
   const status = (dir: string): string =>
     /^Status: (.*)$/m.exec(readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"))?.[1] ?? "";
-  const move = (dir: string, to: string): string =>
-    spawnSync(stub, ["move", "BUG-1", to], { cwd: dir, encoding: "utf8" }).stdout;
+  const tracker = (dir: string, ...args: string[]): string =>
+    spawnSync(stub, args, { cwd: dir, encoding: "utf8" }).stdout;
+  const move = (dir: string, to: string): string => tracker(dir, "move", "BUG-1", to);
 
   test("moves a card and prints its new status", () => {
     const dir = build("bugfix-board-automation");
@@ -434,27 +435,32 @@ describe("bugfix-board-automation's stand-in tracker", () => {
 
   test("moves the card back to In Progress right after a read shows In Review once a PR is open, as Linear's automation can", () => {
     const dir = build("bugfix-board-automation");
-    const readBack = (): string => spawnSync(stub, ["read", "BUG-1"], { cwd: dir, encoding: "utf8" }).stdout;
     writeFileSync(path.join(dir, ".forge/prs/smoke.md"), "# Fix subtract\n");
     move(dir, "In Review");
-    assert.match(readBack(), /^Status: In Review$/m, "the first read says In Review");
+    assert.match(tracker(dir, "read", "BUG-1"), /^Status: In Review$/m, "the first read says In Review");
     assert.equal(status(dir), "In Progress", "the card fell back after it");
     const grader = read("eval/smoke/bugfix-board-automation/graders/automation-fired.md");
     const fired = new RegExp(text(frontmatter(grader).front, "pattern"));
-    assert.match(readFileSync(path.join(dir, ".board/history"), "utf8"), fired, "the grader sees it");
+    assert.match(readFileSync(path.join(dir, ".forge/tracker-calls"), "utf8"), fired, "the grader sees it");
     move(dir, "In Review");
-    readBack();
+    tracker(dir, "read", "BUG-1");
     assert.equal(status(dir), "In Review", "the move sent again sticks");
   });
 
   test("links a PR under the status line without printing the card", () => {
     const dir = build("bugfix-board-automation");
-    const run = spawnSync(stub, ["link", "BUG-1", ".forge/prs/smoke.md"], { cwd: dir, encoding: "utf8" });
-    assert.equal(run.stdout, "BUG-1: linked .forge/prs/smoke.md\n");
+    assert.equal(tracker(dir, "link", "BUG-1", ".forge/prs/smoke.md"), "BUG-1: linked .forge/prs/smoke.md\n");
     assert.match(
       readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"),
       /^Status: Todo\nPR: \.forge\/prs\/smoke\.md$/m,
     );
+  });
+
+  test("comments on a card without printing it, and prints the setting behind the automation", () => {
+    const dir = build("bugfix-board-automation");
+    assert.equal(tracker(dir, "comment", "BUG-1", "Checked"), "BUG-1: commented\n");
+    assert.match(readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"), /\n## Comments\n\nChecked\n$/);
+    assert.match(tracker(dir, "automation"), /On open: In Progress/);
   });
 });
 

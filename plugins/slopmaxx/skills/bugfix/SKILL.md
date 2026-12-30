@@ -48,7 +48,7 @@ Bring in the latest default branch so the PR merges cleanly, then push and open 
 
 Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written.
 
-Once the pull request is open, move the card as `docs/BOARD.md` says, in a call of its own, and read it back from the board; send the move again when it isn't at its new status.
+As soon as the pull request is open, before you wait for its review, move the card as `docs/BOARD.md` says, in a call of its own, and read it back from the board; send the move again when it isn't at its new status.
 
 Then comment a production check on the card, so that `verify` can later tell from real use whether the fix works. Work it out from the bug's steps and the In production section of `docs/VALIDATION.md`, in this form:
 
@@ -62,4 +62,4 @@ Then comment a production check on the card, so that `verify` can later tell fro
 
 Set the wait by how often people are likely to use it, and keep it shorter than that evidence is kept. When production would show nothing of the fix, such as for docs or a refactor, comment `**Production check:** nothing to show` and why. Leave the comment out when there is no card, or when that section is missing or says production use can't be seen.
 
-As the last step before your report, read the card once more: the tracker's own automation can move it back at any time after the pull request opens, even after a read that showed the new status. When it was moved back, send the move again, read it back, and name in the report the automation setting `docs/BOARD.md` gives, since only that setting stops it for good. Report the status the last read shows, the PR link and what's under **Needs you** and **Not done**.
+As the last step before your report, and at least a few seconds after the move, read the card once more, since the tracker's own automation can move it back at any time after the pull request opens. When it did, send the move again and read it back. Then read that automation's setting as `docs/BOARD.md` says: while it sets another status than the board's own moves, the card can still fall back after you finish, so say that in the report and name the setting to change. Report the status the last read shows, the PR link and what's under **Needs you** and **Not done**.
