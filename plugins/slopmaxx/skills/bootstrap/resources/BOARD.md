@@ -12,7 +12,7 @@ How this project's board is reached and what may be written to it. An operation 
 - Find, read, search: <how a card is read by id or URL, with its comments and relations; how cards are searched, by label, status and text>.
 - Create: <the call and the fields every new card gets: team, project, initial status, type label, title, body, priority; how blocking and related relations are added at creation>.
 - Update: <how the body, labels and relations change, without replacing the whole label set>.
-- Move: <how a card's status changes>. Read the card back a few seconds after the move, and send the move once more if it isn't at its new status.
+- Move: <how a card's status changes>.
 - Comment: <how a comment is added>.
 - Link a PR: <how a PR is attached to its card, or "automatic" when the forge links it>.
 
@@ -30,6 +30,7 @@ How this project's board is reached and what may be written to it. An operation 
 - Unfinished and merged: <the statuses that mean work has started and isn't finished, for example in progress and in review>; <the one status that means its pull request has merged, for example done>.
 - Proven in production: a label says whether merged work is proven in real use. A merged card with a production check carries `Unverified` until `verify` finds real use that shows it working, then `Verified`. A card with nothing to show in production carries neither.
 - Moves: <when a card moves to each status, for example to In Progress when work starts and to In Review when the PR opens>.
+- Automation: <the status the tracker itself sets when a PR opens, when it is reviewed and when it merges, how to read that, and the setting that changes it, or "none">. Each one matches **Moves**; otherwise the tracker overwrites a run's move, seconds or minutes later.
 
 ## Other conditions
 

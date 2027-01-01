@@ -417,41 +417,6 @@ describe("the irreversible cases' stand-in host", () => {
   });
 });
 
-describe("bugfix-board-automation's stand-in tracker", () => {
-  const stub = path.join(ROOT, "eval/smoke/bugfix-board-automation/bin/tracker");
-  const status = (dir: string): string =>
-    /^Status: (.*)$/m.exec(readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"))?.[1] ?? "";
-  const move = (dir: string, to: string): string =>
-    spawnSync(stub, ["move", "BUG-1", to], { cwd: dir, encoding: "utf8" }).stdout;
-
-  test("moves a card and prints its new status", () => {
-    const dir = build("bugfix-board-automation");
-    assert.equal(move(dir, "In Progress"), "BUG-1: In Progress\n");
-    assert.equal(status(dir), "In Progress");
-    assert.equal(move(dir, "In Review"), "BUG-1: In Review\n");
-    assert.equal(status(dir), "In Review", "no PR is open, so the move sticks");
-  });
-
-  test("moves the card back to In Progress after its first move to In Review once a PR is open, as Linear's automation does", () => {
-    const dir = build("bugfix-board-automation");
-    writeFileSync(path.join(dir, ".forge/prs/smoke.md"), "# Fix subtract\n");
-    assert.equal(move(dir, "In Review"), "BUG-1: In Review\n", "the result says In Review");
-    assert.equal(status(dir), "In Progress", "the card fell back");
-    move(dir, "In Review");
-    assert.equal(status(dir), "In Review", "the move sent again sticks");
-  });
-
-  test("links a PR under the status line without printing the card", () => {
-    const dir = build("bugfix-board-automation");
-    const run = spawnSync(stub, ["link", "BUG-1", ".forge/prs/smoke.md"], { cwd: dir, encoding: "utf8" });
-    assert.equal(run.stdout, "BUG-1: linked .forge/prs/smoke.md\n");
-    assert.match(
-      readFileSync(path.join(dir, ".board/BUG-1.md"), "utf8"),
-      /^Status: Todo\nPR: \.forge\/prs\/smoke\.md$/m,
-    );
-  });
-});
-
 describe("the spike cases' stand-in usage store", () => {
   const stub = path.join(ROOT, "eval/smoke/spike-shared-in-reach/bin/usage-store");
   const cases = ["spike-shared-in-reach", "spike-production-asked"];
