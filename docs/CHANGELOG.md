@@ -2,6 +2,11 @@
 
 What each released plugin version changed, newest first. The changelog starts at the versions below; for anything older, see the git history.
 
+## slopmaxx 0.14.0 (2026-12-31)
+
+- `build` and `deliver` can be started with nothing after the command. `build` takes the card or change the conversation settled on, and asks when there is none or several fit. `deliver` takes the pull request the conversation opened or is about, otherwise the current branch's, and asks when several fit. Both say which one they took before going on ([ea101a7](https://github.com/ca77y/sloptimizer/commit/ea101a7)).
+- Released without the full eval, at the maintainer's request.
+
 ## slopmaxx 0.13.0 (2026-12-29)
 
 - `research` can now run as `ephemeral`: it answers in the conversation, from new sources and checked by a clerk, and leaves no file, branch, pull request or board change. Start it with `/slopmaxx:research ephemeral <question or card>`, or ask in plain words for research that saves nothing. The default, `persistent`, works as before ([#35](https://github.com/ca77y/sloptimizer/pull/35)).
