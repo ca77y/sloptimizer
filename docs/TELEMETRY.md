@@ -38,13 +38,37 @@ gcloud iam service-accounts keys create ~/.config/sloptimizer/telemetry-reader-k
 ```
 
 The key goes into the cloud environment's `GCP_SA_KEY` variable: open the environment menu in the session title bar,
-choose Edit, and paste it there. The environment's setup script writes the key to a file and runs
-`gcloud auth activate-service-account --key-file <file>`, so each session starts signed in. Environment variables load
-when a session starts.
+choose Edit, and paste it there. `make telemetry-facts` signs in with it by
+itself; any other `gcloud` command needs `gcloud auth activate-service-account --key-file <file>` first, and
+`env -u CLOUDSDK_AUTH_ACCESS_TOKEN` in front, because a cloud session presets a placeholder token. Environment variables
+load when a session starts.
 
 To rotate the key, create a new one, replace `GCP_SA_KEY`, then delete the old one with
 `gcloud iam service-accounts keys delete <key id> --iam-account <account>`. List the keys with
 `gcloud iam service-accounts keys list --iam-account <account> --managed-by user`.
+
+## Reading it
+
+`make telemetry-facts` turns a window of the bucket into one JSON facts file, on the laptop or in a cloud session:
+
+1. It selects every object whose laptop modification time, `goog-reserved-file-mtime`, is at or after the window's
+   start. The bucket was backfilled, so upload times say nothing about when a session ran. A file changed after the
+   window's end is included, because it holds the window's events too.
+2. It downloads them to `.tmp/telemetry/files/`, laid out as the bucket is.
+3. It writes `.tmp/telemetry/facts.json`: skills, agents, tool errors and retries, interruptions, corrections, tokens
+   and turns per session, cost per skill, and likely missed skill triggers, counting only events inside the window.
+
+The window is the last 7 days unless `DAYS`, or `FROM` and `TO`, say otherwise. Both outputs are replaced on each run,
+ignored by git, and hold private session text, so they stay on the machine. With `GCP_SA_KEY` set it signs in with that
+key in a throwaway `gcloud` config; without it, it uses the machine's own `gcloud` login.
+
+`node scripts/telemetry-facts.ts <folder> --from <time> --to <time>` prints the facts of files already downloaded, with
+no GCP access. The same files and window always print the same bytes. What each fact counts is written beside its type
+in [`scripts/telemetry/types.ts`](../scripts/telemetry/types.ts), and the wording rules behind corrections and missed
+triggers are in [`scripts/telemetry/triggers.ts`](../scripts/telemetry/triggers.ts), where a new skill gets its line.
+
+The [`telemetry-audit`](../.claude/skills/telemetry-audit/SKILL.md) skill says how to go from the facts to findings. The
+tests run on made-up files in `test/fixtures/telemetry/`, because this repo is public and the transcripts are private.
 
 ## Turning it on
 

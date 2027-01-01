@@ -1,0 +1,9 @@
+{"type":"derived-from","v":1,"sessionId":"aaaa-fork","sessions":[{"type":"claude_code_session","id":"bbbb-build","via":"fork"}]}
+{"type":"user","origin":{"kind":"human"},"message":{"role":"user","content":"<command-message>slopmaxx:deliver</command-message>\n<command-name>/slopmaxx:deliver</command-name>\n<command-args>12</command-args>"},"uuid":"u007","timestamp":"2026-03-02T00:00:00.000Z","sessionId":"aaaa-fork"}
+{"type":"assistant","attributionSkill":"slopmaxx:deliver","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"npm test"}}]},"uuid":"u008","timestamp":"2026-03-02T10:01:00.000Z","sessionId":"aaaa-fork"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","is_error":true,"content":"Exit code 1\n1 test failed"}]},"uuid":"u009","timestamp":"2026-03-02T10:02:00.000Z","sessionId":"aaaa-fork"}
+{"type":"user","origin":{"kind":"human"},"message":{"role":"user","content":"carry on with the footer"},"uuid":"u031","timestamp":"2026-03-03T09:00:00.000Z","sessionId":"aaaa-fork"}
+{"type":"assistant","message":{"id":"m9","role":"assistant","content":[{"type":"text","text":"Done."}]},"uuid":"u032","timestamp":"2026-03-03T09:01:00.000Z","sessionId":"aaaa-fork"}
+{"type":"assistant","message":{"id":"m10","role":"assistant","content":[{"type":"tool_use","id":"t10","name":"Glob","input":{"pattern":"x"}}]},"uuid":"u033","timestamp":"2026-03-03T09:02:00.000Z","sessionId":"aaaa-fork"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t10","is_error":true,"content":"Timed out"}]},"uuid":"u034","timestamp":"2026-03-03T09:02:01.000Z","sessionId":"aaaa-fork"}
+{"type":"assistant","message":{"id":"m11","role":"assistant","content":[{"type":"tool_use","id":"t11","name":"Glob","input":{"pattern":"x"}}]},"uuid":"u035","timestamp":"2026-03-09T00:01:00.000Z","sessionId":"aaaa-fork"}
