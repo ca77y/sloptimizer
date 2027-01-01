@@ -54,9 +54,6 @@ account on a plan that includes Gemini 4 Neon, and the agent-skills plugin insta
    When the model is missing, the review fails at the first call: the account has no Neon. Fix the plan or sign-in, or
    name another model from that list when you ask for the review. When the agents are missing, repeat step 4.
 
-6. **Run `agy` once in each project** you'll review, and trust the folder when it asks, so the headless run isn't
-   stopped by a prompt it can't answer.
-
 ## Use
 
 Ask Claude for an agy, Antigravity or Gemini review, or a second-model review of the branch. A slopmaxx build runs it
@@ -66,5 +63,6 @@ The skill reads the project's `docs/GIT.md` for its scratch folder and `docs/VAL
 fix; slopmaxx's `bootstrap` writes both. `agy` also loads the project's own rules, `AGENTS.md` and `GEMINI.md`, like any
 session it starts there.
 
-A review takes a few minutes. `agy` has no read-only mode, so the skill compares the checkout before and after and shows
-you anything the reviewer changed.
+A review takes a few minutes. `agy` has no read-only mode, so it reviews a temporary copy of the checkout, as it stood
+when the review started. You and Claude can go on editing meanwhile, and anything the reviewer changes stays in the copy:
+Claude names those files, and the diff is kept in the scratch folder.
