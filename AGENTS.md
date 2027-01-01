@@ -4,29 +4,27 @@ Claude Code plugins under `plugins/`, listed by the `sloptimizer` marketplace in
 `.claude-plugin/`.
 
 - **`plugins/<plugin>/`** — one plugin: its manifest, skills and agents.
-- **eval/** — the evals, which call models: `smoke/`, one case per skill, `swepro/`, the SWE-bench Pro comparison, and `results/`, its report for each plugin version.
+- **eval/** — the evals, which call models: `smoke/`, the cases that run each skill, `swepro/`, the SWE-bench Pro comparison, and `results/`, its report for each plugin version.
 - **scripts/** — repo tooling, run through the `Makefile`; `telemetry/` holds what the telemetry facts are computed with.
 - **.claude/skills/** — skills for working on this repo, shipped in no plugin: `telemetry-audit` studies how the plugins behaved.
 - **test/** — static tests.
 - **telemetry/** and **terraform/** — the laptop's telemetry collector and GCS sync, and the GCP project they ship to.
-- **docs/** — architecture, design, git, board, card templates, spikes.
+- **docs/** — how the repo works and how work in it is done; **Where to look** below says which file to read when.
 - **library/** — persistent store of research and knowledge; evidence, never implementation authority.
 
-`make help` lists the targets. `make lint` runs every static check and the
-pre-commit hook runs it; `make test` runs the unit tests; `make check` is what CI
-runs; `make smoke` and `make eval` call models.
+`make help` lists the targets; `make check` is what CI runs.
 
 ## Rules
 
 - Work on `master` in the root checkout: create no branch or worktree, and commit
   only when the user asks. Only a request for work that ends in a PR, such as a
-  build or a bug fix, creates a branch in its own worktree.
+  build, a bug fix or the plan for a build, creates a branch in its own worktree.
 - Write TypeScript, not JavaScript, wherever the runtime allows it.
 - Release only when the user asks, by the steps in `docs/RELEASE.md`. A
   plugin's `version` changes only in a release.
 - Run a check that calls models only when the user asks. A build request
   with a criterion that needs one counts as asking, and so does a request for a
-  release, which runs the full eval.
+  release, which runs the full eval unless the user says to skip it.
 - A rule that governs what happens in a project using a plugin must be encoded
   where that project gets it: the skill, agent or reference under `plugins/`.
   `docs/` explains a rule; it never enforces one, because a project using the
@@ -44,7 +42,7 @@ Read a file when the task reaches what it covers:
   opening a PR: naming, isolation, commit convention, PR commands, what agents
   never do in git.
 - `docs/BOARD.md` — before reading, filing, updating or moving a Linear card:
-  the bindings, card types and which moves belong to the user.
+  the bindings, card types and what each status says.
 - `docs/templates/<type>.md` — before writing a card of that type: its fields,
   layout and checklist.
 - `docs/RELEASE.md` — before releasing a plugin: the steps, what waits for the

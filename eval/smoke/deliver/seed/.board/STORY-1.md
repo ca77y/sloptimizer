@@ -19,3 +19,11 @@ A new command that takes one or more numbers, in any order, and prints their med
 
 - Given 9 1 5, the command prints 5.
 - Given 1 3, the command prints 2.
+
+## Comments
+
+**Production check**
+
+- Look for: `med` runs that print the middle value of their numbers. A usage line or any other value means it doesn't work.
+- Where: `.production/usage.log`, the lines whose command is `med`.
+- Wait: 14 days after it goes live.

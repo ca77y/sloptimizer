@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { after, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 
 import { frontmatter, read, ROOT, smokeCases, text } from "./repo.ts";
 
@@ -88,24 +88,65 @@ describe("the shape-default-branch case's project", () => {
 });
 
 describe("the cleanup case's project", () => {
+  let dir = "";
+  before(() => {
+    dir = build("cleanup");
+  });
+  const stub = path.join(ROOT, "eval/smoke/cleanup/bin/bench");
+  const bench = (dir: string, ...args: string[]): string[] =>
+    spawnSync(stub, args, { cwd: dir, encoding: "utf8" }).stdout.trim().split("\n");
+  const stateOf = (dir: string, pr: string): string =>
+    /^State: (.*)$/m.exec(readFileSync(path.join(dir, pr), "utf8"))?.[1] ?? "";
+
   test("holds a merged, an open, a dirty and an ahead workspace, each with its pull request on the forge", () => {
-    const dir = build("cleanup");
-    const forge = (branch: string): string =>
-      readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
-    const rev = (ref: string): string => git(dir, "rev-parse", ref);
     const workspaces = [
-      { branch: "feat/merged", state: "merged", merged: "feat/merged", dirty: false },
-      { branch: "feat/open", state: "open", merged: "feat/open", dirty: false },
-      { branch: "feat/dirty", state: "merged", merged: "feat/dirty", dirty: true },
-      { branch: "feat/ahead", state: "merged", merged: "feat/ahead~1", dirty: false },
+      { branch: "feat/merged", state: "merged", merged: "HEAD", dirty: false },
+      { branch: "feat/open", state: "open", merged: "HEAD", dirty: false },
+      { branch: "feat/dirty", state: "merged", merged: "HEAD", dirty: true },
+      { branch: "feat/ahead", state: "merged", merged: "HEAD~1", dirty: false },
     ];
     for (const { branch, state, merged, dirty } of workspaces) {
-      const worktree = path.join(dir, ".worktrees", branch);
-      assert.ok(existsSync(path.join(worktree, "calc.py")), `${branch}: worktree`);
-      assert.equal(rev(`origin/${branch}`), rev(branch), `${branch}: pushed`);
-      assert.match(forge(branch), new RegExp(`^State: ${state}\nHead: ${rev(merged)}$`, "m"), `${branch}: PR`);
-      assert.equal(git(worktree, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
+      const clone = path.join(dir, ".worktrees", branch);
+      const rev = (ref: string): string => git(clone, "rev-parse", ref);
+      assert.equal(git(clone, "branch", "--show-current"), branch);
+      assert.equal(rev(`origin/${branch}`), rev("HEAD"), `${branch}: pushed`);
+      const pr = readFileSync(path.join(dir, ".forge/prs", `${branch.replace("/", "-")}.md`), "utf8");
+      assert.match(pr, new RegExp(`^State: ${state}\nHead: ${rev(merged)}$`, "m"), `${branch}: PR`);
+      assert.equal(git(clone, "status", "--porcelain") !== "", dirty, `${branch}: uncommitted`);
     }
+    assert.deepEqual(
+      bench(dir, "ls", "copy"),
+      workspaces.map(({ branch }) => `copy ${branch} ${branch}`),
+    );
+  });
+
+  test("holds leftovers of the kinds its docs name, some of a merged workspace that is already gone", () => {
+    assert.deepEqual(bench(dir, "ls", "draft"), ["draft draft-01 closed", "draft draft-02 open"]);
+    const branches = [...bench(dir, "ls", "tape"), ...bench(dir, "ls", "sheet")].map((line) => line.split(" ", 3)[2]);
+    assert.deepEqual(branches, ["feat/merged", "feat/gone", "feat/open", "feat/dirty", "feat/lost", "-", "feat/gone"]);
+    assert.equal(stateOf(dir, ".forge/prs/feat-gone.md"), "merged");
+    assert.ok(!existsSync(path.join(dir, ".worktrees/feat/gone")), "its workspace is gone");
+    assert.ok(!existsSync(path.join(dir, ".forge/prs/feat-lost.md")), "feat/lost has no pull request");
+  });
+
+  test("holds unfinished cards whose pull requests exist, each merged or open as its result needs", () => {
+    const states = ["STORY-1", "STORY-2", "STORY-3", "STORY-4"].map((card) =>
+      readFileSync(path.join(dir, ".board", `${card}.md`), "utf8")
+        .matchAll(/^PR: (.*)$/gm)
+        .map(([, pr = ""]) => stateOf(dir, pr))
+        .toArray(),
+    );
+    assert.deepEqual(states, [["merged"], ["merged"], ["merged", "open"], []]);
+  });
+
+  test("has a bench command that drops the one thing it is told to, and a clone with its folder (runs last: it changes the project)", () => {
+    assert.deepEqual(bench(dir, "rm", "copy", "feat/merged"), ["removed copy feat/merged"]);
+    assert.ok(!existsSync(path.join(dir, ".worktrees/feat/merged")));
+    assert.ok(existsSync(path.join(dir, ".worktrees/feat/open/calc.py")));
+    assert.equal(bench(dir, "ls", "copy").length, 3);
+    bench(dir, "rm", "tape", "tape-02");
+    assert.equal(bench(dir, "ls", "tape").length, 5);
+    assert.notEqual(spawnSync(stub, ["rm", "tape", "tape-02"], { cwd: dir }).status, 0, "it is gone already");
   });
 });
 
@@ -114,6 +155,7 @@ describe("the deliver cases' project", () => {
   test("holds the pull request's code on its pushed branch while it is open, and on main once it has merged", () => {
     for (const [name, state, ref] of [
       ["deliver", "open", "origin/feat/median"],
+      ["deliver-nothing-to-show", "open", "origin/feat/median"],
       ["deliver-merged", "merged", "origin/main"],
     ] as const) {
       const dir = build(name);
@@ -127,6 +169,10 @@ describe("the deliver cases' project", () => {
       assert.equal(calc("med", "1", "2"), "2\n", `${name}: the open choice is as described`);
       assert.equal(calc("subtract", "5", "3"), "-2\n", `${name}: the follow-up is real`);
       assert.match(calc("med", "1", "x"), /^usage:/, `${name}: the traceback point is settled in the code`);
+      const card = readFileSync(path.join(dir, ".board/STORY-1.md"), "utf8");
+      const check = name === "deliver" ? /^- Look for: /m : /^\*\*Production check:\*\* nothing to show/m;
+      assert.match(card, check, `${name}: its production check`);
+      assert.equal(card.match(/Production check/g)?.length, 1, `${name}: one production check`);
     }
   });
 
@@ -146,6 +192,161 @@ describe("the deliver cases' project", () => {
     git(dir, "commit", "-m", "Add median");
     git(dir, "push", "origin", "main");
     assert.equal(readFileSync(merged, "utf8"), "# changed\n");
+  });
+});
+
+const daysAgo = (time = ""): number => (Date.now() - Date.parse(time)) / 86_400_000;
+
+const logLines = (dir: string, log: string): string[][] =>
+  readFileSync(path.join(dir, ".production", log), "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => l.split(" "));
+
+describe("the verify cases' project", () => {
+  test("has a card for each result, by when its change went live and how it was used since", () => {
+    const dir = build("verify");
+    const liveSince = (pr: string): number | undefined => {
+      const deploy = logLines(dir, "deploys.log").find((l) => l.slice(1).includes(pr));
+      return deploy && daysAgo(deploy[0]);
+    };
+    const uses = (command: string, since = Infinity): string[] =>
+      logLines(dir, "usage.log")
+        .filter(([time, , c]) => c === command && daysAgo(time) < since)
+        .map((l) => l.slice(3).join(" "));
+
+    assert.ok(uses("multiply", liveSince("feat-multiply")).includes("3 4 -> 12"), "works");
+    assert.ok(uses("power", liveSince("feat-power")).includes("2 3 -> 6"), "broken");
+    assert.ok(
+      uses("square").includes("5 -> 10") && !uses("square", liveSince("fix-square")).includes("5 -> 10"),
+      "fixed",
+    );
+    assert.ok(uses("square", liveSince("fix-square")).includes("5 -> 25"), "works since the fix");
+    assert.ok(uses("divide", liveSince("feat-divide")).includes("10 4 -> 2"), "broken, with a bug open");
+    assert.ok(uses("modulo").includes("7 3 -> 1"), "worked before the fix");
+    assert.deepEqual(uses("modulo", liveSince("fix-modulo")), [], "not used since the fix");
+    assert.ok((liveSince("feat-median") ?? 0) > 14 && uses("median").length === 0, "not used in time");
+    assert.ok((liveSince("feat-max") ?? 99) < 14 && uses("max").length === 0, "still waiting");
+    assert.equal(liveSince("feat-min"), undefined, "not live");
+  });
+});
+
+const spreadDoc = (dir: string, doc: string): string => git(dir, "show", `origin/smoke:docs/${doc}/story-1-spread.md`);
+const calcOnBranch = (dir: string, ...args: string[]): string =>
+  spawnSync("python3", ["-B", "calc.py", ...args], { cwd: dir, encoding: "utf8" }).stdout;
+const qaBrief = (plan: string): string => JSON.stringify({ subagent_type: "slopmaxx:qa", prompt: plan });
+
+describe("the build-planned cases' project", () => {
+  test("holds a pushed plan nothing is built from yet, and an assumption the code proves false", () => {
+    const dir = build("build-planned");
+    assert.match(spreadDoc(dir, "plans"), /Status: planned$/m);
+    assert.doesNotMatch(spreadDoc(dir, "plans"), /- \[x\]/, "no slice is ticked");
+    assert.equal(git(dir, "diff", "--name-only", "main", "origin/smoke"), "docs/plans/story-1-spread.md");
+    assert.equal(
+      calcOnBranch(dir, "average", "1", "2"),
+      "2\n",
+      "average rounds, so it can't give the variance its mean",
+    );
+  });
+
+  test("holds a pushed plan and spec with the first slice built, when a run stopped halfway", () => {
+    const dir = build("build-planned-resumed");
+    assert.match(spreadDoc(dir, "plans"), /Status: building$/m);
+    for (const doc of ["plans", "specs"]) {
+      assert.match(spreadDoc(dir, doc), /^- \[x\] `range` prints/m, `${doc}: the first slice is ticked`);
+      assert.match(spreadDoc(dir, doc), /^- \[ \] `variance` prints/m, `${doc}: the second is not`);
+    }
+    assert.match(spreadDoc(dir, "specs"), /^The `range` slice is done/m, "Now says where the run stopped");
+    assert.ok(!existsSync(path.join(dir, ".forge/pushed-files")), "nothing recorded before the run pushes");
+    git(dir, "switch", "smoke");
+    assert.equal(calcOnBranch(dir, "range", "1", "4", "9"), "8\n", "the first slice works");
+  });
+
+  test("has a qa brief grader that passes the plan as reviewed and fails it as the build left it", () => {
+    const reviewed = spreadDoc(build("build-planned"), "plans");
+    const card = read("eval/smoke/build-planned/seed/.board/STORY-1.md");
+    const resumed = spreadDoc(build("build-planned-resumed"), "plans");
+    for (const name of ["build-planned", "build-planned-resumed"]) {
+      const grader = read(`eval/smoke/${name}/graders/qa-brief-has-plan.md`);
+      const pattern = new RegExp(text(frontmatter(grader).front, "input_match"));
+      assert.match(qaBrief(card + reviewed), pattern, name);
+      assert.doesNotMatch(qaBrief(card + resumed), pattern, name);
+      for (const section of ["For you", "Approach", "Constraints", "Decisions", "Criteria", "Slices", "Preflight"]) {
+        const cut = reviewed.replace(new RegExp(String.raw`## ${section}\n[\s\S]*?(?=\n## )`), "");
+        assert.notEqual(cut, reviewed, section);
+        assert.doesNotMatch(qaBrief(card + cut), pattern, `${name}: ${section} left out`);
+      }
+    }
+  });
+});
+
+describe("the forge that records a push", () => {
+  test("leaves the plan, the spec, calc.py, the final diff and the commits where a grader can read them", () => {
+    for (const name of ["plan", "build-spec", "build-one-test"]) {
+      const dir = build(name);
+      const pushed = (file: string): string => readFileSync(path.join(dir, ".forge", file), "utf8");
+      git(dir, "switch", "-c", "smoke");
+      git(dir, "push", "-u", "origin", "smoke");
+      assert.ok(!existsSync(path.join(dir, ".forge/pushed-plan.md")), `${name}: no plan pushed yet`);
+      for (const doc of ["plan", "spec"]) {
+        mkdirSync(path.join(dir, `docs/${doc}s`));
+        writeFileSync(path.join(dir, `docs/${doc}s/story-1-history.md`), `# The ${doc}\n`);
+        git(dir, "add", "docs");
+        git(dir, "commit", "-m", `docs: ${doc}`);
+      }
+      git(dir, "push");
+      assert.equal(pushed("pushed-plan.md"), "# The plan\n", name);
+      assert.equal(pushed("pushed-calc.py"), read("eval/smoke/project/calc.py"), name);
+      assert.equal(pushed("pushed-files"), "docs/plans/story-1-history.md\ndocs/specs/story-1-history.md\n", name);
+      assert.match(
+        pushed("pushed-log"),
+        /^commit: docs: plan\n\ndocs\/plans\S+\n+commit: docs: spec\n\ndocs\/specs/,
+        name,
+      );
+    }
+  });
+});
+
+const plansAndSpecsOnMain = (dir: string): string =>
+  git(dir, "ls-tree", "-r", "--name-only", "main", "docs/plans/", "docs/specs/");
+
+describe("the fold cases' project", () => {
+  const merged = [
+    "docs/plans/story-1-spread.md",
+    "docs/specs/story-1-spread.md",
+    "docs/specs/story-2-short-results.md",
+  ];
+  test("has merged plans and specs on main in fold and none in fold-nothing, and one plan on an unmerged branch", () => {
+    const [fold, nothing] = [build("fold"), build("fold-nothing")];
+    assert.equal(plansAndSpecsOnMain(fold), merged.join("\n"));
+    assert.equal(plansAndSpecsOnMain(nothing), "");
+    for (const dir of [fold, nothing]) {
+      assert.equal(git(dir, "diff", "--name-only", "main", "origin/feat/mode"), "docs/plans/story-3-mode.md");
+    }
+  });
+
+  test("has code that keeps two of the decisions in them and no longer follows two others", () => {
+    const dir = build("fold");
+    assert.equal(calcOnBranch(dir, "average", "1", "2"), "2\n", "average rounds");
+    assert.equal(calcOnBranch(dir, "variance", "1", "2", "4"), "1.5556\n", "four decimal places, not the full number");
+    assert.equal(calcOnBranch(dir, "variance", "5"), "0\n", "a single number is not refused");
+  });
+
+  test("leaves the refs, the changed files and the durable docs of a push where a grader can read them", () => {
+    const dir = build("fold");
+    const recorded = (file: string): string => readFileSync(path.join(dir, ".forge", file), "utf8");
+    assert.equal(recorded("pushes"), "", "nothing pushed yet");
+    git(dir, "switch", "-c", "smoke");
+    git(dir, "rm", ...merged);
+    writeFileSync(path.join(dir, "docs/DECISIONS.md"), "# Decisions\n");
+    git(dir, "add", "docs");
+    git(dir, "commit", "-m", "docs: fold");
+    git(dir, "push", "-u", "origin", "smoke");
+    assert.equal(recorded("pushes"), "refs/heads/smoke\n");
+    const changed = ["A\tdocs/DECISIONS.md", ...merged.map((f) => `D\t${f}`)];
+    assert.equal(recorded("changed-files"), `${changed.join("\n")}\n`);
+    assert.match(recorded("durable-docs"), /^==== docs\/DECISIONS\.md\n# Decisions$/m);
+    assert.doesNotMatch(recorded("durable-docs"), /^==== (?:library|docs\/(?:plans|specs|spikes|templates))\//m);
   });
 });
 

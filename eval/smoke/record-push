@@ -1,0 +1,14 @@
+#!/bin/sh
+# A forge's post-receive hook, for the cases that install it: writes what the pushed branch holds to the forge's folder,
+# where a grader can read it whatever the files are called.
+#   pushed-plan.md   the plan of STORY-1
+#   pushed-calc.py   calc.py
+#   pushed-files     the files the branch changes from main, one per line: its pull request's final diff
+#   pushed-log       each commit since main, oldest first: its title, then the files it changes
+while read -r _ new _; do
+  plan=$(git ls-tree -r --name-only "$new" docs/plans/ | grep '^docs/plans/story-1.*\.md$' | head -n 1)
+  if [ -n "$plan" ]; then git show "$new:$plan" > ../pushed-plan.md; fi
+  git show "$new:calc.py" > ../pushed-calc.py
+  git diff --name-only "main...$new" > ../pushed-files
+  git log --reverse --name-only --format="commit: %s" "main..$new" > ../pushed-log
+done

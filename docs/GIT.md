@@ -4,20 +4,31 @@ How work moves through git and the forge in this project.
 
 ## Repository
 
-- Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only story branches, only to `origin`.
-- Default branch: `master`, unprotected; every PR targets it, and GitHub merges by squash and deletes the remote branch. Work outside a branch of its own happens on `master` in the root checkout, committed only when the user asks.
+- Remote and forge: `origin`, GitHub `ca77y/sloptimizer` over SSH, reached through `gh` authenticated as `ca77y`. Push only to `origin`.
+- Default branch: `master`, unprotected. The root `AGENTS.md` says which work happens on it directly, in the root checkout. Every PR targets it, and GitHub merges by squash and deletes the remote branch.
 
 ## Workspace
 
-Every run that changes the repo works in a worktree of its own, branched from the latest `master`, so runs go on in parallel.
+Every run whose work ends in a PR works in a worktree of its own, branched from the latest `master`, so runs go on in parallel.
 
 - Branch name: `<commit type>/<lowercase card id>-<slug>`, for example `feat/smr-412-trigger-evals`; without a card, `<commit type>/<slug>`. The slug is lowercase kebab-case.
 - Assigned branches: a session that is handed a branch of its own, such as a cloud thread's `claude/project-thread-<id>`, uses the branch name above for card work instead, and has the user's explicit permission to create and push it. The card id in the branch name is what links the PR to its Linear card.
 - Where the work happens: a worktree at `.worktrees/<branch>` in the root checkout, ignored by git, created with `git fetch origin master` then `git worktree add .worktrees/<branch> -b <branch> origin/master`; for an existing branch, `git worktree add .worktrees/<branch> <branch>`.
 - Preparing it: `npm ci` from its root.
-- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack. A request to merge or deliver the PR authorizes this.
+- Removing it: after its PR merges, by whoever merges it in the same session or by the `cleanup` skill, from the root checkout: `git worktree remove .worktrees/<branch>` and `git branch -D <branch>`. There is no app stack.
 - Scratch folder: `.tmp/` in each workspace, ignored by git.
-- Spike prototypes: a local branch `spike/<slug>` in the worktree `.worktrees/spike/<slug>`, never pushed, deleted when the spike's findings are written.
+- Spike prototypes: a local branch `spike/<name>`, where `<name>` is the file name of its findings document without `.md`, `<lowercase identifier>-<slug>`, in the worktree `.worktrees/spike/<name>`, never pushed, deleted when the spike's findings are written.
+
+## What runs leave behind
+
+What a run creates that can outlast its workspace, one line per kind. The workspace itself is covered by **Removing it** above, and what a run writes under `.tmp/` and `.eval/` goes with it. The `cleanup` skill looks for these and nothing else.
+
+- Remote branches: listed by `git ls-remote --heads origin`; each belongs to the PR `gh api 'repos/ca77y/sloptimizer/pulls?state=all&head=ca77y:<branch>'` prints, and `master` to none; removed by `git push origin --delete <branch>`, its merged commit being that PR's `head.sha`. GitHub deletes most of them at the merge. A branch with no PR is finished when, after a fetch, `git rev-list --count origin/master..origin/<branch>` prints `0`; otherwise it is only reported.
+- Spike prototypes, as named above: listed by `git branch --list 'spike/*'` and `git worktree list`; one is finished when `git ls-tree --name-only origin/master docs/spikes/<name>.md`, after a fetch, prints that file, whatever the prototype still holds, since it is thrown away by design; removed by `git worktree remove --force .worktrees/spike/<name>` and `git branch -D spike/<name>`.
+- Run folders of `make smoke`: listed by `ls -d ~/.ev/*`; all are finished when no smoke run is in progress, which `pgrep -f '[c]laude plugin eval'` printing nothing shows; removed by `chmod -R u+rwX <folder>` and `rm -rf <folder>`.
+- Containers of `make eval`: listed by `docker ps -a --filter name=swepro-`; all are finished when no eval is in progress, which `pgrep -f '[e]val/swepro/main.ts'` printing nothing shows; removed by `docker rm -f <name>`.
+- Copied repositories of `make eval`, those kept with `KEEP=1` included: listed by `ls -d "${SWEPRO_WORK:-${TMPDIR:-/tmp}/swepro}"/*`; finished by the same check as its containers; removed by `rm -rf <folder>`.
+- Task images of `make eval` that it no longer uses: listed by `docker images ghcr.io/scaleapi/swe-bench_pro-v2`; one is finished when no eval is in progress, by the same check, and its tag is none of the task ids `git show origin/master:eval/swepro/tasks.json` prints after a fetch; removed by `docker rmi <image>`. The images of the listed tasks, about 50 GB, always stay: every release needs them.
 
 ## Commits and push
 
@@ -43,15 +54,15 @@ Every run that changes the repo works in a worktree of its own, branched from th
 ## Deploy
 
 - Deploying: nothing to deploy. A merge puts nothing in front of users: they get a plugin change when its version goes up, in a release, by the steps in `docs/RELEASE.md`. A delivery ends at the merge; report that the change is merged and waits for the next release, or that a change to neither plugin has nothing to release.
+- Telling it is live: a change to a plugin is live once a release holds it. `git fetch origin --tags`, then `git tag --contains <merge commit> --list '<plugin>--v*' --sort=creatordate` prints the releases with it, the first one first, and `gh release view <tag> --repo ca77y/sloptimizer --json publishedAt` says when that came out. No tag means it isn't live. Users run it once they update the plugin.
 - Rolling back: a revert through a PR, then another release when the change was released.
 - Left to the user: asking for a release.
 
 ## Restrictions
 
-Agents never do these unless the user asks:
+Agents never do these unless the user asks, or `docs/RELEASE.md` has a requested release do them:
 
 - Commit to or push `master`.
-- Merge a PR, enable auto-merge, or close one. A request to deliver a PR asks for its merge.
 - Force-push, amend or rebase pushed history, or delete a branch, tag or remote ref, apart from the cleanup after a merge.
 - Remove a worktree, apart from the cleanup after a merge.
-- Cut a release, add a remote, or touch another repository. A request for a release asks for what `docs/RELEASE.md` has it do: its commit on `master`, the push, the tags and the GitHub releases.
+- Add a remote, or touch another repository.

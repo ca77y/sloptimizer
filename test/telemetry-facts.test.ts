@@ -327,10 +327,11 @@ test("the telemetry-audit skill says what each fact category answers", () => {
   );
 });
 
-test("building a card, delivering a pull request and releasing are told apart by their wording", () => {
+test("what happens to a card, from its plan to the cleanup after its merge, is told apart by its wording", () => {
   const expected = (skill: string, prompts: string[]) => {
     for (const prompt of prompts) assert.deepEqual(expectedSkills(prompt), [skill], prompt);
   };
+  expected("slopmaxx:plan", ["plan SMR-12", "please change the plan to keep the old footer"]);
   expected("slopmaxx:build", ["build SMR-12", "please implement the footer card"]);
   expected("slopmaxx:deliver", [
     "deliver PR 24",
@@ -340,8 +341,12 @@ test("building a card, delivering a pull request and releasing are told apart by
     "go through the open points of 24",
   ]);
   expected("slopmaxx:release", ["release slopmaxx 0.11.0", "cut a release", "ship what has merged since the last one"]);
+  expected("slopmaxx:verify", ["verify the merged cards", "verify SMR-12", "does the new footer work in production?"]);
+  expected("slopmaxx:cleanup", ["clean up after the merged work", "clean up the old worktrees"]);
+  expected("slopmaxx:fold", ["fold the old plans and specs into the docs"]);
   assert.deepEqual(expectedSkills("merge master to it"), []);
   assert.deepEqual(expectedSkills("what did the last release change?"), []);
+  assert.deepEqual(expectedSkills("the plan looks good"), []);
 });
 
 test("every skill the model can start has a missed-trigger rule", () => {

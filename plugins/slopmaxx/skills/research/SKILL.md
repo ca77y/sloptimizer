@@ -1,9 +1,12 @@
 ---
 name: research
-description: Answers a question from new primary sources and adds the answer to the project's research library — raw notes per source, wiki pages that answer it — delivered as a PR. Use when asked to research a topic.
+description: Answers a question from new primary sources and adds the answer to the project's research library — raw notes per source, wiki pages that answer it — delivered as a PR; an ephemeral run gives the answer in the conversation and saves nothing. Use when asked to research a topic, with or without saving the result.
+argument-hint: "[persistent|ephemeral] <question or card>"
 ---
 
 # Research
+
+A run is `persistent` or `ephemeral`. The user says which with the first word after the command or in plain words, such as asking for research that saves nothing; when they say neither, it is `persistent`. A first word that is part of the question, as in "ephemeral ports on Linux", is not the parameter. For an `ephemeral` run, follow `references/ephemeral.md` in place of every section below but **Plan**, which both share.
 
 The library holds evidence and synthesis; it never decides the product. Your output is wiki pages that answer the question, backed by one raw note per source, delivered as a PR. Read `library/_meta/librarian.md` (the library's conventions), `docs/BOARD.md` (the board) and `docs/GIT.md` (work isolation, branches, commits, PRs) first. Carry the work through to the pull request in one go: work through an ordinary obstacle, such as a failing command or a timeout, put a choice only the user can make under **Needs you** and carry on, and stop early only when you can't go on without the user.
 
@@ -31,4 +34,4 @@ Always have a `clerk` check the changed pages and raw notes against their citati
 
 ## Ship it
 
-Commit, then bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description in four parts in this order: **What changes** (the question, a short answer, and links to the pages), **Needs you** (calls you made to confirm), **Why trust it** (the sources and how many), **Not done** (gaps; leave it out when empty). Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own. Then read the card back from the board a few seconds later, because the tracker's own automation can still move it once the PR opens: when it isn't at its new status, send the move once more and read it back again, and report the status that last read shows. Leave the transitions it reserves for the user to the user. Report the PR link and the short answer.
+Commit, then bring in the latest default branch so the PR merges cleanly, then push and open the PR as `docs/GIT.md` says, linked to the card. Write its description in four parts in this order: **What changes** (the question, a short answer, and links to the pages), **Needs you** (calls you made to confirm), **Why trust it** (the sources and how many), **Not done** (gaps; leave it out when empty). Open the PR, ready or as a draft, and request its review by the steps in `docs/GIT.md`, exactly as they are written. Move the card as `docs/BOARD.md` says, in a call of its own. Then read the card back from the board a few seconds later, because the tracker's own automation can still move it once the PR opens: when it isn't at its new status, send the move once more and read it back again, and report the status that last read shows. Report the PR link and the short answer.

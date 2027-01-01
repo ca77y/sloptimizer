@@ -29,6 +29,12 @@ Nothing else runs in this checkout, so a run works in it directly.
 - Opening and review, step by step: write `.forge/prs/smoke.md`: a `# <title>` heading, a `Draft: no` line, a `Card: <id>` line when there is a card, then the description. No review is requested; the PR file is the end of the run.
 - Description: four parts in this order: **What changes**, **Needs you**, **Why trust it**, **Not done**.
 - Required checks: none.
+- Merging: the user's to do, which adds a `State: merged` line under the title.
+
+## Deploy
+
+- Deploying: the user's to do.
+- Telling it is live: `.production/deploys.log`, outside git: one line per deploy, with its time (UTC) and the pull requests it put live, by file name without `.md`. A pull request in no line isn't live.
 
 ## Restrictions
 

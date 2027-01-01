@@ -4,7 +4,7 @@ How a change in this project is checked, validated, proven and reviewed.
 
 ## Checks
 
-Each must exit 0 before a PR is ready.
+Each passes when it exits 0.
 
 - Format: <command, or "none">
 - Lint: <command, or "none">
@@ -25,13 +25,19 @@ How each kind of change is shown to work in the running app, and the proof that 
 - <Kind, for example UI>: validate by <the steps or flow>; proof: <for example, a screenshot of each criterion's end state, a Playwright trace, a response body, a log excerpt>.
 - Attaching proof: <how proof reaches the PR description, for example images uploaded to the PR, a trace linked from a CI artifact, or text inline>.
 
-A criterion no kind covers, or one that couldn't be checked, is listed under **Not done** in the PR.
-
 ## Review
 
 - Who reviews: <for example, an independent QA agent before the PR is ready, then a person on the PR>.
 - What a review checks: <for example, every criterion met with its proof, tests that would catch a regression, nothing changed outside the card, the project's coding standards>.
-- Ready for review when: <for example, checks pass, and every criterion has its proof or is listed under Not done>.
+- Ready for review when: every check passes, and every criterion has its proof or is listed under **Not done** in the PR<, and what else must hold>.
+
+## In production
+
+How to tell that merged work is really used and works. `build` and `bugfix` write each card's production check from this section, and `verify` looks for the proof.
+
+- Seeing it used: <where real use shows, for example analytics events, request logs or a database table; the read-only command, query or tool that reads it, authenticated as whom; and what never shows there. Or "production use can't be seen", and no card gets a production check>.
+- Kept for: <how long that evidence stays readable; a production check waits less than this>.
+- Running `verify`: <how often, and where its schedule lives; or "by hand">.
 
 ## Blind spots
 

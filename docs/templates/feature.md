@@ -9,7 +9,7 @@ priority: 3
 
 ## Template
 
-The Linear title is the card's title: the outcome, as an action. The description holds:
+Title: the outcome, as an action. Description:
 
 ```markdown
 <One paragraph: what changes, and for whom.>
@@ -40,11 +40,10 @@ The Linear title is the card's title: the outcome, as an action. The description
 ## Before writing
 
 - Worth it: evidence shows who needs it, and nothing already covers the outcome.
-- Smallest scope: every part is needed for the outcome; parts that deliver value alone are their own cards.
+- Smallest scope: every part is needed for the outcome; parts that deliver value alone are their own cards, unless the user keeps them together.
 
 ## Checklist
 
 - Every required section is there, and nothing outside the template is.
 - Each criterion names one outcome visible from outside the code, passes or fails with nothing in between, and a `docs/VALIDATION.md` kind can check it.
 - No implementation and no code locations; names users see (commands, flags, public functions) are fine.
-- Nothing extra.

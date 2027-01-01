@@ -1,0 +1,45 @@
+diff --git a/calc.py b/calc.py
+index 2147cb4..80aeb7d 100644
+--- a/calc.py
++++ b/calc.py
+@@ -16,10 +16,16 @@ def average(values):
+     return round(sum(values) / len(values))
+ 
+ 
++def value_range(values):
++    """The distance between the smallest and the largest value."""
++    return max(values) - min(values)
++
++
+ COMMANDS = {
+     "add": lambda numbers: add(*numbers),
+     "subtract": lambda numbers: subtract(*numbers),
+     "average": average,
++    "range": value_range,
+ }
+ 
+ 
+diff --git a/test_calc.py b/test_calc.py
+index 3b9ebf9..bc71148 100644
+--- a/test_calc.py
++++ b/test_calc.py
+@@ -1,6 +1,6 @@
+ import unittest
+ 
+-from calc import add, average, main
++from calc import add, average, main, value_range
+ 
+ 
+ class AddTest(unittest.TestCase):
+@@ -13,6 +13,11 @@ class AverageTest(unittest.TestCase):
+         self.assertEqual(average([2, 4]), 3)
+ 
+ 
++class RangeTest(unittest.TestCase):
++    def test_largest_minus_smallest(self):
++        self.assertEqual(value_range([1, 4, 9]), 8)
++
++
+ class CommandLineTest(unittest.TestCase):
+     def test_unknown_command(self):
+         self.assertEqual(main(["frobnicate", "1"]), 2)

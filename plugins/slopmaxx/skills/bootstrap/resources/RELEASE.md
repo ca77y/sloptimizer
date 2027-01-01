@@ -1,6 +1,6 @@
 # Release
 
-How a version of this project is released. The `release` skill follows this file step by step and adds nothing of its own.
+How a version of this project is released, step by step.
 
 ## What a release is
 
